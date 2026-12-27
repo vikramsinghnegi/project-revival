@@ -1,0 +1,269 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { ArrowRight, Check, DoorOpen, Flower2, Home, Layers, Mountain, Trees, Waves, Map as MapIcon } from "lucide-react";
+
+import { EnquiryForm } from "@/components/site/EnquiryForm";
+import { ArtistLabel, Photo } from "@/components/site/Photo";
+import { Reveal } from "@/components/site/Reveal";
+import { Disclaimer, Eyebrow, PageHero } from "@/components/site/Section";
+import { btn } from "@/components/site/styles";
+import { CONNECTIVITY_MAP, IMAGES } from "@/lib/images";
+
+export const Route = createFileRoute("/projects/dharkot-ridge")({
+  head: () => ({
+    meta: [
+      { title: "Dharkot Ridge — Proposed 3 BHK Villas in Dharkot, Dehradun | Aarvana Estates" },
+      {
+        name: "description",
+        content:
+          "Dharkot Ridge by Aarvana Estates LLP: a proposed development of independent three-bedroom villas with private pools, gardens and space to slow down in Dharkot, Dehradun.",
+      },
+      { property: "og:title", content: "Dharkot Ridge — A little closer to nature. A world of your own." },
+      {
+        property: "og:description",
+        content: "Proposed independent 3 BHK villas with private outdoor living in Dharkot, Dehradun.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: DharkotRidge,
+});
+
+const features = [
+  { icon: Home, title: "Configuration", text: "Proposed independent 3 BHK villas." },
+  { icon: Waves, title: "Private pool", text: "Proposed private plunge pool with each villa." },
+  { icon: Flower2, title: "Outdoor living", text: "Proposed private landscaped garden and sit-out." },
+  { icon: Layers, title: "Architecture", text: "Stone and timber character, slate-style pitched roofs and balconies." },
+  { icon: Trees, title: "Shared landscape", text: "Proposed landscaped spaces, walking paths and gazebo seating." },
+  { icon: Mountain, title: "Environment", text: "Forest hillside and terraced gardens. Mountain views are shown in concept visuals and are not guaranteed." },
+  { icon: MapIcon, title: "Master plan", text: "Conceptual terraced layout with road access. Final plot count and layout are to be confirmed." },
+  { icon: DoorOpen, title: "Access concept", text: "Gated entrance, approach road and parking as depicted. Site conditions are to be confirmed." },
+];
+
+const distances = [
+  { place: "Neem Karoli Baba Mandir", distance: "500 m" },
+  { place: "Himalayan Institute", distance: "4 km" },
+  { place: "Lekhak Gaon", distance: "5 km" },
+  { place: "Thano Chowk", distance: "6 km" },
+  { place: "Dehradun Airport", distance: "9 km" },
+];
+
+const checklist = [
+  "Request the exact project pin and directions before travel.",
+  "Walk through the proposed villa layout.",
+  "Understand parking, access and site levels.",
+  "Discuss current pricing and specifications.",
+  "Request title and approval documentation.",
+];
+
+function DharkotRidge() {
+  return (
+    <>
+      <PageHero
+        eyebrow="Dharkot, Dehradun, Uttarakhand • By Aarvana Estates LLP"
+        title="A little closer to nature. A world of your own."
+        intro="Discover Dharkot Ridge, a proposed development of independent three-bedroom villas with private outdoor living, gardens and space to slow down."
+        image={IMAGES.villaPool}
+      >
+        <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+          <a href="#visit" className={btn.gold}>
+            Schedule a Site Visit
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </a>
+          <a href="#location" className={btn.outlineLight}>
+            Location & Connectivity
+          </a>
+        </div>
+      </PageHero>
+
+      {/* Overview */}
+      <section className="section-y">
+        <div className="container-site">
+          <Reveal className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
+            <div>
+              <Eyebrow>Project overview</Eyebrow>
+              <h2 className="mt-7 text-4xl sm:text-5xl lg:text-6xl">Dharkot Ridge</h2>
+            </div>
+            <p className="self-end text-lg text-foreground/85">
+              Independent stone-and-timber villas on a forested hillside, each imagined with its own pool, garden and
+              sit-out, and shared landscaped spaces to walk, gather and linger.
+            </p>
+          </Reveal>
+
+          <div className="mt-16 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((f, i) => (
+              <Reveal key={f.title} delay={(i % 4) * 80} className="h-full bg-background p-7 md:p-8">
+                <f.icon className="size-6 text-gold-ink" strokeWidth={1.25} aria-hidden="true" />
+                <h3 className="mt-6 text-2xl">{f.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{f.text}</p>
+              </Reveal>
+            ))}
+          </div>
+          <Disclaimer className="mt-8 max-w-3xl">
+            All features are proposals, not promises. Final design, areas, amenities, feasibility, approvals, availability
+            and pricing require confirmation.
+          </Disclaimer>
+        </div>
+      </section>
+
+      {/* Space to breathe */}
+      <section className="section-y bg-secondary">
+        <div className="container-site grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
+          <Reveal className="grid grid-cols-5 gap-4">
+            <Photo image={IMAGES.masterSuite} className="col-span-5 aspect-[16/10] shadow-soft" />
+            <Photo image={IMAGES.livingDoors} sizes="(min-width: 1024px) 30vw, 60vw" label={false} className="col-span-3 aspect-[4/3]" />
+            <Photo image={IMAGES.balconyDawn} sizes="(min-width: 1024px) 20vw, 40vw" label={false} className="col-span-2 aspect-auto" imgClassName="object-[75%_center]" />
+          </Reveal>
+          <Reveal delay={120}>
+            <Eyebrow>The villa</Eyebrow>
+            <h2 className="mt-7 text-4xl sm:text-5xl lg:text-6xl">
+              A home with <span className="italic text-gold-ink">space to breathe.</span>
+            </h2>
+            <p className="mt-8 text-lg text-foreground/85">
+              A quieter morning, an unhurried evening in the garden, and a place for family to come together with the
+              privacy of an independent home.
+            </p>
+            <p className="mt-6 text-xs text-muted-foreground">Interior views are artist impressions of proposed villas.</p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Rituals */}
+      <section className="section-y">
+        <div className="container-site">
+          <Reveal className="mx-auto max-w-3xl text-center">
+            <Eyebrow className="justify-center">Outdoor living</Eyebrow>
+            <h2 className="mt-7 text-4xl sm:text-5xl lg:text-6xl">
+              Less rush. <span className="italic text-gold-ink">More everyday rituals.</span>
+            </h2>
+            <p className="mt-8 text-lg text-foreground/85">
+              Explore the proposed private pool, garden and shared outdoor spaces designed around time spent outside.
+            </p>
+          </Reveal>
+          <div className="mt-14 grid gap-5 md:grid-cols-12">
+            <Reveal className="md:col-span-7">
+              <Photo image={IMAGES.poolsideMist} sizes="(min-width: 768px) 58vw, 100vw" className="aspect-[16/10]" />
+            </Reveal>
+            <Reveal delay={100} className="md:col-span-5">
+              <Photo image={IMAGES.hammock} sizes="(min-width: 768px) 42vw, 100vw" label={false} className="aspect-[16/10] md:h-full md:aspect-auto" />
+            </Reveal>
+            <Reveal className="md:col-span-4">
+              <Photo image={IMAGES.picnic} sizes="(min-width: 768px) 33vw, 100vw" label={false} className="aspect-[4/3]" />
+            </Reveal>
+            <Reveal delay={100} className="md:col-span-4">
+              <Photo image={IMAGES.fireside} sizes="(min-width: 768px) 33vw, 100vw" label={false} className="aspect-[4/3]" />
+            </Reveal>
+            <Reveal delay={200} className="md:col-span-4">
+              <Photo image={IMAGES.gardenPathVillas} sizes="(min-width: 768px) 33vw, 100vw" label={false} className="aspect-[4/3]" />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Master plan */}
+      <section className="section-y bg-primary text-primary-foreground">
+        <div className="container-site">
+          <Reveal className="grid gap-8 lg:grid-cols-2 lg:gap-20">
+            <div>
+              <Eyebrow light>Conceptual master plan</Eyebrow>
+              <h2 className="mt-7 text-4xl text-primary-foreground sm:text-5xl lg:text-6xl">The ridge, from above.</h2>
+            </div>
+            <p className="self-end text-primary-foreground/80">
+              A terraced layout with a loop road, a gated arrival and shared lawn at its heart. This aerial is a
+              conceptual reference only; the final plot count and layout are unconfirmed.
+            </p>
+          </Reveal>
+          <Reveal className="mt-14">
+            <Photo
+              image={IMAGES.masterplanAerial}
+              sizes="100vw"
+              labelText="Conceptual aerial • Layout indicative"
+              className="aspect-[16/9]"
+            />
+          </Reveal>
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            <Reveal>
+              <Photo image={IMAGES.masterplanReverse} label={false} className="aspect-[16/9]" />
+            </Reveal>
+            <Reveal delay={100}>
+              <Photo image={IMAGES.villasSunrise} label={false} className="aspect-[16/9]" />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Location */}
+      <section id="location" className="section-y scroll-mt-20">
+        <div className="container-site">
+          <div className="grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
+            <Reveal>
+              <Eyebrow>Accessibility & connectivity</Eyebrow>
+              <h2 className="mt-7 text-4xl sm:text-5xl lg:text-6xl">
+                Rooted in Dharkot. <span className="italic text-gold-ink">Connected to Dehradun.</span>
+              </h2>
+              <p className="mt-8 text-lg text-foreground/85">
+                Experience the surroundings for yourself. Arrange a site visit with the project team to understand the
+                approach road, terrain and neighbourhood.
+              </p>
+              <dl className="mt-10 border-t border-border">
+                {distances.map((d) => (
+                  <div key={d.place} className="flex items-baseline justify-between gap-6 border-b border-border py-4">
+                    <dt className="text-foreground/85">{d.place}</dt>
+                    <dd className="shrink-0 font-serif text-3xl text-primary">
+                      <span className="mr-1 text-base text-muted-foreground">approx.</span>
+                      {d.distance}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <Disclaimer className="mt-6">
+                Distances are developer estimates, not independently verified and not guaranteed journey times. Confirm
+                route distances and the exact project pin before travelling.
+              </Disclaimer>
+            </Reveal>
+            <Reveal delay={120} className="space-y-5">
+              <figure className="relative overflow-hidden bg-primary">
+                <img
+                  src={CONNECTIVITY_MAP.src}
+                  srcSet={`${CONNECTIVITY_MAP.srcSm} 960w, ${CONNECTIVITY_MAP.src} 1920w`}
+                  sizes="(min-width: 1024px) 55vw, 100vw"
+                  alt={CONNECTIVITY_MAP.alt}
+                  width={1920}
+                  height={1080}
+                  loading="lazy"
+                  className="h-auto w-full"
+                />
+              </figure>
+              <figure className="relative overflow-hidden">
+                <Photo image={IMAGES.entranceRoad} label={false} className="aspect-[16/9]" />
+                <ArtistLabel />
+              </figure>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Visit */}
+      <section id="visit" className="section-y scroll-mt-20 bg-secondary">
+        <div className="container-site grid gap-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-20">
+          <Reveal>
+            <Eyebrow>Site visit</Eyebrow>
+            <h2 className="mt-7 text-4xl sm:text-5xl lg:text-6xl">See it for yourself.</h2>
+            <p className="mt-8 text-lg text-foreground/85">A short checklist to make the most of your visit.</p>
+            <ul className="mt-8 space-y-4">
+              {checklist.map((c) => (
+                <li key={c} className="flex gap-4">
+                  <Check className="mt-1 size-4 shrink-0 text-gold-ink" aria-hidden="true" />
+                  <span className="text-foreground/85">{c}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal delay={120}>
+            <EnquiryForm defaultProject="dharkot-ridge" />
+          </Reveal>
+        </div>
+      </section>
+    </>
+  );
+}

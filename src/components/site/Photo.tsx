@@ -1,0 +1,64 @@
+import { ARTIST_LABEL } from "@/lib/site";
+import { cn } from "@/lib/utils";
+
+interface PhotoSource {
+  src: string;
+  srcSm: string;
+  alt: string;
+}
+
+export function ArtistLabel({ className, text = ARTIST_LABEL }: { className?: string; text?: string }) {
+  return (
+    <span
+      className={cn(
+        "pointer-events-none absolute bottom-3 right-3 z-10 bg-forest-deep/70 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground backdrop-blur-sm",
+        className,
+      )}
+    >
+      {text}
+    </span>
+  );
+}
+
+export function Photo({
+  image,
+  className,
+  imgClassName,
+  sizes = "(min-width: 1024px) 50vw, 100vw",
+  priority = false,
+  label = true,
+  labelText,
+  zoom = true,
+}: {
+  image: PhotoSource;
+  className?: string;
+  imgClassName?: string;
+  sizes?: string;
+  priority?: boolean;
+  label?: boolean;
+  labelText?: string;
+  zoom?: boolean;
+}) {
+  return (
+    <figure className={cn("group/photo relative overflow-hidden bg-secondary", className)}>
+      <img
+        src={image.src}
+        srcSet={`${image.srcSm} 960w, ${image.src} 1672w`}
+        sizes={sizes}
+        alt={image.alt}
+        width={1672}
+        height={941}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
+        className={cn(
+          "h-full w-full object-cover",
+          zoom &&
+            "transition-transform duration-[1600ms] ease-out group-hover/photo:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover/photo:scale-100",
+          imgClassName,
+        )}
+      />
+      {label ? <ArtistLabel {...(labelText ? { text: labelText } : {})} /> : null}
+    </figure>
+  );
+}
