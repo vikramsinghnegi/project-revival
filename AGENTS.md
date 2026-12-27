@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Photos and the logo are CDN assets: import the `.asset.json` pointers through `src/lib/images.ts`, never raw image files. Why: keeps the repo light and gives every image one alt text and label.
+- Site-wide facts (contact number, project list, disclaimers) live in `src/lib/site.ts`. Why: one place to change when the owner confirms details.
+- Owner-editable settings live in the single-row `site_settings` table, read publicly through `src/lib/site-settings.functions.ts` and written only by admins (`user_roles` + `has_role`). Why: the public site renders them during SSR without a session.
+- Admin access is granted by email through the private `admin_emails` table and a sign-up trigger, never by hardcoded checks in app code.
