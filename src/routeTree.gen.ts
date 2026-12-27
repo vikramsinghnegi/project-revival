@@ -17,7 +17,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as ProjectsAureliaVillaThannoRouteImport } from './routes/projects.aurelia-villa-thanno'
+import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
 import { Route as ProjectsDharkotRidgeRouteImport } from './routes/projects.dharkot-ridge'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,12 +59,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ProjectsAureliaVillaThannoRoute =
-  ProjectsAureliaVillaThannoRouteImport.update({
-    id: '/projects/aurelia-villa-thanno',
-    path: '/projects/aurelia-villa-thanno',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
+  id: '/projects/$slug',
+  path: '/projects/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsDharkotRidgeRoute = ProjectsDharkotRidgeRouteImport.update({
   id: '/projects/dharkot-ridge',
   path: '/projects/dharkot-ridge',
@@ -79,7 +78,7 @@ export interface FileRoutesByFullPath {
   '/gallery': typeof GalleryRoute
   '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
-  '/projects/aurelia-villa-thanno': typeof ProjectsAureliaVillaThannoRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
   '/projects/dharkot-ridge': typeof ProjectsDharkotRidgeRoute
 }
 export interface FileRoutesByTo {
@@ -90,7 +89,7 @@ export interface FileRoutesByTo {
   '/gallery': typeof GalleryRoute
   '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
-  '/projects/aurelia-villa-thanno': typeof ProjectsAureliaVillaThannoRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
   '/projects/dharkot-ridge': typeof ProjectsDharkotRidgeRoute
 }
 export interface FileRoutesById {
@@ -103,7 +102,7 @@ export interface FileRoutesById {
   '/gallery': typeof GalleryRoute
   '/privacy': typeof PrivacyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
-  '/projects/aurelia-villa-thanno': typeof ProjectsAureliaVillaThannoRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
   '/projects/dharkot-ridge': typeof ProjectsDharkotRidgeRoute
 }
 export interface FileRouteTypes {
@@ -116,7 +115,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/privacy'
     | '/admin'
-    | '/projects/aurelia-villa-thanno'
+    | '/projects/$slug'
     | '/projects/dharkot-ridge'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -127,7 +126,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/privacy'
     | '/admin'
-    | '/projects/aurelia-villa-thanno'
+    | '/projects/$slug'
     | '/projects/dharkot-ridge'
   id:
     | '__root__'
@@ -139,7 +138,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/privacy'
     | '/_authenticated/admin'
-    | '/projects/aurelia-villa-thanno'
+    | '/projects/$slug'
     | '/projects/dharkot-ridge'
   fileRoutesById: FileRoutesById
 }
@@ -151,7 +150,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   GalleryRoute: typeof GalleryRoute
   PrivacyRoute: typeof PrivacyRoute
-  ProjectsAureliaVillaThannoRoute: typeof ProjectsAureliaVillaThannoRoute
+  ProjectsSlugRoute: typeof ProjectsSlugRoute
   ProjectsDharkotRidgeRoute: typeof ProjectsDharkotRidgeRoute
 }
 
@@ -213,11 +212,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/projects/aurelia-villa-thanno': {
-      id: '/projects/aurelia-villa-thanno'
-      path: '/projects/aurelia-villa-thanno'
-      fullPath: '/projects/aurelia-villa-thanno'
-      preLoaderRoute: typeof ProjectsAureliaVillaThannoRouteImport
+    '/projects/$slug': {
+      id: '/projects/$slug'
+      path: '/projects/$slug'
+      fullPath: '/projects/$slug'
+      preLoaderRoute: typeof ProjectsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/dharkot-ridge': {
@@ -249,7 +248,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   GalleryRoute: GalleryRoute,
   PrivacyRoute: PrivacyRoute,
-  ProjectsAureliaVillaThannoRoute: ProjectsAureliaVillaThannoRoute,
+  ProjectsSlugRoute: ProjectsSlugRoute,
   ProjectsDharkotRidgeRoute: ProjectsDharkotRidgeRoute,
 }
 export const routeTree = rootRouteImport

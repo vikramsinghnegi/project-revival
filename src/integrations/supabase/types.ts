@@ -30,6 +30,58 @@ export type Database = {
         }
         Relationships: []
       }
+      projects: {
+        Row: {
+          created_at: string
+          description: string
+          details: NonNullable<Json>
+          highlights: string[]
+          id: string
+          image_url: string | null
+          is_published: boolean
+          location: string
+          name: string
+          slug: string
+          sort_order: number
+          status_label: string
+          summary: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          details?: NonNullable<Json>
+          highlights?: string[]
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          location: string
+          name: string
+          slug: string
+          sort_order?: number
+          status_label?: string
+          summary?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          details?: NonNullable<Json>
+          highlights?: string[]
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          location?: string
+          name?: string
+          slug?: string
+          sort_order?: number
+          status_label?: string
+          summary?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           hero_mode: string

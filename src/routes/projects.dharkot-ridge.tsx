@@ -6,7 +6,9 @@ import { ArtistLabel, Photo } from "@/components/site/Photo";
 import { Reveal } from "@/components/site/Reveal";
 import { Disclaimer, Eyebrow, PageHero } from "@/components/site/Section";
 import { btn } from "@/components/site/styles";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { CONNECTIVITY_MAP, IMAGES } from "@/lib/images";
+import { DHARKOT_DISTANCES } from "@/lib/site";
 
 export const Route = createFileRoute("/projects/dharkot-ridge")({
   head: () => ({
@@ -40,12 +42,36 @@ const features = [
   { icon: DoorOpen, title: "Access concept", text: "Gated entrance, approach road and parking as depicted. Site conditions are to be confirmed." },
 ];
 
-const distances = [
-  { place: "Neem Karoli Baba Mandir", distance: "500 m" },
-  { place: "Himalayan Institute", distance: "4 km" },
-  { place: "Lekhak Gaon", distance: "5 km" },
-  { place: "Thano Chowk", distance: "6 km" },
-  { place: "Dehradun Airport", distance: "9 km" },
+const distances = DHARKOT_DISTANCES;
+
+// From the Dharkot Ridge project website named in the brief.
+const visitNotes = [
+  { title: "Choose a time that suits you.", text: "All visit times are in India Standard Time." },
+  { title: "Speak directly with the team.", text: "Receive directions and an appointment confirmation on WhatsApp." },
+  { title: "Visit with clarity.", text: "This is a site visit request, with no payment required." },
+];
+
+const faqs = [
+  {
+    q: "What is proposed at Dharkot Ridge?",
+    a: "The current concept includes independent 3 BHK villas with private pools, gardens and sit-outs, together with shared landscaped spaces. Ask the team for the latest layout and specifications.",
+  },
+  {
+    q: "Can I receive pricing and floor plans?",
+    a: "Yes. Use the WhatsApp enquiry to request current pricing, plot and built-up areas, villa plans and availability directly from the project team.",
+  },
+  {
+    q: "Is my preferred site visit time guaranteed?",
+    a: "No. The form sends your preferred time as a request. The team will confirm the appointment and share the exact project pin before you travel.",
+  },
+  {
+    q: "Are the images actual site photographs?",
+    a: "No. The images are artist impressions of the proposed development. They illustrate design ideas and do not represent completed construction, actual surroundings or assured views.",
+  },
+  {
+    q: "Where can I check project approvals and documentation?",
+    a: "Request the current sanctioned plans, title documents, applicable registrations and approval status from the team before making a purchase decision. No approval or completion status is represented on this website.",
+  },
 ];
 
 const checklist = [
@@ -260,7 +286,39 @@ function DharkotRidge() {
             </ul>
           </Reveal>
           <Reveal delay={120}>
-            <EnquiryForm defaultProject="dharkot-ridge" />
+            <EnquiryForm />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Questions */}
+      <section id="questions" className="section-y scroll-mt-20">
+        <div className="container-site grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
+          <Reveal>
+            <Eyebrow>Before you visit</Eyebrow>
+            <h2 className="mt-7 text-4xl sm:text-5xl lg:text-6xl">A few things to know.</h2>
+            <ul className="mt-10 space-y-6">
+              {visitNotes.map((n) => (
+                <li key={n.title} className="border-l border-gold pl-5">
+                  <p className="font-serif text-2xl text-primary">{n.title}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{n.text}</p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal delay={120}>
+            <Accordion type="single" collapsible className="border-t border-border">
+              {faqs.map((f) => (
+                <AccordionItem key={f.q} value={f.q} className="border-b border-border">
+                  <AccordionTrigger className="cursor-pointer py-6 text-left font-serif text-2xl font-medium text-primary hover:no-underline md:text-3xl">
+                    {f.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="max-w-2xl pb-7 text-base leading-relaxed text-foreground/80">
+                    {f.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </Reveal>
         </div>
       </section>

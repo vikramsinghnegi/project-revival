@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { EnquiryForm } from "@/components/site/EnquiryForm";
+import { ConnectivityMap } from "@/components/site/ConnectivityMap";
 import { HomeHero } from "@/components/site/HomeHero";
 import { Photo } from "@/components/site/Photo";
 import { Reveal } from "@/components/site/Reveal";
@@ -9,8 +10,11 @@ import { Eyebrow } from "@/components/site/Section";
 import { btn, textLink } from "@/components/site/styles";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
+import { useProjects } from "@/hooks/use-projects";
 import { resolveHeroVideo } from "@/lib/hero";
 import { GALLERY_THEMES, IMAGES } from "@/lib/images";
+import { splitTitle, type UpcomingProject } from "@/lib/projects";
+import { ARTIST_LABEL } from "@/lib/site";
 import { siteSettingsQuery } from "@/lib/site-settings.functions";
 
 // The home route ships no og:image, so serve-time hosting can inject the
@@ -52,8 +56,60 @@ const themeCards = [
   { theme: GALLERY_THEMES[2], image: IMAGES.twilight, line: "Stillness above the valley." },
 ] as const;
 
+function UpcomingCard({ project, index, compact }: { project: UpcomingProject; index: number; compact: boolean }) {
+  const title = splitTitle(project.name);
+  return (
+    <Link
+      to="/projects/$slug"
+      params={{ slug: project.slug }}
+      className={`group relative isolate flex h-full flex-col justify-between gap-10 overflow-hidden bg-primary p-7 text-primary-foreground md:p-10 ${compact ? "min-h-[18rem]" : "min-h-[26rem]"}`}
+    >
+      {project.imageUrl ? (
+        <>
+          <img
+            src={project.imageUrl}
+            alt={`${project.name}, ${project.location}`}
+            loading="lazy"
+            className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105 motion-reduce:transition-none"
+          />
+          <div className="absolute inset-0 -z-10 bg-linear-to-t from-forest-deep/95 via-forest-deep/60 to-forest-deep/40" aria-hidden="true" />
+          <span className="absolute right-3 top-3 bg-forest-deep/70 px-2 py-1 text-[9px] font-medium uppercase tracking-[0.14em] text-primary-foreground backdrop-blur-sm">
+            {ARTIST_LABEL}
+          </span>
+        </>
+      ) : (
+        <span className="pointer-events-none absolute -right-10 -top-16 -z-10 font-serif text-[18rem] leading-none text-primary-foreground/5" aria-hidden="true">
+          {project.name.trim().charAt(0).toUpperCase()}
+        </span>
+      )}
+      <div>
+        <p className="eyebrow text-gold">
+          {String(index + 2).padStart(2, "0")} — {project.location}
+        </p>
+        {project.statusLabel ? (
+          <p className="mt-6 inline-block border border-primary-foreground/25 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary-foreground/75">
+            {project.statusLabel}
+          </p>
+        ) : null}
+      </div>
+      <div>
+        <h3 className={`text-primary-foreground ${compact ? "text-4xl" : "text-5xl"}`}>
+          {title.main}
+          {title.accent ? <span className="block italic text-gold">{title.accent}</span> : null}
+        </h3>
+        {project.summary ? <p className="mt-4 text-primary-foreground/80">{project.summary}</p> : null}
+        <span className="eyebrow mt-7 inline-flex items-center gap-3 border-b border-gold pb-2">
+          Enquire for Project Details
+          <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
 function Index() {
   const { data: settings } = useSuspenseQuery(siteSettingsQuery);
+  const upcoming = useProjects();
   return (
     <>
       <HomeHero videoUrl={resolveHeroVideo(settings)} />
@@ -98,10 +154,10 @@ function Index() {
               <Eyebrow>Featured Projects</Eyebrow>
               <h2 className="mt-7 text-4xl sm:text-5xl lg:text-6xl">Places with a point of view.</h2>
             </div>
-            <p className="max-w-sm text-muted-foreground">Two addresses in the Dehradun hills, each shaped by its setting.</p>
+            <p className="max-w-sm text-muted-foreground">Addresses in the Dehradun hills, each shaped by its setting.</p>
           </Reveal>
 
-          <div className="mt-14 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+          <div className={`mt-14 grid gap-8 ${upcoming.length > 0 ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]" : ""}`}>
             <Reveal>
               <Link to="/projects/dharkot-ridge" className="group relative block overflow-hidden bg-primary">
                 <Photo
@@ -128,34 +184,41 @@ function Index() {
               </Link>
             </Reveal>
 
-            <Reveal delay={120} className="h-full">
-              <Link
-                to="/projects/aurelia-villa-thanno"
-                className="group relative flex h-full min-h-[26rem] flex-col justify-between overflow-hidden bg-primary p-7 text-primary-foreground md:p-10"
-              >
-                <span className="pointer-events-none absolute -right-10 -top-16 font-serif text-[18rem] leading-none text-primary-foreground/5" aria-hidden="true">
-                  A
-                </span>
-                <div className="relative">
-                  <p className="eyebrow text-gold">02 — Thanno</p>
-                  <p className="mt-6 inline-block border border-primary-foreground/25 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary-foreground/75">
-                    Details to be announced
-                  </p>
-                </div>
-                <div className="relative">
-                  <h3 className="text-5xl text-primary-foreground">
-                    Aurelia Villa
-                    <span className="block italic text-gold">Thanno</span>
-                  </h3>
-                  <p className="mt-4 text-primary-foreground/80">Discover the project in Thanno.</p>
-                  <span className="eyebrow mt-7 inline-flex items-center gap-3 border-b border-gold pb-2">
-                    Enquire for Project Details
-                    <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
+            {upcoming.length > 0 ? (
+              <div className="flex flex-col gap-8">
+                {upcoming.map((p, i) => (
+                  <Reveal key={p.slug} delay={120 + i * 100} className="flex-1">
+                    <UpcomingCard project={p} index={i} compact={upcoming.length > 1} />
+                  </Reveal>
+                ))}
+              </div>
+            ) : null}
           </div>
+        </div>
+      </section>
+
+      {/* Connectivity */}
+      <section id="connectivity" className="section-y scroll-mt-20 bg-forest-deep text-primary-foreground">
+        <div className="container-site">
+          <Reveal className="grid gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end lg:gap-20">
+            <div>
+              <Eyebrow light>Dharkot Ridge • Accessibility & connectivity</Eyebrow>
+              <h2 className="mt-7 text-4xl text-primary-foreground sm:text-5xl lg:text-6xl">
+                Rooted in Dharkot. <span className="italic text-gold">Connected to Dehradun.</span>
+              </h2>
+            </div>
+            <div>
+              <p className="text-primary-foreground/80">
+                Experience the surroundings for yourself. Arrange a site visit with the project team to understand the
+                approach road, terrain and neighbourhood.
+              </p>
+              <Link to="/projects/dharkot-ridge" hash="location" className="eyebrow group mt-7 inline-flex items-center gap-3 border-b border-gold pb-2 text-primary-foreground transition-colors hover:text-gold">
+                Explore the location
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+            </div>
+          </Reveal>
+          <ConnectivityMap className="mt-12 lg:mt-16" />
         </div>
       </section>
 

@@ -6,7 +6,8 @@ import { Reveal } from "@/components/site/Reveal";
 import { Eyebrow, PageHero } from "@/components/site/Section";
 import { btn } from "@/components/site/styles";
 import { IMAGES, LOGO_URL } from "@/lib/images";
-import { PROJECTS } from "@/lib/site";
+import { useProjects } from "@/hooks/use-projects";
+import { COMPANY, DHARKOT_RIDGE, SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -32,7 +33,19 @@ const pillars = [
   { title: "Possibility", text: "A setting that reflects your aspirations and the lifestyle you envision." },
 ];
 
+const company = [
+  { label: "Legal name", value: SITE.legalName },
+  { label: "LLPIN", value: COMPANY.llpin },
+  { label: "Business", value: COMPANY.business },
+  { label: "Registered office", value: COMPANY.registeredOffice },
+];
+
 function About() {
+  const upcoming = useProjects();
+  const projects = [
+    { key: "dharkot-ridge", name: DHARKOT_RIDGE.name, location: DHARKOT_RIDGE.location, slug: null },
+    ...upcoming.map((p) => ({ key: p.slug, name: p.name, location: p.location, slug: p.slug })),
+  ];
   return (
     <>
       <PageHero
@@ -100,23 +113,56 @@ function About() {
           </Reveal>
           <Reveal delay={120}>
             <Eyebrow>Our projects</Eyebrow>
-            <h2 className="mt-7 text-4xl sm:text-5xl">Two addresses in the Dehradun hills.</h2>
+            <h2 className="mt-7 text-4xl sm:text-5xl">Addresses in the Dehradun hills.</h2>
             <ul className="mt-10 border-t border-border">
-              {PROJECTS.map((p) => (
-                <li key={p.id}>
-                  <Link to={p.to} className="group flex items-center justify-between gap-6 border-b border-border py-6">
+              {projects.map((p) => {
+                const inner = (
+                  <>
                     <span>
                       <span className="block font-serif text-3xl text-primary">{p.name}</span>
                       <span className="eyebrow mt-1 block text-muted-foreground">{p.location}</span>
                     </span>
                     <ArrowRight className="size-5 shrink-0 text-gold-ink transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
+                  </>
+                );
+                const cls = "group flex items-center justify-between gap-6 border-b border-border py-6";
+                return (
+                  <li key={p.key}>
+                    {p.slug ? (
+                      <Link to="/projects/$slug" params={{ slug: p.slug }} className={cls}>{inner}</Link>
+                    ) : (
+                      <Link to={DHARKOT_RIDGE.to} className={cls}>{inner}</Link>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
             <Link to="/contact" className={`${btn.primary} mt-10`}>
               Schedule a Site Visit
             </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section-y bg-secondary">
+        <div className="container-site grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-20">
+          <Reveal>
+            <Eyebrow>The company</Eyebrow>
+            <h2 className="mt-7 text-4xl sm:text-5xl">Aarvana Estates LLP</h2>
+            <p className="mt-6 text-muted-foreground">
+              A limited liability partnership based in Dehradun, Uttarakhand.
+            </p>
+          </Reveal>
+          <Reveal delay={120}>
+            <dl className="border-t border-border">
+              {company.map((c) => (
+                <div key={c.label} className="grid gap-1 border-b border-border py-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+                  <dt className="eyebrow pt-1 text-muted-foreground">{c.label}</dt>
+                  <dd className="font-serif text-2xl text-primary">{c.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-5 text-xs text-muted-foreground">Company particulars as listed in public company records.</p>
           </Reveal>
         </div>
       </section>

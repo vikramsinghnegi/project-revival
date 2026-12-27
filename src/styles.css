@@ -237,3 +237,86 @@
     transform: translateY(0);
   }
 }
+
+/* Connectivity map: roads draw in, then pins and labels settle. */
+@layer components {
+  .map-road {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .map-pin {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .map-hub-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+  }
+  .map-dest .map-centre {
+    transition: stroke-width 0.3s ease;
+  }
+  .map-dest:hover .map-centre {
+    stroke-width: 4;
+  }
+  @media (max-width: 767px) {
+    .map-pin {
+      transform: scale(2.1);
+    }
+  }
+  .map-armed .map-road {
+    stroke-dashoffset: 1;
+  }
+  .map-armed .map-pop {
+    opacity: 0;
+  }
+  .map-play .map-road {
+    animation: map-draw 1.5s cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation-delay: var(--map-delay, 0s);
+  }
+  .map-play .map-pop {
+    animation: map-pop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--map-delay, 0s) + 1.15s);
+  }
+  .map-play .map-hub-ring {
+    animation: map-ring 1.8s ease-out 2 both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .map-play .map-road,
+    .map-play .map-pop,
+    .map-play .map-hub-ring {
+      animation: none;
+    }
+  }
+}
+
+@keyframes map-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes map-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes map-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}

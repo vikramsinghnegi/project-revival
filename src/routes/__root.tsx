@@ -16,6 +16,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { projectsQuery } from "@/lib/projects.functions";
 
 function NotFoundComponent() {
   return (
@@ -115,6 +116,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
   }),
+  // The menu, footer and enquiry form all list the upcoming projects.
+  loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

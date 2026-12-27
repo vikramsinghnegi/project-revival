@@ -10,7 +10,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { TIME_SLOTS, buildWhatsAppUrl, enquirySchema } from "@/lib/enquiry";
-import { PROJECTS, SITE, type ProjectId } from "@/lib/site";
+import { useProjects } from "@/hooks/use-projects";
+import { DHARKOT_RIDGE, SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 import { btn } from "./styles";
@@ -22,8 +23,11 @@ const field =
   "h-12 rounded-none border-0 border-b border-input bg-transparent px-0 text-base shadow-none focus-visible:border-primary focus-visible:ring-0";
 const labelCls = "eyebrow text-muted-foreground";
 
-export function EnquiryForm({ defaultProject = "dharkot-ridge", className }: { defaultProject?: ProjectId; className?: string }) {
+/** `defaultProject` is the project's name as shown in the list. */
+export function EnquiryForm({ defaultProject = DHARKOT_RIDGE.name, className }: { defaultProject?: string; className?: string }) {
   const id = useId();
+  const upcoming = useProjects();
+  const projectNames = Array.from(new Set([DHARKOT_RIDGE.name, ...upcoming.map((p) => p.name), defaultProject]));
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
   const [project, setProject] = useState<string>(defaultProject);
@@ -113,8 +117,8 @@ export function EnquiryForm({ defaultProject = "dharkot-ridge", className }: { d
               <SelectValue placeholder="Choose a project" />
             </SelectTrigger>
             <SelectContent>
-              {PROJECTS.map((p) => (
-                <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+              {projectNames.map((n) => (
+                <SelectItem key={n} value={n}>{n}</SelectItem>
               ))}
             </SelectContent>
           </Select>

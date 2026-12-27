@@ -10,12 +10,25 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { EMBLEM_URL, IMAGES } from "@/lib/images";
-import { PROJECTS, SITE } from "@/lib/site";
+import { useProjects } from "@/hooks/use-projects";
+import { DHARKOT_RIDGE, SITE } from "@/lib/site";
 
 import { btn } from "./styles";
 
 const navLink =
   "eyebrow relative py-2 text-foreground/80 transition-colors hover:text-primary after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 data-[status=active]:text-primary data-[status=active]:after:scale-x-100";
+
+const dropdownMeta = "text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground";
+
+const mobileLink =
+  "group flex items-center justify-between gap-4 border-b border-border py-4 font-serif text-3xl text-primary transition-colors hover:text-gold-ink data-[status=active]:text-gold-ink";
+
+const mobileArrow = (
+  <ArrowRight
+    className="size-5 shrink-0 -translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100 group-data-[status=active]:translate-x-0 group-data-[status=active]:opacity-100"
+    aria-hidden="true"
+  />
+);
 
 export function Brand({ onClick }: { onClick?: () => void }) {
   return (
@@ -36,6 +49,7 @@ export function Brand({ onClick }: { onClick?: () => void }) {
 export function Header() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const upcoming = useProjects();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/92 backdrop-blur-md">
@@ -55,13 +69,17 @@ export function Header() {
               <ChevronDown className="size-3.5" aria-hidden="true" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="center" sideOffset={18} className="w-72 border-border p-2 shadow-soft">
-              {PROJECTS.map((p) => (
-                <DropdownMenuItem key={p.id} asChild className="cursor-pointer px-4 py-3">
-                  <Link to={p.to} className="flex flex-col items-start gap-0.5">
+              <DropdownMenuItem asChild className="cursor-pointer px-4 py-3">
+                <Link to={DHARKOT_RIDGE.to} className="flex flex-col items-start gap-0.5">
+                  <span className="font-serif text-xl text-primary">{DHARKOT_RIDGE.name}</span>
+                  <span className={dropdownMeta}>{DHARKOT_RIDGE.location}</span>
+                </Link>
+              </DropdownMenuItem>
+              {upcoming.map((p) => (
+                <DropdownMenuItem key={p.slug} asChild className="cursor-pointer px-4 py-3">
+                  <Link to="/projects/$slug" params={{ slug: p.slug }} className="flex flex-col items-start gap-0.5">
                     <span className="font-serif text-xl text-primary">{p.name}</span>
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                      {p.location}
-                    </span>
+                    <span className={dropdownMeta}>{p.location}</span>
                   </Link>
                 </DropdownMenuItem>
               ))}
@@ -117,27 +135,32 @@ export function Header() {
                 <div className="flex flex-col px-7 pb-10 pt-8 md:px-12">
                   <p className="eyebrow text-gold-ink">Navigation</p>
                   <nav className="mt-8 flex flex-col" aria-label="Mobile">
-                    {(
-                      [
-                        { to: "/", label: "Home" },
-                        { to: "/about", label: "About Us" },
-                        { to: "/projects/dharkot-ridge", label: "Dharkot Ridge" },
-                        { to: "/projects/aurelia-villa-thanno", label: "Aurelia Villa – Thanno" },
-                        { to: "/gallery", label: "Gallery" },
-                        { to: "/contact", label: "Contact Us" },
-                      ] as const
-                    ).map((item) => (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        onClick={close}
-                        activeOptions={{ exact: true }}
-                        className="group flex items-center justify-between border-b border-border py-4 font-serif text-3xl text-primary transition-colors hover:text-gold-ink data-[status=active]:text-gold-ink"
-                      >
-                        {item.label}
-                        <ArrowRight className="size-5 -translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100 group-data-[status=active]:translate-x-0 group-data-[status=active]:opacity-100" aria-hidden="true" />
+                    <Link to="/" onClick={close} activeOptions={{ exact: true }} className={mobileLink}>
+                      Home
+                      {mobileArrow}
+                    </Link>
+                    <Link to="/about" onClick={close} className={mobileLink}>
+                      About Us
+                      {mobileArrow}
+                    </Link>
+                    <Link to={DHARKOT_RIDGE.to} onClick={close} className={mobileLink}>
+                      {DHARKOT_RIDGE.name}
+                      {mobileArrow}
+                    </Link>
+                    {upcoming.map((p) => (
+                      <Link key={p.slug} to="/projects/$slug" params={{ slug: p.slug }} onClick={close} className={mobileLink}>
+                        {p.name}
+                        {mobileArrow}
                       </Link>
                     ))}
+                    <Link to="/gallery" onClick={close} className={mobileLink}>
+                      Gallery
+                      {mobileArrow}
+                    </Link>
+                    <Link to="/contact" onClick={close} className={mobileLink}>
+                      Contact Us
+                      {mobileArrow}
+                    </Link>
                   </nav>
                   <Link to="/contact" onClick={close} className={`${btn.primary} mt-10 w-full`}>
                     Schedule a Site Visit

@@ -5,7 +5,7 @@ import { buildWhatsAppUrl, enquirySchema } from "@/lib/enquiry";
 const valid = {
   name: "Divya Aggarwal",
   mobile: "+91 98765 43210",
-  project: "dharkot-ridge",
+  project: "Dharkot Ridge",
   date: "Sat, 2 Jan 2027",
   time: "10 AM – 12 PM",
   message: "Would like to see the villa layout",
@@ -26,6 +26,12 @@ describe("site visit enquiry", () => {
   it("treats date, time and message as optional", () => {
     const { name, mobile, project, consent } = valid;
     expect(enquirySchema.safeParse({ name, mobile, project, consent }).success).toBe(true);
+  });
+
+  it("requires a project and accepts projects added later", () => {
+    expect(enquirySchema.safeParse({ ...valid, project: "" }).success).toBe(false);
+    const url = buildWhatsAppUrl(enquirySchema.parse({ ...valid, project: "Aurelia Villa – Thanno" }));
+    expect(decodeURIComponent(url)).toContain("Project: Aurelia Villa – Thanno");
   });
 
   it("opens WhatsApp to +91 9758088890 with the entered details", () => {

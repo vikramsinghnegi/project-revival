@@ -4,6 +4,7 @@ import { Check, Film, Image as ImageIcon, LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { ProjectsManager } from "@/components/admin/ProjectsManager";
 import { Eyebrow } from "@/components/site/Section";
 import { btn } from "@/components/site/styles";
 import { Input } from "@/components/ui/input";
@@ -219,6 +220,8 @@ function AdminPage() {
             </div>
           </div>
         )}
+
+        {role.data === true ? <ProjectsManager /> : null}
       </div>
     </section>
   );

@@ -1,10 +1,8 @@
 import { z } from "zod";
 
-import { PROJECTS, SITE } from "./site";
+import { SITE } from "./site";
 
 export const TIME_SLOTS = ["10 AM – 12 PM", "12 – 2 PM", "2 – 4 PM", "4 – 6 PM"] as const;
-
-const projectIds = PROJECTS.map((p) => p.id);
 
 export const enquirySchema = z.object({
   name: z
@@ -20,9 +18,8 @@ export const enquirySchema = z.object({
       const digits = v.replace(/\D/g, "");
       return /^\+?[\d\s-]+$/.test(v) && digits.length >= 10 && digits.length <= 15;
     }, "Please enter a valid mobile number"),
-  project: z
-    .string()
-    .refine((v) => projectIds.some((id) => id === v), "Please choose a project"),
+  /** The project's name, as shown in the form. */
+  project: z.string().trim().min(1, "Please choose a project").max(80, "Please choose a project"),
   date: z.string().max(40).optional(),
   time: z.string().max(40).optional(),
   message: z.string().trim().max(600, "Message must be under 600 characters").optional(),
@@ -32,10 +29,9 @@ export const enquirySchema = z.object({
 export type Enquiry = z.infer<typeof enquirySchema>;
 
 export function buildWhatsAppMessage(e: Enquiry): string {
-  const project = PROJECTS.find((p) => p.id === e.project);
   const lines = [
     "Site visit / project enquiry — Aarvana Estates",
-    `Project: ${project?.name ?? e.project}`,
+    `Project: ${e.project.trim()}`,
     `Name: ${e.name.trim()}`,
     `Mobile: ${e.mobile.trim()}`,
   ];

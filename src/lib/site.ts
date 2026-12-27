@@ -9,22 +9,30 @@ export const SITE = {
   instagramHandle: "@aarvanaestates",
 } as const;
 
-export const PROJECTS = [
-  {
-    id: "dharkot-ridge",
-    name: "Dharkot Ridge",
-    location: "Dharkot, Dehradun",
-    to: "/projects/dharkot-ridge",
-  },
-  {
-    id: "aurelia-villa-thanno",
-    name: "Aurelia Villa – Thanno",
-    location: "Thanno",
-    to: "/projects/aurelia-villa-thanno",
-  },
+/** The flagship project has its own hand-built page; upcoming projects come from the admin panel. */
+export const DHARKOT_RIDGE = {
+  name: "Dharkot Ridge",
+  location: "Dharkot, Dehradun",
+  to: "/projects/dharkot-ridge",
+} as const;
+
+/** Company particulars from the public company listing; the owner approved showing both. */
+export const COMPANY = {
+  llpin: "ADD-3061",
+  business: "Real estate activities",
+  registeredOffice: "253, Kishan Nagar, Kaulagarh Road, Dehradun, Uttarakhand 248001",
+} as const;
+
+/** Developer estimates from the supplied connectivity graphic. */
+export const DHARKOT_DISTANCES = [
+  { id: "mandir", place: "Neem Karoli Baba Mandir", distance: "500 m" },
+  { id: "institute", place: "Himalayan Institute", distance: "4 km" },
+  { id: "lekhak", place: "Lekhak Gaon", distance: "5 km" },
+  { id: "thano", place: "Thano Chowk", distance: "6 km" },
+  { id: "airport", place: "Dehradun Airport", distance: "9 km" },
 ] as const;
 
-export type ProjectId = (typeof PROJECTS)[number]["id"];
+export type DistanceId = (typeof DHARKOT_DISTANCES)[number]["id"];
 
 export const ARTIST_LABEL = "Artist impression • Proposed development";
 
