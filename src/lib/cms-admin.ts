@@ -1,0 +1,58 @@
+import { supabase } from "@/integrations/supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Cms, Media } from "./cms";
+import { initialCms } from "./cms";
+export const db = supabase as unknown as SupabaseClient;
+export function ensure(error: { message: string } | null) {
+  if (error) throw new Error(error.message);
+}
+export async function readAdminCms() {
+  const [live, draft] = await Promise.all([
+    db.from("aarvana_cms_live").select("key,data"),
+    db.from("aarvana_cms_drafts").select("key,data"),
+  ]);
+  ensure(live.error);
+  ensure(draft.error);
+  const current = { ...initialCms };
+  for (const row of [...(live.data ?? []), ...(draft.data ?? [])])
+    if (Object.hasOwn(initialCms, row.key)) Object.assign(current, { [row.key]: row.data });
+  return {
+    current: current as Cms,
+    liveKeys: new Set((live.data ?? []).map((r) => r.key)),
+    draftKeys: new Set((draft.data ?? []).map((r) => r.key)),
+  };
+}
+export async function saveCms<K extends keyof Cms>(key: K, data: Cms[K], publish: boolean) {
+  const r = await db.rpc("aarvana_save_cms", { p_key: key, p_data: data, p_publish: publish });
+  ensure(r.error);
+}
+export async function uploadMedia(file: File, folder: string): Promise<Media> {
+  const allowed = ["image/jpeg", "image/png", "image/webp", "video/mp4", "application/pdf"];
+  if (!allowed.includes(file.type) || file.size > 50 * 1024 * 1024)
+    throw new Error("Choose JPG, PNG, WebP, MP4 or PDF up to 50 MB.");
+  const ext = (
+    {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+      "video/mp4": "mp4",
+      "application/pdf": "pdf",
+    } as Record<string, string>
+  )[file.type];
+  const id = crypto.randomUUID();
+  const path = id + "." + ext;
+  const r = await db.storage
+    .from("aarvana-media")
+    .upload(path, file, { contentType: file.type, upsert: false });
+  ensure(r.error);
+  return {
+    id,
+    path,
+    url: db.storage.from("aarvana-media").getPublicUrl(path).data.publicUrl,
+    name: file.name,
+    type: file.type,
+    bytes: file.size,
+    folder,
+    created: new Date().toISOString(),
+  };
+}

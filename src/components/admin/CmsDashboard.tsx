@@ -1,0 +1,1588 @@
+import { useState, useEffect, type ReactNode } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  LayoutDashboard,
+  Home,
+  Building2,
+  FileText,
+  Images,
+  FolderOpen,
+  Menu,
+  PanelBottom,
+  Inbox,
+  Megaphone,
+  MessageCircle,
+  Share2,
+  Phone,
+  Search,
+  Scale,
+  Palette,
+  Shield,
+  Settings,
+  History,
+  Download,
+  LogOut,
+  ExternalLink,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Trash2,
+  ArrowUp,
+  ArrowDown,
+  Save,
+  Upload,
+  Copy,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Link } from "@tanstack/react-router";
+import {
+  initialCms,
+  newBlock,
+  newProjectExtra,
+  safeLink,
+  type Cms,
+  type Block,
+  type GalleryItem,
+  type LinkItem,
+  type Media,
+  type Page,
+  type Popup,
+} from "@/lib/cms";
+import { COPY_FIELDS } from "@/lib/cms-copy.generated-data";
+import { IMAGES, GALLERY_THEMES } from "@/lib/images";
+import { db, ensure, readAdminCms, saveCms, uploadMedia } from "@/lib/cms-admin";
+import { cmsQuery } from "@/lib/cms.functions";
+import "./cms-admin.css";
+
+const entries = [
+  ["Dashboard", LayoutDashboard],
+  ["Homepage Builder", Home],
+  ["Projects", Building2],
+  ["Pages", FileText],
+  ["Gallery", Images],
+  ["Media Library", FolderOpen],
+  ["Header & Navigation", Menu],
+  ["Footer", PanelBottom],
+  ["Enquiries", Inbox],
+  ["Popups", Megaphone],
+  ["WhatsApp", MessageCircle],
+  ["Social Media", Share2],
+  ["Contact Information", Phone],
+  ["SEO", Search],
+  ["Legal Pages", Scale],
+  ["Brand", Palette],
+  ["Admin & Security", Shield],
+  ["Settings", Settings],
+  ["Activity Log", History],
+  ["Backup & Export", Download],
+] as const;
+type Tab = (typeof entries)[number][0];
+const input = (v: unknown) => (typeof v === "string" ? v : String(v ?? ""));
+function Field({
+  label,
+  value,
+  onChange,
+  type = "text",
+}: {
+  label: string;
+  value: unknown;
+  onChange: (v: string) => void;
+  type?: string | undefined;
+}) {
+  return (
+    <label className="aa-field">
+      <span>{label}</span>
+      {type === "textarea" ? (
+        <textarea rows={4} value={input(value)} onChange={(e) => onChange(e.target.value)} />
+      ) : (
+        <input type={type} value={input(value)} onChange={(e) => onChange(e.target.value)} />
+      )}
+    </label>
+  );
+}
+function Toggle({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <label className="aa-toggle">
+      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      {label}
+    </label>
+  );
+}
+function Button({
+  children,
+  onClick,
+  primary = false,
+  disabled = false,
+}: {
+  children: ReactNode;
+  onClick: () => void;
+  primary?: boolean;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={primary ? "aa-button aa-primary" : "aa-button"}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  );
+}
+function Panel({ title, children, desc }: { title: string; children: ReactNode; desc?: string }) {
+  return (
+    <section className="aa-panel">
+      <h2>{title}</h2>
+      {desc && <p className="aa-muted">{desc}</p>}
+      <div className="aa-panel-body">{children}</div>
+    </section>
+  );
+}
+function move<T>(items: T[], i: number, d: number) {
+  const out = [...items];
+  const j = i + d;
+  if (j < 0 || j >= out.length) return out;
+  [out[i], out[j]] = [out[j]!, out[i]!];
+  return out;
+}
+function useEditor<K extends keyof Cms>(key: K, source: Cms, refresh: () => Promise<unknown>) {
+  const [value, setValue] = useState<Cms[K]>(source[key]);
+  const [busy, setBusy] = useState(false);
+  const serialized = JSON.stringify(source[key]);
+  useEffect(() => setValue(JSON.parse(serialized) as Cms[K]), [serialized, key]);
+  const save = async (publish: boolean) => {
+    setBusy(true);
+    try {
+      await saveCms(key, value, publish);
+      await refresh();
+      toast.success(publish ? "Published to website" : "Draft saved");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Save failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { value, setValue, save, busy };
+}
+function Actions({ save, busy }: { save: (p: boolean) => void; busy: boolean }) {
+  return (
+    <div className="aa-actions">
+      <Button disabled={busy} onClick={() => save(false)}>
+        <Save size={15} /> Save draft
+      </Button>
+      <Button disabled={busy} primary onClick={() => save(true)}>
+        {busy ? "Saving…" : "Publish changes"}
+      </Button>
+    </div>
+  );
+}
+function AssetField({
+  label,
+  value,
+  onChange,
+  media,
+  kind = "image",
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  media: Media[];
+  kind?: string;
+}) {
+  return (
+    <div>
+      <Field label={label + " (HTTPS URL)"} value={value} onChange={onChange} />
+      <select
+        aria-label={"Select " + label + " from library"}
+        value=""
+        onChange={(e) => onChange(e.target.value)}
+      >
+        <option value="">Choose from media library</option>
+        {media
+          .filter((m) => kind === "any" || m.type.startsWith(kind))
+          .map((m) => (
+            <option key={m.id} value={m.url}>
+              {m.name}
+            </option>
+          ))}
+      </select>
+      {kind === "image" && safeLink(value) && <img className="aa-thumb" src={value} alt={label} />}
+    </div>
+  );
+}
+function ObjectEditor<K extends keyof Cms>({
+  k,
+  source,
+  refresh,
+  fields,
+  title,
+}: {
+  k: K;
+  source: Cms;
+  refresh: () => Promise<unknown>;
+  fields: { key: string; label: string; type?: string }[];
+  title: string;
+}) {
+  const e = useEditor(k, source, refresh);
+  const v = e.value as Record<string, unknown>;
+  const change = (key: string, value: unknown) => e.setValue({ ...v, [key]: value } as Cms[K]);
+  return (
+    <Panel title={title}>
+      <div className="aa-grid">
+        {fields.map((f) =>
+          f.type === "boolean" ? (
+            <Toggle
+              key={f.key}
+              label={f.label}
+              value={v[f.key] === true}
+              onChange={(x) => change(f.key, x)}
+            />
+          ) : f.type === "image" || f.type === "video" || f.type === "application/pdf" ? (
+            <AssetField
+              key={f.key}
+              label={f.label}
+              value={input(v[f.key])}
+              onChange={(x) => change(f.key, x)}
+              media={source.media}
+              kind={f.type}
+            />
+          ) : (
+            <Field
+              key={f.key}
+              label={f.label}
+              value={v[f.key]}
+              type={f.type}
+              onChange={(x) => change(f.key, f.type === "number" ? Number(x) : x)}
+            />
+          ),
+        )}
+      </div>
+      <Actions {...e} />
+    </Panel>
+  );
+}
+function LinksEditor({
+  k,
+  source,
+  refresh,
+  title,
+}: {
+  k: "navigation" | "footerLinks" | "social";
+  source: Cms;
+  refresh: () => Promise<unknown>;
+  title: string;
+}) {
+  const e = useEditor(k, source, refresh);
+  const set = (i: number, patch: Partial<LinkItem>) =>
+    e.setValue(e.value.map((v, j) => (i === j ? { ...v, ...patch } : v)));
+  return (
+    <Panel title={title}>
+      <div className="aa-list">
+        {e.value.map((v, i) => (
+          <div className="aa-row" key={i}>
+            <Field label="Label" value={v.label} onChange={(x) => set(i, { label: x })} />
+            <Field label="URL" value={v.url} onChange={(x) => set(i, { url: x })} />
+            <Toggle label="Visible" value={v.enabled} onChange={(x) => set(i, { enabled: x })} />
+            <div className="aa-controls">
+              <Button onClick={() => e.setValue(move(e.value, i, -1))}>
+                <ArrowUp size={15} />
+              </Button>
+              <Button onClick={() => e.setValue(move(e.value, i, 1))}>
+                <ArrowDown size={15} />
+              </Button>
+              <Button onClick={() => e.setValue(e.value.filter((_, j) => j !== i))}>
+                <Trash2 size={15} />
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <Button onClick={() => e.setValue([...e.value, { label: "", url: "", enabled: true }])}>
+        <Plus size={15} /> Add link
+      </Button>
+      <Actions {...e} />
+    </Panel>
+  );
+}
+function CopyEditor({
+  source,
+  refresh,
+  page,
+}: {
+  source: Cms;
+  refresh: () => Promise<unknown>;
+  page: string;
+}) {
+  const e = useEditor("copy", source, refresh);
+  const [search, setSearch] = useState("");
+  const fields = COPY_FIELDS.filter(
+    (f) => f.page === page && f.text.toLowerCase().includes(search.toLowerCase()),
+  );
+  return (
+    <Panel
+      title="Original page content"
+      desc="Edit the existing text without changing the page layout. Original values are retained until published."
+    >
+      <Field label="Find text" value={search} onChange={setSearch} />
+      <div className="aa-grid">
+        {fields.map((f) => (
+          <Field
+            key={f.key}
+            label={f.text.slice(0, 75)}
+            value={e.value[f.key] ?? f.text}
+            type={f.text.length > 80 ? "textarea" : "text"}
+            onChange={(x) => e.setValue({ ...e.value, [f.key]: x })}
+          />
+        ))}
+      </div>
+      <Actions {...e} />
+    </Panel>
+  );
+}
+function SectionOrder({
+  source,
+  refresh,
+  project = false,
+}: {
+  source: Cms;
+  refresh: () => Promise<unknown>;
+  project?: boolean;
+}) {
+  const order = useEditor(project ? "dharkotOrder" : "homeOrder", source, refresh);
+  const hidden = useEditor(project ? "dharkotHidden" : "homeHidden", source, refresh);
+  const [drag, setDrag] = useState<number | null>(null);
+  return (
+    <Panel
+      title="Section ordering and visibility"
+      desc="Drag sections, or use the arrow buttons. Existing section designs stay intact."
+    >
+      {order.value.map((s, i) => (
+        <div
+          key={s}
+          className="aa-row"
+          draggable
+          onDragStart={() => setDrag(i)}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={() => {
+            if (drag === null) return;
+            const arr = [...order.value];
+            const [v] = arr.splice(drag, 1);
+            arr.splice(i, 0, v!);
+            order.setValue(arr);
+            setDrag(null);
+          }}
+        >
+          <strong>{s}</strong>
+          <Toggle
+            label="Visible"
+            value={!hidden.value.includes(s)}
+            onChange={(x) =>
+              hidden.setValue(x ? hidden.value.filter((k) => k !== s) : [...hidden.value, s])
+            }
+          />
+          <Button onClick={() => order.setValue(move(order.value, i, -1))}>
+            <ArrowUp size={15} />
+          </Button>
+          <Button onClick={() => order.setValue(move(order.value, i, 1))}>
+            <ArrowDown size={15} />
+          </Button>
+        </div>
+      ))}
+      <div className="aa-actions">
+        <Button
+          primary
+          onClick={async () => {
+            try {
+              await saveCms(project ? "dharkotOrder" : "homeOrder", order.value, true);
+              await saveCms(project ? "dharkotHidden" : "homeHidden", hidden.value, true);
+              await refresh();
+              toast.success("Sections published");
+            } catch (e) {
+              toast.error(String(e));
+            }
+          }}
+        >
+          Publish layout
+        </Button>
+      </div>
+    </Panel>
+  );
+}
+function BlockEditor({
+  items,
+  set,
+  media,
+}: {
+  items: Block[];
+  set: (v: Block[]) => void;
+  media: Media[];
+}) {
+  const patch = (i: number, v: Partial<Block>) =>
+    set(items.map((b, j) => (i === j ? { ...b, ...v } : b)));
+  return (
+    <div className="aa-list">
+      {items.map((b, i) => (
+        <div key={b.id} className="aa-card">
+          <div className="aa-controls">
+            <Toggle label="Visible" value={b.visible} onChange={(x) => patch(i, { visible: x })} />
+            <Button onClick={() => set(move(items, i, -1))}>
+              <ArrowUp size={15} />
+            </Button>
+            <Button onClick={() => set(move(items, i, 1))}>
+              <ArrowDown size={15} />
+            </Button>
+            <Button onClick={() => set([...items, { ...b, id: crypto.randomUUID() }])}>
+              <Copy size={15} />
+            </Button>
+            <Button
+              onClick={() => {
+                if (confirm("Delete section?")) set(items.filter((_, j) => i !== j));
+              }}
+            >
+              <Trash2 size={15} />
+            </Button>
+          </div>
+          <div className="aa-grid">
+            <Field label="Heading" value={b.title} onChange={(x) => patch(i, { title: x })} />
+            <Field
+              label="Content"
+              type="textarea"
+              value={b.text}
+              onChange={(x) => patch(i, { text: x })}
+            />
+            <AssetField
+              label="Image"
+              value={b.image}
+              onChange={(x) => patch(i, { image: x })}
+              media={media}
+            />
+            <Field
+              label="Button label"
+              value={b.button}
+              onChange={(x) => patch(i, { button: x })}
+            />
+            <Field label="Button URL" value={b.link} onChange={(x) => patch(i, { link: x })} />
+          </div>
+        </div>
+      ))}
+      <Button onClick={() => set([...items, newBlock()])}>
+        <Plus size={15} /> Add section
+      </Button>
+    </div>
+  );
+}
+function HomeBlocks({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+  const e = useEditor("homeBlocks", source, refresh);
+  return (
+    <Panel title="Additional homepage sections">
+      <BlockEditor items={e.value} set={e.setValue} media={source.media} />
+      <Actions {...e} />
+    </Panel>
+  );
+}
+function HeroEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+  const e = useEditor("hero", source, refresh);
+  const v = e.value;
+  const patch = (x: Partial<Cms["hero"]>) => e.setValue({ ...v, ...x });
+  return (
+    <Panel
+      title="Hero content and media"
+      desc="The original photo/video switch below remains authoritative. Slides play when photo mode is selected."
+    >
+      <div className="aa-grid">
+        <AssetField
+          label="Hero image"
+          value={v.image}
+          onChange={(x) => patch({ image: x })}
+          media={source.media}
+        />
+        <AssetField
+          label="Mobile image"
+          value={v.mobile}
+          onChange={(x) => patch({ mobile: x })}
+          media={source.media}
+        />
+        {(
+          [
+            "headline",
+            "accent",
+            "eyebrow",
+            "text",
+            "button",
+            "buttonUrl",
+            "secondary",
+            "secondaryUrl",
+          ] as const
+        ).map((k) => (
+          <Field key={k} label={k} value={v[k]} onChange={(x) => patch({ [k]: x })} />
+        ))}
+        <Field
+          label="Slide URLs (one per line)"
+          type="textarea"
+          value={v.slides.join("\n")}
+          onChange={(x) => patch({ slides: x.split("\n") })}
+        />
+        <Field
+          label="Slide duration (seconds)"
+          type="number"
+          value={v.seconds}
+          onChange={(x) => patch({ seconds: Number(x) })}
+        />
+        <Field
+          label="Extra overlay opacity (0–1)"
+          type="number"
+          value={v.overlay}
+          onChange={(x) => patch({ overlay: Number(x) })}
+        />
+      </div>
+      <Actions {...e} />
+    </Panel>
+  );
+}
+function PhotosEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+  const e = useEditor("photos", source, refresh);
+  return (
+    <Panel
+      title="Existing website photographs"
+      desc="Replace an existing concept visual wherever it is used, while preserving the layout."
+    >
+      <div className="aa-grid">
+        {Object.values(IMAGES).map((p) => (
+          <AssetField
+            key={p.src}
+            label={p.title}
+            value={e.value[p.src] ?? p.src}
+            media={source.media}
+            onChange={(x) => e.setValue({ ...e.value, [p.src]: x })}
+          />
+        ))}
+      </div>
+      <Actions {...e} />
+    </Panel>
+  );
+}
+function GalleryEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+  const e = useEditor("gallery", source, refresh);
+  const patch = (i: number, v: Partial<GalleryItem>) =>
+    e.setValue(e.value.map((x, j) => (i === j ? { ...x, ...v } : x)));
+  return (
+    <Panel title="Gallery management">
+      <div className="aa-grid">
+        {e.value.map((g, i) => (
+          <div key={g.id} className="aa-card">
+            <AssetField
+              label="Image"
+              value={g.src}
+              onChange={(x) => patch(i, { src: x, srcSm: x })}
+              media={source.media}
+            />
+            <Field label="Caption" value={g.title} onChange={(x) => patch(i, { title: x })} />
+            <Field label="Alt text" value={g.alt} onChange={(x) => patch(i, { alt: x })} />
+            <label className="aa-field">
+              Category
+              <select value={g.theme} onChange={(x) => patch(i, { theme: x.target.value })}>
+                {GALLERY_THEMES.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </label>
+            <Field
+              label="Project slug"
+              value={g.project}
+              onChange={(x) => patch(i, { project: x })}
+            />
+            <Toggle label="Visible" value={g.visible} onChange={(x) => patch(i, { visible: x })} />
+            <div className="aa-controls">
+              <Button onClick={() => e.setValue(move(e.value, i, -1))}>
+                <ArrowUp size={15} />
+              </Button>
+              <Button onClick={() => e.setValue(move(e.value, i, 1))}>
+                <ArrowDown size={15} />
+              </Button>
+              <Button
+                onClick={() => {
+                  if (confirm("Remove gallery entry? Original asset is retained."))
+                    e.setValue(e.value.filter((_, j) => i !== j));
+                }}
+              >
+                <Trash2 size={15} />
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <Button
+        onClick={() =>
+          e.setValue([
+            ...e.value,
+            {
+              id: crypto.randomUUID(),
+              src: "",
+              srcSm: "",
+              title: "",
+              alt: "",
+              theme: GALLERY_THEMES[0],
+              project: "dharkot-ridge",
+              visible: true,
+            },
+          ])
+        }
+      >
+        <Plus size={15} /> Add image
+      </Button>
+      <Actions {...e} />
+    </Panel>
+  );
+}
+function MediaEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+  const [folder, setFolder] = useState("");
+  const [search, setSearch] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  async function upload(files: FileList | null) {
+    if (!files) return;
+    setBusy(true);
+    let media = [...source.media];
+    try {
+      for (let i = 0; i < files.length; i++) {
+        setProgress("Uploading " + (i + 1) + " of " + files.length);
+        const item = await uploadMedia(files[i]!, folder);
+        media = [...media, item];
+        await saveCms("media", media, false);
+      }
+      await refresh();
+      toast.success("Uploaded to cloud library");
+    } catch (e) {
+      await refresh();
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setBusy(false);
+      setProgress("");
+    }
+  }
+  return (
+    <Panel
+      title="Cloud media library"
+      desc="Uploads are public website assets. Do not upload confidential documents."
+    >
+      <div className="aa-grid">
+        <Field label="Folder / category" value={folder} onChange={setFolder} />
+        <Field label="Search files" value={search} onChange={setSearch} />
+        <label className="aa-upload">
+          <Upload size={24} />
+          {busy ? progress : "Upload images, MP4 or PDF"}
+          <input
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp,video/mp4,application/pdf"
+            disabled={busy}
+            onChange={(e) => void upload(e.target.files)}
+          />
+        </label>
+      </div>
+      <div className="aa-grid">
+        {source.media
+          .filter((m) => (m.name + " " + m.folder).toLowerCase().includes(search.toLowerCase()))
+          .map((m) => (
+            <div key={m.id} className="aa-card">
+              {m.type.startsWith("image") ? (
+                <img className="aa-thumb" alt={m.name} src={m.url} />
+              ) : (
+                <FileText size={32} />
+              )}
+              <strong>{m.name}</strong>
+              <p>
+                {m.folder || "Unfiled"} · {Math.round(m.bytes / 1024)} KB
+              </p>
+              <div className="aa-controls">
+                <Button
+                  onClick={() => {
+                    void navigator.clipboard.writeText(m.url).then(
+                      () => toast.success("URL copied"),
+                      () => toast.error("Could not copy URL"),
+                    );
+                  }}
+                >
+                  Copy URL
+                </Button>
+                <a href={m.url} target="_blank" rel="noreferrer">
+                  Open
+                </a>
+                <Button
+                  onClick={async () => {
+                    if (!confirm("Delete this file? Referenced website assets cannot be deleted."))
+                      return;
+                    try {
+                      const check = await db.rpc("aarvana_media_unreferenced", { p_path: m.path });
+                      ensure(check.error);
+                      if (check.data !== true)
+                        throw new Error(
+                          "File is still referenced by a project, settings, or CMS content. Remove the reference first.",
+                        );
+                      const result = await db.storage.from("aarvana-media").remove([m.path]);
+                      ensure(result.error);
+                      if (!result.data?.length) throw new Error("Storage deletion not confirmed.");
+                      await saveCms(
+                        "media",
+                        source.media.filter((x) => x.id !== m.id),
+                        false,
+                      );
+                      await refresh();
+                      toast.success("Unused asset removed.");
+                    } catch (e) {
+                      toast.error(String(e));
+                    }
+                  }}
+                >
+                  Delete unused file
+                </Button>
+              </div>
+            </div>
+          ))}
+      </div>
+    </Panel>
+  );
+}
+function PagesEditor({
+  source,
+  refresh,
+  legal = false,
+}: {
+  source: Cms;
+  refresh: () => Promise<unknown>;
+  legal?: boolean;
+}) {
+  const e = useEditor("pages", source, refresh);
+  const legalSlugs = ["privacy", "terms-and-conditions", "disclaimer", "cookie-policy"];
+  const [selected, setSelected] = useState<string>("");
+  const p = e.value.find((x) => x.slug === selected);
+  const update = (patch: Partial<Page>) => {
+    if (!p) return;
+    e.setValue(e.value.map((x) => (x.slug === p.slug ? { ...x, ...patch } : x)));
+    if (patch.slug !== undefined) setSelected(patch.slug);
+  };
+  const add = () => {
+    const slug = legal
+      ? (legalSlugs.find((x) => !e.value.some((p) => p.slug === x)) ??
+        "legal-" + crypto.randomUUID().slice(0, 8))
+      : "page-" + crypto.randomUUID().slice(0, 8);
+    e.setValue([
+      ...e.value,
+      {
+        slug,
+        title: "",
+        description: "",
+        published: false,
+        navigation: false,
+        blocks: [],
+        seoTitle: "",
+        seoDescription: "",
+      },
+    ]);
+    setSelected(slug);
+  };
+  const valid =
+    e.value.every(
+      (x) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(x.slug) && (!x.published || x.title.trim()),
+    ) && new Set(e.value.map((x) => x.slug)).size === e.value.length;
+  return (
+    <Panel
+      title={legal ? "Legal pages" : "Custom pages"}
+      desc="Custom pages use /pages/slug. Existing routes remain unchanged."
+    >
+      <div className="aa-controls">
+        <select value={selected} onChange={(x) => setSelected(x.target.value)}>
+          <option value="">Choose page</option>
+          {e.value.map((x) => (
+            <option key={x.slug} value={x.slug}>
+              {x.title || x.slug}
+            </option>
+          ))}
+        </select>
+        <Button onClick={add}>
+          <Plus size={15} /> Add page
+        </Button>
+      </div>
+      {p && (
+        <>
+          <div className="aa-grid">
+            <Field label="Title" value={p.title} onChange={(x) => update({ title: x })} />
+            <Field label="URL slug" value={p.slug} onChange={(x) => update({ slug: x })} />
+            <Field
+              label="Description"
+              value={p.description}
+              onChange={(x) => update({ description: x })}
+            />
+            <Field label="SEO title" value={p.seoTitle} onChange={(x) => update({ seoTitle: x })} />
+            <Field
+              label="SEO description"
+              value={p.seoDescription}
+              onChange={(x) => update({ seoDescription: x })}
+            />
+            <Toggle
+              label="Published"
+              value={p.published}
+              onChange={(x) => update({ published: x })}
+            />
+            <Toggle
+              label="Show in navigation"
+              value={p.navigation}
+              onChange={(x) => update({ navigation: x })}
+            />
+          </div>
+          <BlockEditor items={p.blocks} set={(x) => update({ blocks: x })} media={source.media} />
+          <Button
+            onClick={() => {
+              if (confirm("Delete page?")) {
+                e.setValue(e.value.filter((x) => x.slug !== selected));
+                setSelected("");
+              }
+            }}
+          >
+            Delete page
+          </Button>
+        </>
+      )}
+      {!valid && (
+        <p className="aa-error">Use unique lower-case slugs and title every published page.</p>
+      )}
+      <Actions
+        save={(p) => {
+          if (valid) void e.save(p);
+          else toast.error("Check page slugs and titles");
+        }}
+        busy={e.busy}
+      />
+    </Panel>
+  );
+}
+function localTime(v: string) {
+  if (!v) return "";
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+function isoTime(v: string) {
+  return v ? new Date(v).toISOString() : "";
+}
+function PopupEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+  const e = useEditor("popups", source, refresh);
+  const patch = (i: number, p: Partial<Popup>) =>
+    e.setValue(e.value.map((x, j) => (i === j ? { ...x, ...p } : x)));
+  return (
+    <Panel title="Popup and promotions">
+      {e.value.map((p, i) => (
+        <div key={p.id} className="aa-card">
+          <div className="aa-grid">
+            <Field label="Title" value={p.title} onChange={(x) => patch(i, { title: x })} />
+            <Field
+              label="Message"
+              type="textarea"
+              value={p.text}
+              onChange={(x) => patch(i, { text: x })}
+            />
+            <AssetField
+              label="Banner"
+              value={p.image}
+              media={source.media}
+              onChange={(x) => patch(i, { image: x })}
+            />
+            <Field label="Button" value={p.button} onChange={(x) => patch(i, { button: x })} />
+            <Field label="Button URL" value={p.link} onChange={(x) => patch(i, { link: x })} />
+            <Field
+              label="Start (local time)"
+              type="datetime-local"
+              value={localTime(p.start)}
+              onChange={(x) => patch(i, { start: isoTime(x) })}
+            />
+            <Field
+              label="End (local time)"
+              type="datetime-local"
+              value={localTime(p.end)}
+              onChange={(x) => patch(i, { end: isoTime(x) })}
+            />
+            <Field
+              label="Delay (seconds)"
+              type="number"
+              value={p.delay}
+              onChange={(x) => patch(i, { delay: Number(x) })}
+            />
+            <Field
+              label="Target path (blank = everywhere)"
+              value={p.page}
+              onChange={(x) => patch(i, { page: x })}
+            />
+            <label className="aa-field">
+              Frequency
+              <select
+                value={p.frequency}
+                onChange={(x) => patch(i, { frequency: x.target.value as Popup["frequency"] })}
+              >
+                <option value="session">Once per session</option>
+                <option value="always">On page visit</option>
+              </select>
+            </label>
+            <Toggle label="Enabled" value={p.enabled} onChange={(x) => patch(i, { enabled: x })} />
+            <Toggle
+              label="Include enquiry form"
+              value={p.enquiry}
+              onChange={(x) => patch(i, { enquiry: x })}
+            />
+          </div>
+          <Button onClick={() => e.setValue(e.value.filter((_, j) => j !== i))}>Remove</Button>
+        </div>
+      ))}
+      <Button
+        onClick={() =>
+          e.setValue([
+            ...e.value,
+            {
+              id: crypto.randomUUID(),
+              title: "",
+              text: "",
+              image: "",
+              button: "",
+              link: "",
+              enabled: false,
+              start: "",
+              end: "",
+              delay: 3,
+              page: "",
+              frequency: "session",
+              enquiry: false,
+            },
+          ])
+        }
+      >
+        Add popup
+      </Button>
+      <Actions {...e} />
+    </Panel>
+  );
+}
+function ProjectExtras({
+  source,
+  refresh,
+  projects,
+}: {
+  source: Cms;
+  refresh: () => Promise<unknown>;
+  projects: { slug: string; name: string }[];
+}) {
+  const e = useEditor("projects", source, refresh);
+  const [slug, setSlug] = useState("dharkot-ridge");
+  const v = e.value[slug] ?? newProjectExtra();
+  const patch = (x: Partial<typeof v>) => e.setValue({ ...e.value, [slug]: { ...v, ...x } });
+  return (
+    <Panel
+      title="Extended project content"
+      desc="The existing project editor above remains available. Add extra project details, brochure, media and sections here."
+    >
+      <select value={slug} onChange={(x) => setSlug(x.target.value)}>
+        <option value="dharkot-ridge">Dharkot Ridge</option>
+        {projects.map((p) => (
+          <option key={p.slug} value={p.slug}>
+            {p.name}
+          </option>
+        ))}
+      </select>
+      <div className="aa-grid">
+        <AssetField
+          label="Video"
+          value={v.video}
+          media={source.media}
+          kind="video"
+          onChange={(x) => patch({ video: x })}
+        />
+        <AssetField
+          label="Brochure PDF"
+          value={v.brochure}
+          media={source.media}
+          kind="application/pdf"
+          onChange={(x) => patch({ brochure: x })}
+        />
+        <AssetField
+          label="Logo"
+          value={v.logo}
+          media={source.media}
+          onChange={(x) => patch({ logo: x })}
+        />
+        {(["map", "seoTitle", "seoDescription", "disclaimer"] as const).map((k) => (
+          <Field key={k} label={k} value={v[k]} onChange={(x) => patch({ [k]: x })} />
+        ))}
+        {(["featured", "menu", "enquiry"] as const).map((k) => (
+          <Toggle key={k} label={k} value={v[k]} onChange={(x) => patch({ [k]: x })} />
+        ))}
+      </div>
+      <BlockEditor items={v.sections} set={(x) => patch({ sections: x })} media={source.media} />
+      <Actions {...e} />
+    </Panel>
+  );
+}
+const statuses = [
+  "New",
+  "Contacted",
+  "Follow-up",
+  "Site Visit Scheduled",
+  "Site Visit Completed",
+  "Interested",
+  "Closed",
+];
+type Enquiry = {
+  id: string;
+  name: string;
+  mobile: string;
+  email: string;
+  project: string;
+  message: string;
+  preferred_date: string;
+  preferred_time: string;
+  source: string;
+  status: string;
+  notes: string;
+  created_at: string;
+};
+function download(name: string, content: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function Enquiries({ rows, refresh }: { rows: Enquiry[]; refresh: () => Promise<unknown> }) {
+  const [filter, setFilter] = useState("");
+  const [query, setQuery] = useState("");
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const filtered = rows.filter(
+    (r) =>
+      (!filter || r.status === filter) &&
+      (r.name + " " + r.mobile + " " + r.project).toLowerCase().includes(query.toLowerCase()),
+  );
+  async function save(id: string, p: Record<string, string>) {
+    try {
+      const r = await db.from("aarvana_enquiries").update(p).eq("id", id).select("id").single();
+      ensure(r.error);
+      await refresh();
+      toast.success("Enquiry updated");
+    } catch (e) {
+      toast.error(String(e));
+    }
+  }
+  const csv = (v: unknown) =>
+    '"' +
+    String(v ?? "")
+      .replace(/^[=+\-@\t\r]/, "'$&")
+      .replaceAll('"', '""') +
+    '"';
+  return (
+    <Panel title="Enquiries">
+      <div className="aa-controls">
+        <Field label="Search" value={query} onChange={setQuery} />
+        <select
+          aria-label="Status filter"
+          value={filter}
+          onChange={(x) => setFilter(x.target.value)}
+        >
+          <option value="">All statuses</option>
+          {statuses.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+        <Button
+          onClick={() =>
+            download(
+              "aarvana-enquiries.csv",
+              [
+                "Name,Phone,Email,Project,Message,Status,Created",
+                ...filtered.map((r) =>
+                  [r.name, r.mobile, r.email, r.project, r.message, r.status, r.created_at]
+                    .map(csv)
+                    .join(","),
+                ),
+              ].join("\n"),
+              "text/csv",
+            )
+          }
+        >
+          Export CSV
+        </Button>
+      </div>
+      {filtered.length === 0 && <p>No matching enquiries.</p>}
+      {filtered.map((r) => (
+        <div key={r.id} className="aa-card">
+          <strong>
+            {r.name} — {r.project}
+          </strong>
+          <p>
+            {r.mobile} · {r.email} · {new Date(r.created_at).toLocaleString()}
+          </p>
+          <p>
+            {r.message} · {r.preferred_date} {r.preferred_time}
+          </p>
+          <select value={r.status} onChange={(x) => void save(r.id, { status: x.target.value })}>
+            {statuses.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+          <Field
+            label="Admin notes"
+            type="textarea"
+            value={notes[r.id] ?? r.notes}
+            onChange={(x) => setNotes({ ...notes, [r.id]: x })}
+          />
+          <div className="aa-controls">
+            <Button onClick={() => void save(r.id, { notes: notes[r.id] ?? r.notes })}>
+              Save notes
+            </Button>
+            <a href={"tel:" + r.mobile}>Call</a>
+            <a href={"https://wa.me/" + r.mobile} target="_blank" rel="noreferrer">
+              WhatsApp
+            </a>
+            {r.email && <a href={"mailto:" + r.email}>Email</a>}
+            <Button
+              onClick={async () => {
+                if (!confirm("Permanently delete this enquiry?")) return;
+                try {
+                  const x = await db
+                    .from("aarvana_enquiries")
+                    .delete()
+                    .eq("id", r.id)
+                    .select("id")
+                    .single();
+                  ensure(x.error);
+                  await refresh();
+                } catch (e) {
+                  toast.error(String(e));
+                }
+              }}
+            >
+              Delete
+            </Button>
+          </div>
+        </div>
+      ))}
+    </Panel>
+  );
+}
+function Account({ email }: { email: string }) {
+  const [password, setPassword] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const members = useQuery({
+    queryKey: ["aarvana-admin-members"],
+    queryFn: async () => {
+      const r = await db.rpc("aarvana_admin_members");
+      ensure(r.error);
+      return r.data as { email: string; active: boolean }[];
+    },
+  });
+  return (
+    <Panel title="Account and security">
+      <p>Signed in as {email}. Existing database admin role checks remain active.</p>
+      <Field
+        label="New password (at least 12 characters)"
+        type="password"
+        value={password}
+        onChange={setPassword}
+      />
+      <Button
+        onClick={async () => {
+          if (password.length < 12) {
+            toast.error("Choose 12 or more characters");
+            return;
+          }
+          const r = await db.auth.updateUser({ password });
+          if (r.error) toast.error(r.error.message);
+          else {
+            toast.success("Password changed");
+            setPassword("");
+          }
+        }}
+      >
+        Change password
+      </Button>
+      <h3>Authorized administrators</h3>
+      {members.isError ? (
+        <p className="aa-muted">Membership management requires the CMS setup SQL.</p>
+      ) : (
+        members.data?.map((m) => (
+          <p key={m.email}>
+            {m.email} · {m.active ? "Active" : "Awaiting verified sign-in"}
+          </p>
+        ))
+      )}
+      <Field
+        label="Authorize verified email address"
+        value={newEmail}
+        type="email"
+        onChange={setNewEmail}
+      />
+      <Button
+        onClick={async () => {
+          if (
+            !confirm(
+              "Grant full administrator access to " +
+                newEmail +
+                "? Only authorize a trusted team member.",
+            )
+          )
+            return;
+          try {
+            const r = await db.rpc("aarvana_allow_admin", { p_email: newEmail });
+            ensure(r.error);
+            setNewEmail("");
+            await members.refetch();
+            toast.success("Email authorized. User must verify their account.");
+          } catch (e) {
+            toast.error(String(e));
+          }
+        }}
+      >
+        Authorize admin
+      </Button>
+      <p className="aa-muted">
+        Existing access is preserved. Administrator removal is intentionally reserved for the
+        Lovable owner to prevent lockouts.
+      </p>
+    </Panel>
+  );
+}
+export function CmsDashboard({
+  email,
+  signOut,
+  legacySettings,
+  legacyProjects,
+}: {
+  email: string;
+  signOut: () => void;
+  legacySettings: ReactNode;
+  legacyProjects: ReactNode;
+}) {
+  const [tab, setTab] = useState<Tab>("Dashboard");
+  const [collapsed, setCollapsed] = useState(false);
+  const client = useQueryClient();
+  const cms = useQuery({
+    queryKey: ["admin-cms"],
+    queryFn: readAdminCms,
+    refetchOnWindowFocus: false,
+  });
+  const project = useQuery({
+    queryKey: ["cms-project-list"],
+    queryFn: async () => {
+      const r = await db.from("projects").select("slug,name,is_published");
+      ensure(r.error);
+      return r.data ?? [];
+    },
+  });
+  const enquiry = useQuery({
+    queryKey: ["cms-enquiries"],
+    queryFn: async () => {
+      const r = await db
+        .from("aarvana_enquiries")
+        .select("*")
+        .order("created_at", { ascending: false });
+      ensure(r.error);
+      return r.data as Enquiry[];
+    },
+  });
+  const activity = useQuery({
+    queryKey: ["cms-activity"],
+    queryFn: async () => {
+      const r = await db
+        .from("aarvana_activity")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      ensure(r.error);
+      return r.data ?? [];
+    },
+  });
+  const source = cms.data?.current ?? initialCms;
+  const refresh = async () => {
+    await Promise.all([
+      cms.refetch(),
+      client.invalidateQueries({ queryKey: cmsQuery.queryKey }),
+      project.refetch(),
+      activity.refetch(),
+    ]);
+  };
+  const fields = (...keys: string[]) =>
+    keys.map((key) => ({
+      key,
+      label: key.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase()),
+    }));
+  const editor = (
+    k: keyof Cms,
+    title: string,
+    f: { key: string; label: string; type?: string }[],
+  ) => <ObjectEditor k={k} source={source} refresh={refresh} fields={f} title={title} />;
+  const boolean = (key: string, label: string) => ({ key, label, type: "boolean" });
+  const unavailable = cms.isError || cms.isPending;
+  return (
+    <div className={"aa-shell" + (collapsed ? " aa-collapsed" : "")}>
+      <aside className="aa-sidebar">
+        <div className="aa-brand">
+          <span>AARVANA</span>
+          <small>ESTATES LLP · CMS</small>
+        </div>
+        <button
+          className="aa-collapse"
+          aria-label="Toggle sidebar"
+          onClick={() => setCollapsed(!collapsed)}
+        >
+          {collapsed ? <ChevronRight /> : <ChevronLeft />}
+        </button>
+        <nav>
+          {entries.map(([t, Icon]) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              aria-current={tab === t ? "page" : undefined}
+              title={t}
+            >
+              <Icon size={18} />
+              <span>{t}</span>
+            </button>
+          ))}
+        </nav>
+        <button className="aa-signout" onClick={signOut}>
+          <LogOut size={17} />
+          <span>Sign out</span>
+        </button>
+      </aside>
+      <div className="aa-main">
+        <header className="aa-top">
+          <div>
+            <span className="aa-kicker">Website administration</span>
+            <h1>{tab}</h1>
+          </div>
+          <a href="/" target="_blank" rel="noreferrer">
+            View website <ExternalLink size={15} />
+          </a>
+          <span className="aa-email">{email}</span>
+        </header>
+        <div className="aa-content">
+          {unavailable && (
+            <div className="aa-warning">
+              {cms.isPending
+                ? "Loading cloud CMS…"
+                : "New CMS database is not available. Run the provided setup SQL in Lovable. Existing settings and projects remain accessible."}
+              {cms.isError && <Button onClick={() => void cms.refetch()}>Retry</Button>}
+            </div>
+          )}
+          {tab === "Dashboard" && (
+            <>
+              <div className="aa-stats">
+                {[
+                  ["Projects", project.data ? project.data.length + 1 : "—"],
+                  [
+                    "Published",
+                    project.data
+                      ? project.data.filter((p) => p.is_published).length +
+                        Number(source.dharkot.visible)
+                      : "—",
+                  ],
+                  ["Enquiries", enquiry.data?.length ?? "—"],
+                  ["New enquiries", enquiry.data?.filter((r) => r.status === "New").length ?? "—"],
+                  ["Gallery", cms.data ? source.gallery.filter((g) => g.visible).length : "—"],
+                  ["Media", cms.data ? source.media.length : "—"],
+                ].map(([label, n]) => (
+                  <div className="aa-stat" key={label}>
+                    <span>{label}</span>
+                    <strong>{n}</strong>
+                  </div>
+                ))}
+              </div>
+              <Panel title="Quick actions">
+                <div className="aa-controls">
+                  {(["Projects", "Media Library", "Homepage Builder", "Enquiries"] as Tab[]).map(
+                    (t) => (
+                      <Button onClick={() => setTab(t)} key={t}>
+                        {t}
+                      </Button>
+                    ),
+                  )}
+                </div>
+              </Panel>
+              <Panel title="Recent CMS activity">
+                {activity.data?.slice(0, 8).map((a) => (
+                  <p key={a.id}>
+                    {a.action} · {a.module} · {new Date(a.created_at).toLocaleString()}
+                  </p>
+                ))}
+                {!activity.data?.length && <p>No activity available.</p>}
+              </Panel>
+            </>
+          )}
+          {tab === "Homepage Builder" && (
+            <>
+              {legacySettings}
+              {!unavailable && (
+                <>
+                  <HeroEditor source={source} refresh={refresh} />
+                  <SectionOrder source={source} refresh={refresh} />
+                  <CopyEditor source={source} refresh={refresh} page="index" />
+                  <HomeBlocks source={source} refresh={refresh} />
+                </>
+              )}
+            </>
+          )}
+          {tab === "Projects" && (
+            <>
+              {legacyProjects}
+              {!unavailable && (
+                <>
+                  {editor("dharkot", "Dharkot Ridge settings", [
+                    ...fields("name"),
+                    boolean("visible", "Published"),
+                    boolean("featured", "Featured"),
+                    boolean("menu", "Show in navigation"),
+                    boolean("enquiry", "Show in enquiry"),
+                  ])}
+                  <SectionOrder source={source} refresh={refresh} project />
+                  <CopyEditor source={source} refresh={refresh} page="projects.dharkot-ridge" />
+                  <ProjectExtras source={source} refresh={refresh} projects={project.data ?? []} />
+                </>
+              )}
+            </>
+          )}
+          {!unavailable && (
+            <>
+              {tab === "Pages" && (
+                <>
+                  <PagesEditor source={source} refresh={refresh} />
+                  <CopyEditor source={source} refresh={refresh} page="about" />
+                  <CopyEditor source={source} refresh={refresh} page="contact" />
+                </>
+              )}
+              {tab === "Gallery" && (
+                <>
+                  <GalleryEditor source={source} refresh={refresh} />
+                  <CopyEditor source={source} refresh={refresh} page="gallery" />
+                </>
+              )}
+              {tab === "Media Library" && (
+                <>
+                  <MediaEditor source={source} refresh={refresh} />
+                  <PhotosEditor source={source} refresh={refresh} />
+                </>
+              )}
+              {tab === "Header & Navigation" && (
+                <>
+                  <LinksEditor
+                    k="navigation"
+                    source={source}
+                    refresh={refresh}
+                    title="Navigation"
+                  />
+                  {editor("header", "Header settings", [
+                    ...fields("button", "url"),
+                    boolean("sticky", "Sticky header"),
+                  ])}
+                </>
+              )}
+              {tab === "Footer" && (
+                <>
+                  <LinksEditor
+                    k="footerLinks"
+                    source={source}
+                    refresh={refresh}
+                    title="Footer links"
+                  />
+                  {editor("footer", "Footer content", [
+                    ...fields("description", "disclaimer", "copyright"),
+                    boolean("showProjects", "Show projects"),
+                    boolean("showContact", "Show contact"),
+                  ])}
+                </>
+              )}
+              {tab === "Enquiries" &&
+                (enquiry.isError ? (
+                  <p className="aa-error">Could not load enquiries.</p>
+                ) : (
+                  <Enquiries rows={enquiry.data ?? []} refresh={enquiry.refetch} />
+                ))}
+              {tab === "Popups" && <PopupEditor source={source} refresh={refresh} />}
+              {tab === "WhatsApp" &&
+                editor("whatsapp", "Floating WhatsApp", [
+                  boolean("enabled", "Enable widget"),
+                  ...fields("number", "message", "position", "color", "tooltip", "page"),
+                ])}
+              {tab === "Social Media" && (
+                <LinksEditor k="social" source={source} refresh={refresh} title="Social links" />
+              )}
+              {tab === "Contact Information" &&
+                editor(
+                  "contact",
+                  "Contact details",
+                  fields("phone", "whatsapp", "email", "region", "address", "hours", "map"),
+                )}
+              {tab === "SEO" &&
+                editor("seo", "Global SEO", [
+                  ...fields("title", "description", "image", "canonical"),
+                  boolean("noindex", "Discourage indexing"),
+                ])}
+              {tab === "Legal Pages" && (
+                <>
+                  <CopyEditor source={source} refresh={refresh} page="privacy" />
+                  <PagesEditor source={source} refresh={refresh} legal />
+                </>
+              )}
+              {tab === "Brand" &&
+                editor("brand", "Brand appearance", [
+                  ...fields("name", "wordmark", "tagline", "primary", "background", "gold"),
+                  { key: "logo", label: "Footer logo", type: "image" },
+                  { key: "emblem", label: "Header logo", type: "image" },
+                  { key: "favicon", label: "Favicon", type: "image" },
+                ])}
+              {tab === "Settings" &&
+                editor("settings", "General settings", [
+                  ...fields("announcement"),
+                  boolean("maintenance", "Maintenance notice"),
+                ])}
+              {tab === "Activity Log" && (
+                <Panel title="CMS activity">
+                  {activity.data?.map((a) => (
+                    <div className="aa-row" key={a.id}>
+                      <strong>{a.module}</strong>
+                      <span>{a.action}</span>
+                      <span>{new Date(a.created_at).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </Panel>
+              )}
+              {tab === "Backup & Export" && (
+                <Panel
+                  title="Export CMS configuration"
+                  desc="Downloads current CMS drafts and settings. This is not a full database or storage backup."
+                >
+                  <Button
+                    onClick={() =>
+                      download(
+                        "aarvana-cms-config.json",
+                        JSON.stringify(source, null, 2),
+                        "application/json",
+                      )
+                    }
+                  >
+                    Export JSON
+                  </Button>
+                </Panel>
+              )}
+            </>
+          )}
+          {tab === "Admin & Security" && <Account email={email} />}
+        </div>
+      </div>
+    </div>
+  );
+}

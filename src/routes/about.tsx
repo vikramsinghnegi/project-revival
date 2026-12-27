@@ -1,3 +1,4 @@
+import { CmsText } from "@/components/site/CmsText";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
@@ -19,7 +20,10 @@ export const Route = createFileRoute("/about")({
           "Rooted in nature, inspired by possibilities. Learn how Aarvana Estates LLP approaches places and living in Dehradun, Uttarakhand.",
       },
       { property: "og:title", content: "About Us — Aarvana Estates" },
-      { property: "og:description", content: "Rooted in nature, inspired by possibilities — the Aarvana Estates philosophy." },
+      {
+        property: "og:description",
+        content: "Rooted in nature, inspired by possibilities — the Aarvana Estates philosophy.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -28,9 +32,18 @@ export const Route = createFileRoute("/about")({
 });
 
 const pillars = [
-  { title: "Belonging", text: "Places that connect people with their surroundings, so home feels like part of the landscape." },
-  { title: "Tranquillity", text: "Space to breathe: quieter mornings, unhurried evenings and time spent outside." },
-  { title: "Possibility", text: "A setting that reflects your aspirations and the lifestyle you envision." },
+  {
+    title: "Belonging",
+    text: "Places that connect people with their surroundings, so home feels like part of the landscape.",
+  },
+  {
+    title: "Tranquillity",
+    text: "Space to breathe: quieter mornings, unhurried evenings and time spent outside.",
+  },
+  {
+    title: "Possibility",
+    text: "A setting that reflects your aspirations and the lifestyle you envision.",
+  },
 ];
 
 const company = [
@@ -43,7 +56,12 @@ const company = [
 function About() {
   const upcoming = useProjects();
   const projects = [
-    { key: "dharkot-ridge", name: DHARKOT_RIDGE.name, location: DHARKOT_RIDGE.location, slug: null },
+    {
+      key: "dharkot-ridge",
+      name: DHARKOT_RIDGE.name,
+      location: DHARKOT_RIDGE.location,
+      slug: null,
+    },
     ...upcoming.map((p) => ({ key: p.slug, name: p.name, location: p.location, slug: p.slug })),
   ];
   return (
@@ -58,15 +76,27 @@ function About() {
       <section className="section-y">
         <div className="container-site grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
           <Reveal>
-            <Eyebrow>Who we are</Eyebrow>
-            <h2 className="mt-7 text-4xl sm:text-5xl">More than owning a property.</h2>
+            <Eyebrow>
+              <CmsText id="about.0" fallback={"Who we are"} />
+            </Eyebrow>
+            <h2 className="mt-7 text-4xl sm:text-5xl">
+              <CmsText id="about.1" fallback={"More than owning a property."} />
+            </h2>
             <p className="mt-8 text-lg text-foreground/85">
-              At Aarvana Estates, we believe real estate is about more than owning a property. It is about discovering a
-              place that reflects your aspirations and brings you closer to the lifestyle you envision.
+              <CmsText
+                id="about.2"
+                fallback={
+                  "At Aarvana Estates, we believe real estate is about more than owning a property. It is about discovering a place that reflects your aspirations and brings you closer to the lifestyle you envision."
+                }
+              />
             </p>
             <p className="mt-5 text-muted-foreground">
-              Our projects sit in the hills around Dehradun, Uttarakhand, where forest, terraced gardens and mountain
-              light set the pace of the day.
+              <CmsText
+                id="about.3"
+                fallback={
+                  "Our projects sit in the hills around Dehradun, Uttarakhand, where forest, terraced gardens and mountain light set the pace of the day."
+                }
+              />
             </p>
           </Reveal>
           <Reveal delay={120} className="flex justify-center bg-card p-10 shadow-soft md:p-16">
@@ -85,13 +115,22 @@ function About() {
       <section className="section-y bg-primary text-primary-foreground">
         <div className="container-site">
           <Reveal className="max-w-3xl">
-            <Eyebrow light>The Aarvana Philosophy</Eyebrow>
+            <Eyebrow light>
+              <CmsText id="about.4" fallback={"The Aarvana Philosophy"} />
+            </Eyebrow>
             <h2 className="mt-7 text-4xl text-primary-foreground sm:text-5xl lg:text-6xl">
-              A Different Perspective <span className="italic text-gold">on Living.</span>
+              <CmsText id="about.5" fallback={"A Different Perspective"} />{" "}
+              <span className="italic text-gold">
+                <CmsText id="about.6" fallback={"on Living."} />
+              </span>
             </h2>
             <p className="mt-8 text-lg text-primary-foreground/85">
-              We believe meaningful spaces connect people with their surroundings, offering a sense of belonging,
-              tranquillity and possibility.
+              <CmsText
+                id="about.7"
+                fallback={
+                  "We believe meaningful spaces connect people with their surroundings, offering a sense of belonging, tranquillity and possibility."
+                }
+              />
             </p>
           </Reveal>
           <div className="mt-16 grid gap-px bg-primary-foreground/15 md:grid-cols-3">
@@ -112,8 +151,12 @@ function About() {
             <Photo image={IMAGES.stoneWalkway} className="aspect-[4/3] shadow-soft" />
           </Reveal>
           <Reveal delay={120}>
-            <Eyebrow>Our projects</Eyebrow>
-            <h2 className="mt-7 text-4xl sm:text-5xl">Addresses in the Dehradun hills.</h2>
+            <Eyebrow>
+              <CmsText id="about.8" fallback={"Our projects"} />
+            </Eyebrow>
+            <h2 className="mt-7 text-4xl sm:text-5xl">
+              <CmsText id="about.9" fallback={"Addresses in the Dehradun hills."} />
+            </h2>
             <ul className="mt-10 border-t border-border">
               {projects.map((p) => {
                 const inner = (
@@ -122,23 +165,31 @@ function About() {
                       <span className="block font-serif text-3xl text-primary">{p.name}</span>
                       <span className="eyebrow mt-1 block text-muted-foreground">{p.location}</span>
                     </span>
-                    <ArrowRight className="size-5 shrink-0 text-gold-ink transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    <ArrowRight
+                      className="size-5 shrink-0 text-gold-ink transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
                   </>
                 );
-                const cls = "group flex items-center justify-between gap-6 border-b border-border py-6";
+                const cls =
+                  "group flex items-center justify-between gap-6 border-b border-border py-6";
                 return (
                   <li key={p.key}>
                     {p.slug ? (
-                      <Link to="/projects/$slug" params={{ slug: p.slug }} className={cls}>{inner}</Link>
+                      <Link to="/projects/$slug" params={{ slug: p.slug }} className={cls}>
+                        {inner}
+                      </Link>
                     ) : (
-                      <Link to={DHARKOT_RIDGE.to} className={cls}>{inner}</Link>
+                      <Link to={DHARKOT_RIDGE.to} className={cls}>
+                        {inner}
+                      </Link>
                     )}
                   </li>
                 );
               })}
             </ul>
             <Link to="/contact" className={`${btn.primary} mt-10`}>
-              Schedule a Site Visit
+              <CmsText id="about.10" fallback={"Schedule a Site Visit"} />
             </Link>
           </Reveal>
         </div>
@@ -147,22 +198,37 @@ function About() {
       <section className="section-y bg-secondary">
         <div className="container-site grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-20">
           <Reveal>
-            <Eyebrow>The company</Eyebrow>
-            <h2 className="mt-7 text-4xl sm:text-5xl">Aarvana Estates LLP</h2>
+            <Eyebrow>
+              <CmsText id="about.11" fallback={"The company"} />
+            </Eyebrow>
+            <h2 className="mt-7 text-4xl sm:text-5xl">
+              <CmsText id="about.12" fallback={"Aarvana Estates LLP"} />
+            </h2>
             <p className="mt-6 text-muted-foreground">
-              A limited liability partnership based in Dehradun, Uttarakhand.
+              <CmsText
+                id="about.13"
+                fallback={"A limited liability partnership based in Dehradun, Uttarakhand."}
+              />
             </p>
           </Reveal>
           <Reveal delay={120}>
             <dl className="border-t border-border">
               {company.map((c) => (
-                <div key={c.label} className="grid gap-1 border-b border-border py-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+                <div
+                  key={c.label}
+                  className="grid gap-1 border-b border-border py-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6"
+                >
                   <dt className="eyebrow pt-1 text-muted-foreground">{c.label}</dt>
                   <dd className="font-serif text-2xl text-primary">{c.value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-5 text-xs text-muted-foreground">Company particulars as listed in public company records.</p>
+            <p className="mt-5 text-xs text-muted-foreground">
+              <CmsText
+                id="about.14"
+                fallback={"Company particulars as listed in public company records."}
+              />
+            </p>
           </Reveal>
         </div>
       </section>

@@ -17,6 +17,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
 import { Route as ProjectsDharkotRidgeRouteImport } from './routes/projects.dharkot-ridge'
 
@@ -59,6 +60,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const PagesSlugRoute = PagesSlugRouteImport.update({
+  id: '/pages/$slug',
+  path: '/pages/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
   id: '/projects/$slug',
   path: '/projects/$slug',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/gallery': typeof GalleryRoute
   '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/projects/dharkot-ridge': typeof ProjectsDharkotRidgeRoute
 }
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/gallery': typeof GalleryRoute
   '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/projects/dharkot-ridge': typeof ProjectsDharkotRidgeRoute
 }
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/gallery': typeof GalleryRoute
   '/privacy': typeof PrivacyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/projects/dharkot-ridge': typeof ProjectsDharkotRidgeRoute
 }
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/privacy'
     | '/admin'
+    | '/pages/$slug'
     | '/projects/$slug'
     | '/projects/dharkot-ridge'
   fileRoutesByTo: FileRoutesByTo
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/privacy'
     | '/admin'
+    | '/pages/$slug'
     | '/projects/$slug'
     | '/projects/dharkot-ridge'
   id:
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/privacy'
     | '/_authenticated/admin'
+    | '/pages/$slug'
     | '/projects/$slug'
     | '/projects/dharkot-ridge'
   fileRoutesById: FileRoutesById
@@ -150,6 +162,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   GalleryRoute: typeof GalleryRoute
   PrivacyRoute: typeof PrivacyRoute
+  PagesSlugRoute: typeof PagesSlugRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   ProjectsDharkotRidgeRoute: typeof ProjectsDharkotRidgeRoute
 }
@@ -212,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/pages/$slug': {
+      id: '/pages/$slug'
+      path: '/pages/$slug'
+      fullPath: '/pages/$slug'
+      preLoaderRoute: typeof PagesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/$slug': {
       id: '/projects/$slug'
       path: '/projects/$slug'
@@ -248,6 +268,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   GalleryRoute: GalleryRoute,
   PrivacyRoute: PrivacyRoute,
+  PagesSlugRoute: PagesSlugRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   ProjectsDharkotRidgeRoute: ProjectsDharkotRidgeRoute,
 }

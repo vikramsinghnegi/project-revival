@@ -1,0 +1,244 @@
+import { GALLERY, IMAGES, LOGO_URL, EMBLEM_URL, GALLERY_THEMES } from "./images";
+import { SITE, COMPANY, DISCLAIMER } from "./site";
+export type LinkItem = { label: string; url: string; enabled: boolean };
+export type GalleryItem = {
+  id: string;
+  title: string;
+  alt: string;
+  src: string;
+  srcSm: string;
+  theme: string;
+  visible: boolean;
+  project: string;
+};
+export type Block = {
+  id: string;
+  title: string;
+  text: string;
+  image: string;
+  link: string;
+  button: string;
+  visible: boolean;
+};
+export type Media = {
+  id: string;
+  path: string;
+  url: string;
+  name: string;
+  type: string;
+  bytes: number;
+  folder: string;
+  created: string;
+};
+export type Popup = {
+  id: string;
+  title: string;
+  text: string;
+  image: string;
+  button: string;
+  link: string;
+  enabled: boolean;
+  start: string;
+  end: string;
+  delay: number;
+  page: string;
+  frequency: "session" | "always";
+  enquiry: boolean;
+};
+export type Page = {
+  slug: string;
+  title: string;
+  description: string;
+  published: boolean;
+  navigation: boolean;
+  blocks: Block[];
+  seoTitle: string;
+  seoDescription: string;
+};
+export type Hero = {
+  image: string;
+  mobile: string;
+  headline: string;
+  accent: string;
+  eyebrow: string;
+  text: string;
+  button: string;
+  buttonUrl: string;
+  secondary: string;
+  secondaryUrl: string;
+  slides: string[];
+  seconds: number;
+  overlay: number;
+};
+export type ProjectExtra = {
+  video: string;
+  brochure: string;
+  map: string;
+  logo: string;
+  sections: Block[];
+  gallery: GalleryItem[];
+  seoTitle: string;
+  seoDescription: string;
+  featured: boolean;
+  menu: boolean;
+  enquiry: boolean;
+  disclaimer: string;
+};
+export const newBlock = (): Block => ({
+  id: crypto.randomUUID(),
+  title: "",
+  text: "",
+  image: "",
+  link: "",
+  button: "",
+  visible: true,
+});
+export const newProjectExtra = (): ProjectExtra => ({
+  video: "",
+  brochure: "",
+  map: "",
+  logo: "",
+  sections: [],
+  gallery: [],
+  seoTitle: "",
+  seoDescription: "",
+  featured: true,
+  menu: true,
+  enquiry: true,
+  disclaimer: DISCLAIMER,
+});
+export const initialCms = {
+  hero: {
+    image: IMAGES.villasSunrise.src,
+    mobile: "",
+    headline: "Exceptional Places.",
+    accent: "Meaningful Living.",
+    eyebrow: "Aarvana Estates • Dehradun",
+    text: "Discover thoughtfully considered spaces where natural beauty meets refined living.",
+    button: "Explore Our Projects",
+    buttonUrl: "#projects",
+    secondary: "Schedule a Site Visit",
+    secondaryUrl: "/contact",
+    slides: [],
+    seconds: 6,
+    overlay: 0,
+  } as Hero,
+  copy: {} as Record<string, string>,
+  photos: {} as Record<string, string>,
+  homeOrder: ["hero", "about", "projects", "connectivity", "philosophy", "lifestyle", "enquire"],
+  homeHidden: [] as string[],
+  homeBlocks: [] as Block[],
+  dharkotHidden: [] as string[],
+  dharkotOrder: [
+    "hero",
+    "overview",
+    "interiors",
+    "lifestyle",
+    "masterplan",
+    "location",
+    "visit",
+    "questions",
+    "disclaimer",
+  ],
+  gallery: GALLERY.map((g, i) => ({
+    ...g,
+    id: "original-" + i,
+    visible: true,
+    project: "dharkot-ridge",
+  })) as GalleryItem[],
+  media: [] as Media[],
+  navigation: [
+    { label: "Home", url: "/", enabled: true },
+    { label: "About Us", url: "/about", enabled: true },
+    { label: "Projects", url: "@projects", enabled: true },
+    { label: "Gallery", url: "/gallery", enabled: true },
+    { label: "Contact Us", url: "/contact", enabled: true },
+  ] as LinkItem[],
+  footerLinks: [
+    { label: "Home", url: "/", enabled: true },
+    { label: "About Us", url: "/about", enabled: true },
+    { label: "Gallery", url: "/gallery", enabled: true },
+    { label: "Contact Us", url: "/contact", enabled: true },
+  ] as LinkItem[],
+  social: [
+    { label: "Instagram", url: SITE.instagramUrl, enabled: true },
+    ...["Facebook", "LinkedIn", "YouTube", "Pinterest", "X"].map((label) => ({
+      label,
+      url: "",
+      enabled: false,
+    })),
+  ] as LinkItem[],
+  contact: {
+    phone: SITE.whatsappDisplay,
+    whatsapp: SITE.whatsappNumber,
+    email: "",
+    region: SITE.region,
+    address: COMPANY.registeredOffice,
+    hours: "",
+    map: "",
+  },
+  brand: {
+    name: "Aarvana Estates LLP",
+    wordmark: "AARVANA",
+    tagline: SITE.tagline,
+    logo: LOGO_URL,
+    emblem: EMBLEM_URL,
+    primary: "",
+    background: "",
+    gold: "",
+    favicon: "",
+  },
+  header: { button: "Enquire Now", url: "/contact", sticky: true },
+  footer: {
+    description: SITE.tagline,
+    disclaimer: DISCLAIMER,
+    copyright: "",
+    showProjects: true,
+    showContact: true,
+  },
+  whatsapp: {
+    enabled: false,
+    number: SITE.whatsappNumber,
+    message: "Hello Aarvana Estates, I would like to know more.",
+    position: "right",
+    color: "#128c7e",
+    tooltip: "Chat with Aarvana",
+    page: "",
+  },
+  popups: [] as Popup[],
+  pages: [] as Page[],
+  projects: {} as Record<string, ProjectExtra>,
+  dharkot: { name: "Dharkot Ridge", visible: true, featured: true, menu: true, enquiry: true },
+  seo: { title: "", description: "", image: "", canonical: "", noindex: false },
+  settings: { announcement: "", maintenance: false },
+};
+export type Cms = typeof initialCms;
+export const galleryThemes = GALLERY_THEMES;
+export function safeLink(value: string): string {
+  if (/^\/(?![\/\\])[^\s]*$/.test(value) || /^#[\w-]+$/.test(value)) return value;
+  try {
+    const u = new URL(value);
+    if (["https:", "mailto:", "tel:"].includes(u.protocol)) return value;
+  } catch {}
+  return "";
+}
+export function safeImage(value: string): string {
+  try {
+    if (new URL(value).protocol === "https:") return value;
+  } catch {}
+  return "";
+}
+export function mergeCms(rows: { key: string; data: unknown }[]): Cms {
+  const out = { ...initialCms };
+  for (const row of rows) {
+    if (!Object.hasOwn(initialCms, row.key) || row.key === "media") continue;
+    const key = row.key as keyof Cms;
+    const fallback = initialCms[key];
+    const data = row.data;
+    if (Array.isArray(fallback)) {
+      if (Array.isArray(data)) Object.assign(out, { [key]: data });
+    } else if (data && typeof data === "object" && !Array.isArray(data))
+      Object.assign(out, { [key]: { ...fallback, ...data } });
+  }
+  return out;
+}

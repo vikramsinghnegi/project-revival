@@ -1,3 +1,4 @@
+import { usePhoto } from "@/hooks/use-cms";
 import { ARTIST_LABEL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -7,7 +8,13 @@ interface PhotoSource {
   alt: string;
 }
 
-export function ArtistLabel({ className, text = ARTIST_LABEL }: { className?: string; text?: string }) {
+export function ArtistLabel({
+  className,
+  text = ARTIST_LABEL,
+}: {
+  className?: string;
+  text?: string;
+}) {
   return (
     <span
       className={cn(
@@ -39,6 +46,7 @@ export function Photo({
   labelText?: string;
   zoom?: boolean;
 }) {
+  image = usePhoto()(image);
   return (
     <figure className={cn("group/photo relative overflow-hidden bg-secondary", className)}>
       <img

@@ -1,10 +1,19 @@
+import { useCms } from "@/hooks/use-cms";
+import { CmsText } from "@/components/site/CmsText";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import { Dialog, DialogClose, DialogDescription, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Eyebrow } from "@/components/site/Section";
-import { GALLERY, GALLERY_THEMES, type GalleryTheme } from "@/lib/images";
+import { GALLERY_THEMES, type GalleryTheme } from "@/lib/images";
 import { ARTIST_LABEL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -23,7 +32,10 @@ export const Route = createFileRoute("/gallery")({
           "A curated gallery of Dharkot Ridge architectural visualisations: closer to nature, refined living and peaceful surroundings.",
       },
       { property: "og:title", content: "Gallery — Aarvana Estates" },
-      { property: "og:description", content: "Curated architectural visualisations of Dharkot Ridge, Dehradun." },
+      {
+        property: "og:description",
+        content: "Curated architectural visualisations of Dharkot Ridge, Dehradun.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -36,7 +48,8 @@ const chip =
 
 function Gallery() {
   const { theme } = Route.useSearch();
-  const items = theme ? GALLERY.filter((g) => g.theme === theme) : GALLERY;
+  const gallery = useCms().gallery.filter((g) => g.visible && g.src);
+  const items = theme ? gallery.filter((g) => g.theme === theme) : gallery;
   const [open, setOpen] = useState<number | null>(null);
   const current = open === null ? undefined : items[open];
 
@@ -59,12 +72,21 @@ function Gallery() {
     <>
       <section className="bg-primary">
         <div className="container-site fade-up pb-14 pt-20 md:pb-20 md:pt-28">
-          <Eyebrow light>Gallery</Eyebrow>
+          <Eyebrow light>
+            <CmsText id="gallery.0" fallback={"Gallery"} />
+          </Eyebrow>
           <h1 className="mt-6 max-w-4xl text-5xl text-primary-foreground sm:text-6xl lg:text-7xl">
-            A closer look at <span className="italic text-gold">Dharkot Ridge.</span>
+            <CmsText id="gallery.1" fallback={"A closer look at"} />{" "}
+            <span className="italic text-gold">
+              <CmsText id="gallery.2" fallback={"Dharkot Ridge."} />
+            </span>
           </h1>
           <p className="mt-6 max-w-2xl text-primary-foreground/85 md:text-lg">
-            Architectural visualisations of the proposed development. {ARTIST_LABEL}.
+            <CmsText
+              id="gallery.3"
+              fallback={"Architectural visualisations of the proposed development."}
+            />{" "}
+            {ARTIST_LABEL}.
           </p>
         </div>
       </section>
@@ -72,11 +94,24 @@ function Gallery() {
       <section className="section-y">
         <div className="container-site">
           <div className="flex flex-wrap gap-3" role="group" aria-label="Filter gallery by theme">
-            <Link to="/gallery" search={{}} resetScroll={false} data-active={!theme} className={chip}>
-              All
+            <Link
+              to="/gallery"
+              search={{}}
+              resetScroll={false}
+              data-active={!theme}
+              className={chip}
+            >
+              <CmsText id="gallery.4" fallback={"All"} />
             </Link>
             {GALLERY_THEMES.map((t) => (
-              <Link key={t} to="/gallery" search={{ theme: t }} resetScroll={false} data-active={theme === t} className={chip}>
+              <Link
+                key={t}
+                to="/gallery"
+                search={{ theme: t }}
+                resetScroll={false}
+                data-active={theme === t}
+                className={chip}
+              >
                 {t}
               </Link>
             ))}
@@ -94,7 +129,11 @@ function Gallery() {
                   <img
                     src={img.srcSm}
                     srcSet={`${img.srcSm} 960w, ${img.src} 1672w`}
-                    sizes={i % 7 === 0 ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+                    sizes={
+                      i % 7 === 0
+                        ? "(min-width: 1024px) 66vw, 100vw"
+                        : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    }
                     alt={img.alt}
                     width={1672}
                     height={941}
@@ -104,17 +143,27 @@ function Gallery() {
                       i % 7 === 0 ? "aspect-[16/9] sm:aspect-[2/1] lg:h-full" : "aspect-[4/3]",
                     )}
                   />
-                  <span className="absolute inset-0 bg-linear-to-t from-forest-deep/80 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true" />
+                  <span
+                    className="absolute inset-0 bg-linear-to-t from-forest-deep/80 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100"
+                    aria-hidden="true"
+                  />
                   <span className="absolute inset-x-0 bottom-0 translate-y-3 p-5 text-left opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                     <span className="eyebrow block text-gold">{img.theme}</span>
-                    <span className="mt-1 block font-serif text-2xl text-primary-foreground">{img.title}</span>
+                    <span className="mt-1 block font-serif text-2xl text-primary-foreground">
+                      {img.title}
+                    </span>
                   </span>
                 </button>
               </li>
             ))}
           </ul>
           <p className="mt-8 text-xs text-muted-foreground">
-            All images are artist impressions of a proposed development and do not depict completed properties.
+            <CmsText
+              id="gallery.5"
+              fallback={
+                "All images are artist impressions of a proposed development and do not depict completed properties."
+              }
+            />
           </p>
         </div>
       </section>
@@ -136,8 +185,13 @@ function Gallery() {
                   height={941}
                   className="max-h-[78svh] w-auto max-w-full object-contain"
                 />
-                <DialogDescription id="lightbox-caption" className="mt-5 text-center text-sm text-primary-foreground/80">
-                  <span className="font-serif text-2xl text-primary-foreground">{current.title}</span>
+                <DialogDescription
+                  id="lightbox-caption"
+                  className="mt-5 text-center text-sm text-primary-foreground/80"
+                >
+                  <span className="font-serif text-2xl text-primary-foreground">
+                    {current.title}
+                  </span>
                   <span className="mt-1 block text-xs uppercase tracking-[0.16em]">
                     {ARTIST_LABEL} — {(open ?? 0) + 1} / {items.length}
                   </span>

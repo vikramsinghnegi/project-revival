@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -16,6 +17,8 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { cmsQuery } from "@/lib/cms.functions";
+import { PublicCmsExtras } from "@/components/site/PublicCmsExtras";
 import { projectsQuery } from "@/lib/projects.functions";
 
 function NotFoundComponent() {
@@ -117,7 +120,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
   }),
   // The menu, footer and enquiry form all list the upcoming projects.
-  loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(projectsQuery),
+      context.queryClient.ensureQueryData(cmsQuery),
+    ]),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -141,6 +148,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const isAdmin = useRouterState({ select: (s) => s.location.pathname.startsWith("/admin") });
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
@@ -160,11 +168,16 @@ function RootComponent() {
       >
         Skip to content
       </a>
-      <Header />
+      {!isAdmin && <Header />}
       <main id="main">
         <Outlet />
       </main>
-      <Footer />
+      {!isAdmin && (
+        <>
+          <Footer />
+          <PublicCmsExtras />
+        </>
+      )}
       <Toaster />
     </QueryClientProvider>
   );

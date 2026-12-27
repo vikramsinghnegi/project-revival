@@ -1,4 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useCms, usePhoto } from "@/hooks/use-cms";
+import { safeImage, safeLink } from "@/lib/cms";
 import { ArrowDown, ArrowRight } from "lucide-react";
 
 import { IMAGES } from "@/lib/images";
@@ -7,12 +9,27 @@ import { ARTIST_LABEL } from "@/lib/site";
 import { btn } from "./styles";
 
 export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
-  const hero = IMAGES.villasSunrise;
+  const c = useCms().hero;
+  const original = usePhoto()(IMAGES.villasSunrise);
+  const slides = c.slides.filter((s) => safeImage(s));
+  const [slide, setSlide] = useState(0);
+  useEffect(() => {
+    if (videoUrl || slides.length < 2) return;
+    const t = setInterval(
+      () => setSlide((n) => (n + 1) % slides.length),
+      Math.max(2, Math.min(60, c.seconds || 6)) * 1000,
+    );
+    return () => clearInterval(t);
+  }, [videoUrl, slides.length, c.seconds]);
+  const image =
+    (!videoUrl && slides.length ? slides[slide % slides.length] : safeImage(c.image)) ||
+    original.src;
+  const hero = { ...original, src: image, srcSm: image === original.src ? original.srcSm : image };
   return (
     <section className="relative isolate flex h-[calc(100svh-5rem)] min-h-[620px] items-end overflow-hidden bg-forest-deep">
       <img
         src={hero.src}
-        srcSet={`${hero.srcSm} 960w, ${hero.src} 1672w`}
+        srcSet={`${safeImage(c.mobile) || hero.srcSm} 960w, ${hero.src} 1672w`}
         sizes="100vw"
         alt={hero.alt}
         width={1672}
@@ -33,31 +50,41 @@ export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
           aria-hidden="true"
         />
       ) : null}
-      <div className="absolute inset-0 -z-10 bg-linear-to-t from-forest-deep/90 via-forest-deep/15 to-forest-deep/5" aria-hidden="true" />
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-forest-deep/40 to-transparent" aria-hidden="true" />
+      <div
+        className="absolute inset-0 -z-10 bg-linear-to-t from-forest-deep/90 via-forest-deep/15 to-forest-deep/5"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute inset-0 -z-10 bg-linear-to-r from-forest-deep/40 to-transparent"
+        aria-hidden="true"
+      />
 
+      {c.overlay > 0 && (
+        <div
+          className="absolute inset-0 -z-10 bg-black"
+          style={{ opacity: Math.min(1, c.overlay) }}
+        />
+      )}
       <div className="container-site pb-16 md:pb-24">
         <div className="fade-up max-w-4xl">
           <p className="eyebrow flex items-center gap-4 text-gold">
             <span className="gold-rule w-10" aria-hidden="true" />
-            Aarvana Estates • Dehradun
+            {c.eyebrow}
           </p>
           <h1 className="mt-7 text-[2.9rem] leading-[1.02] text-primary-foreground sm:text-7xl lg:text-[5.25rem]">
-            Exceptional Places.
+            {c.headline}
             <br />
-            <span className="italic text-gold">Meaningful Living.</span>
+            <span className="italic text-gold">{c.accent}</span>
           </h1>
-          <p className="mt-7 max-w-xl text-base text-primary-foreground/90 md:text-lg">
-            Discover thoughtfully considered spaces where natural beauty meets refined living.
-          </p>
+          <p className="mt-7 max-w-xl text-base text-primary-foreground/90 md:text-lg">{c.text}</p>
           <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-            <a href="#projects" className={btn.gold}>
-              Explore Our Projects
+            <a href={safeLink(c.buttonUrl) || "#projects"} className={btn.gold}>
+              {c.button}
               <ArrowRight className="size-4" aria-hidden="true" />
             </a>
-            <Link to="/contact" className={btn.outlineLight}>
-              Schedule a Site Visit
-            </Link>
+            <a href={safeLink(c.secondaryUrl) || "/contact"} className={btn.outlineLight}>
+              {c.secondary}
+            </a>
           </div>
         </div>
       </div>

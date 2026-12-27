@@ -1,3 +1,5 @@
+import { cmsQuery } from "@/lib/cms.functions";
+import { ProjectContent } from "@/components/site/CmsBlocks";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
 import { Check } from "lucide-react";
@@ -15,16 +17,21 @@ export const Route = createFileRoute("/projects/$slug")({
     const projects = await context.queryClient.ensureQueryData(projectsQuery);
     const project = projects.find((p) => p.slug === params.slug);
     if (!project) throw notFound();
-    return { project };
+    const cms = await context.queryClient.ensureQueryData(cmsQuery);
+    return { project, extra: cms.projects[project.slug] };
   },
   head: ({ loaderData }) => {
     const project = loaderData?.project;
     if (!project) {
-      return { meta: [{ title: "Project | Aarvana Estates" }, { name: "robots", content: "noindex" }] };
+      return {
+        meta: [{ title: "Project | Aarvana Estates" }, { name: "robots", content: "noindex" }],
+      };
     }
-    const title = `${project.name} | Aarvana Estates`;
+    const title = loaderData?.extra?.seoTitle || `${project.name} | Aarvana Estates`;
     const description = (
-      project.summary || `Discover ${project.name} by ${SITE.legalName}. Contact the team for project updates.`
+      loaderData?.extra?.seoDescription ||
+      project.summary ||
+      `Discover ${project.name} by ${SITE.legalName}. Contact the team for project updates.`
     ).slice(0, 160);
     return {
       meta: [
@@ -96,7 +103,10 @@ function ProjectPage() {
               fetchPriority="high"
               className="absolute inset-0 -z-20 h-full w-full object-cover"
             />
-            <div className="absolute inset-0 -z-10 bg-linear-to-t from-forest-deep via-forest-deep/55 to-forest-deep/20" aria-hidden="true" />
+            <div
+              className="absolute inset-0 -z-10 bg-linear-to-t from-forest-deep via-forest-deep/55 to-forest-deep/20"
+              aria-hidden="true"
+            />
             <span className="absolute right-4 top-4 z-10 bg-forest-deep/70 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground backdrop-blur-sm">
               {ARTIST_LABEL}
             </span>
@@ -116,7 +126,9 @@ function ProjectPage() {
             {title.accent ? <span className="block italic text-gold">{title.accent}</span> : null}
           </h1>
           {project.summary ? (
-            <p className="mt-6 max-w-xl text-base text-primary-foreground/85 md:text-lg">{project.summary}</p>
+            <p className="mt-6 max-w-xl text-base text-primary-foreground/85 md:text-lg">
+              {project.summary}
+            </p>
           ) : null}
           <div className="mt-9 flex flex-wrap items-center gap-5">
             <a href="#enquire" className={btn.gold}>
@@ -155,23 +167,36 @@ function ProjectPage() {
           <Reveal>
             <Eyebrow>Project details</Eyebrow>
             <h2 className="mt-7 text-4xl sm:text-5xl">
-              {paragraphs.length > 0 || project.highlights.length > 0 ? `About ${title.main}.` : "More to share, soon."}
+              {paragraphs.length > 0 || project.highlights.length > 0
+                ? `About ${title.main}.`
+                : "More to share, soon."}
             </h2>
             {paragraphs.length > 0 ? (
               paragraphs.map((p, i) => (
-                <p key={i} className={i === 0 ? "mt-8 whitespace-pre-line text-lg text-foreground/85" : "mt-5 whitespace-pre-line text-muted-foreground"}>
+                <p
+                  key={i}
+                  className={
+                    i === 0
+                      ? "mt-8 whitespace-pre-line text-lg text-foreground/85"
+                      : "mt-5 whitespace-pre-line text-muted-foreground"
+                  }
+                >
                   {p}
                 </p>
               ))
             ) : (
               <p className="mt-8 text-lg text-foreground/85">
-                Project information for {project.name} is being prepared. Speak to the team for the latest details.
+                Project information for {project.name} is being prepared. Speak to the team for the
+                latest details.
               </p>
             )}
             {project.details.length > 0 ? (
               <dl className="mt-10 border-t border-border">
                 {project.details.map((d) => (
-                  <div key={d.label} className="flex items-baseline justify-between gap-6 border-b border-border py-4">
+                  <div
+                    key={d.label}
+                    className="flex items-baseline justify-between gap-6 border-b border-border py-4"
+                  >
                     <dt className="eyebrow text-muted-foreground">{d.label}</dt>
                     <dd className="text-right font-serif text-2xl text-primary">{d.value}</dd>
                   </div>
@@ -189,6 +214,7 @@ function ProjectPage() {
           </Reveal>
         </div>
       </section>
+      <ProjectContent slug={slug} />
     </>
   );
 }
