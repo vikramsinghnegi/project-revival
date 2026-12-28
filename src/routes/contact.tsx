@@ -30,6 +30,11 @@ export const Route = createFileRoute("/contact")({
   component: Contact,
 });
 
+const tile =
+  "rounded-3xl border border-border bg-card p-5 transition-all duration-300 hover:border-gold hover:shadow-soft sm:p-6";
+const badge = "flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-gold";
+const small = "rounded-2xl border border-border px-5 py-4 text-sm";
+
 function Contact() {
   const cms = useCms();
   const insta = cms.social.find((s) => s.label === "Instagram" && s.enabled && safeLink(s.url));
@@ -50,77 +55,71 @@ function Contact() {
             <h2 className="mt-7 text-4xl sm:text-5xl">
               <CmsText id="contact.1" fallback={"We would love to show you around."} />
             </h2>
-            <ul className="mt-10 border-t border-border">
-              <li className="border-b border-border py-6">
+            <ul className="mt-10 grid gap-4">
+              <li className={tile}>
                 <a
                   href={`https://wa.me/${cms.contact.whatsapp.replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-start gap-5"
+                  className="group flex items-center gap-5"
                 >
-                  <MessageCircle
-                    className="mt-1 size-5 shrink-0 text-gold-ink"
-                    strokeWidth={1.25}
-                    aria-hidden="true"
-                  />
+                  <span className={badge}>
+                    <MessageCircle className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                  </span>
                   <span>
                     <span className="eyebrow block text-muted-foreground">
                       <CmsText id="contact.2" fallback={"Project enquiry WhatsApp"} />
                     </span>
-                    <span className="mt-1 block font-serif text-3xl text-primary transition-colors group-hover:text-gold-ink">
+                    <span className="mt-1 block font-serif text-2xl text-primary sm:text-3xl transition-colors group-hover:text-gold-ink">
                       {cms.contact.phone}
                     </span>
                   </span>
                 </a>
               </li>
               {insta && (
-                <li className="border-b border-border py-6">
+                <li className={tile}>
                   <a
                     href={safeLink(insta.url)}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex items-start gap-5"
+                    className="group flex items-center gap-5"
                   >
-                    <Instagram
-                      className="mt-1 size-5 shrink-0 text-gold-ink"
-                      strokeWidth={1.25}
-                      aria-hidden="true"
-                    />
+                    <span className={badge}>
+                      <Instagram className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                    </span>
                     <span>
                       <span className="eyebrow block text-muted-foreground">
                         <CmsText id="contact.3" fallback={"Instagram"} />
                       </span>
-                      <span className="mt-1 block font-serif text-3xl text-primary transition-colors group-hover:text-gold-ink">
+                      <span className="mt-1 block font-serif text-2xl text-primary sm:text-3xl transition-colors group-hover:text-gold-ink">
                         {insta.label}
                       </span>
                     </span>
                   </a>
                 </li>
               )}
-              <li className="flex items-start gap-5 border-b border-border py-6">
-                <MapPin
-                  className="mt-1 size-5 shrink-0 text-gold-ink"
-                  strokeWidth={1.25}
-                  aria-hidden="true"
-                />
+              <li className={`${tile} flex items-center gap-5`}>
+                <span className={badge}>
+                  <MapPin className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                </span>
                 <span>
                   <span className="eyebrow block text-muted-foreground">
                     <CmsText id="contact.4" fallback={"Region"} />
                   </span>
-                  <span className="mt-1 block font-serif text-3xl text-primary">
+                  <span className="mt-1 block font-serif text-2xl text-primary sm:text-3xl">
                     {cms.contact.region}
                   </span>
                 </span>
               </li>
               {cms.contact.email && (
-                <li className="py-4">
+                <li className={small}>
                   <a href={"mailto:" + cms.contact.email}>{cms.contact.email}</a>
                 </li>
               )}
-              {cms.contact.hours && <li className="py-4">{cms.contact.hours}</li>}
-              {cms.contact.address && <li className="py-4">{cms.contact.address}</li>}
+              {cms.contact.hours && <li className={small}>{cms.contact.hours}</li>}
+              {cms.contact.address && <li className={small}>{cms.contact.address}</li>}
               {safeLink(cms.contact.map) && (
-                <li className="py-4">
+                <li className={small}>
                   <a href={safeLink(cms.contact.map)} target="_blank" rel="noreferrer">
                     View map
                   </a>

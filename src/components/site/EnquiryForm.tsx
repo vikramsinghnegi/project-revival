@@ -27,9 +27,12 @@ import { btn } from "./styles";
 type Errors = Partial<Record<"name" | "mobile" | "project" | "message" | "consent", string>>;
 type Status = { kind: "idle" } | { kind: "opened"; url: string } | { kind: "blocked"; url: string };
 
-const field =
-  "h-12 rounded-none border-0 border-b border-input bg-transparent px-0 text-base shadow-none focus-visible:border-primary focus-visible:ring-0";
-const labelCls = "eyebrow text-muted-foreground";
+const fieldBase =
+  "mt-2.5 rounded-2xl border border-input bg-background px-4 text-base shadow-none transition-colors hover:border-stone focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-gold/40";
+const field = `${fieldBase} h-13 data-[size=default]:h-13`;
+const labelCls = "eyebrow pl-1 text-muted-foreground";
+const card =
+  "relative overflow-hidden rounded-[2rem] border border-border/70 bg-card p-6 shadow-soft sm:p-8 md:p-10";
 
 /** `defaultProject` is the project's name as shown in the list. */
 export function EnquiryForm({
@@ -120,7 +123,7 @@ export function EnquiryForm({
 
   if (status.kind === "opened") {
     return (
-      <div className={cn("bg-card p-8 shadow-soft md:p-12", className)} role="status">
+      <div className={cn(card, className)} role="status">
         <CheckCircle2 className="size-9 text-gold-ink" aria-hidden="true" />
         <h3 className="mt-6 text-3xl md:text-4xl">Your enquiry has been saved.</h3>
         <p className="mt-4 text-muted-foreground">
@@ -141,25 +144,20 @@ export function EnquiryForm({
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      noValidate
-      className={cn("bg-card p-7 shadow-soft md:p-12", className)}
-    >
-      <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <Label htmlFor={id + "-email"} className={labelCls}>
-            Email (optional)
-          </Label>
-          <Input
-            id={id + "-email"}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            type="email"
-            maxLength={254}
-            className={field}
-          />
+    <form onSubmit={onSubmit} noValidate className={cn(card, className)}>
+      <span className="absolute inset-x-0 top-0 h-1 bg-gold" aria-hidden="true" />
+      <div className="mb-8 flex items-center gap-4 border-b border-border pb-7">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-gold">
+          <CalendarDays className="size-5" strokeWidth={1.5} aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <p className="eyebrow text-gold-ink">Site visit</p>
+          <p className="mt-1 font-serif text-2xl leading-tight text-primary sm:text-3xl">
+            Request a site visit
+          </p>
         </div>
+      </div>
+      <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
         <div>
           <Label htmlFor={`${id}-name`} className={labelCls}>
             Full name *
@@ -204,6 +202,20 @@ export function EnquiryForm({
         </div>
 
         <div className="sm:col-span-2">
+          <Label htmlFor={id + "-email"} className={labelCls}>
+            Email (optional)
+          </Label>
+          <Input
+            id={id + "-email"}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            maxLength={254}
+            className={field}
+          />
+        </div>
+
+        <div className="sm:col-span-2">
           <Label htmlFor={`${id}-project`} className={labelCls}>
             Project
           </Label>
@@ -216,7 +228,7 @@ export function EnquiryForm({
             <SelectTrigger id={`${id}-project`} className={cn(field, "w-full")}>
               <SelectValue placeholder="Choose a project" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="rounded-2xl p-1">
               {(projectNames.length ? projectNames : ["General enquiry"]).map((n) => (
                 <SelectItem key={n} value={n}>
                   {n}
@@ -240,7 +252,7 @@ export function EnquiryForm({
                 type="button"
                 className={cn(
                   field,
-                  "flex w-full cursor-pointer items-center justify-between border-b text-left outline-hidden focus-visible:border-primary",
+                  "flex w-full cursor-pointer items-center justify-between text-left outline-hidden",
                   !date && "text-muted-foreground",
                 )}
               >
@@ -248,7 +260,7 @@ export function EnquiryForm({
                 <CalendarDays className="size-4 text-gold-ink" aria-hidden="true" />
               </button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
+            <PopoverContent className="w-auto overflow-hidden rounded-2xl p-0" align="start">
               <Calendar
                 mode="single"
                 selected={date}
@@ -269,7 +281,7 @@ export function EnquiryForm({
             <SelectTrigger id={`${id}-time`} className={cn(field, "w-full")}>
               <SelectValue placeholder="Select a time" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="rounded-2xl p-1">
               {TIME_SLOTS.map((t) => (
                 <SelectItem key={t} value={t}>
                   {t}
@@ -289,7 +301,7 @@ export function EnquiryForm({
             onChange={(e) => setMessage(e.target.value)}
             maxLength={600}
             rows={3}
-            className="mt-1 min-h-24 rounded-none border-0 border-b border-input bg-transparent px-0 text-base shadow-none focus-visible:border-primary focus-visible:ring-0"
+            className={cn(fieldBase, "min-h-28 py-3")}
           />
           {errors.message ? (
             <p className="mt-2 text-xs text-destructive">{errors.message}</p>
@@ -297,13 +309,13 @@ export function EnquiryForm({
         </div>
       </div>
 
-      <div className="mt-7 flex items-start gap-3">
+      <div className="mt-6 flex items-start gap-3 rounded-2xl bg-secondary/70 p-4">
         <Checkbox
           id={`${id}-consent`}
           checked={consent}
           onCheckedChange={(v) => setConsent(v === true)}
           aria-invalid={Boolean(errors.consent)}
-          className="mt-1 rounded-none border-primary"
+          className="mt-1 size-5 rounded-md border-primary"
         />
         <Label
           htmlFor={`${id}-consent`}
@@ -318,7 +330,7 @@ export function EnquiryForm({
       {status.kind === "blocked" ? (
         <div
           role="alert"
-          className="mt-6 flex items-start gap-3 border border-destructive/40 p-4 text-sm"
+          className="mt-6 flex items-start gap-3 rounded-2xl border border-destructive/40 p-4 text-sm"
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
           <p>
@@ -342,7 +354,7 @@ export function EnquiryForm({
         </p>
       )}
       <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <button type="submit" disabled={sending} className={btn.primary}>
+        <button type="submit" disabled={sending} className={`${btn.primary} max-sm:w-full`}>
           <MessageCircle className="size-4" aria-hidden="true" />
           {sending ? "Saving request…" : "Request a Site Visit"}
         </button>
