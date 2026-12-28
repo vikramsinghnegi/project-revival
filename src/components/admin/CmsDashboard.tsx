@@ -989,7 +989,7 @@ function PagesEditor({
   legal?: boolean;
 }) {
   const e = useEditor("pages", source, refresh);
-  const legalSlugs = ["privacy", "terms-and-conditions", "disclaimer", "cookie-policy"];
+  const legalSlugs = ["privacy", "terms-and-conditions", "disclaimer", "cookie-policy", "project-disclosures"];
   const [selected, setSelected] = useState<string>("");
   const p = e.value.find((x) => x.slug === selected);
   const update = (patch: Partial<Page>) => {

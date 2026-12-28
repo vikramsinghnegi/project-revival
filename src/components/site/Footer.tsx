@@ -240,17 +240,11 @@ export function Footer() {
                   COMPANY.llpin}
             </p>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <Link to="/privacy" className="transition-colors hover:text-gold">
-                Privacy
-              </Link>
-              <Link to="/privacy" hash="disclosures" className="transition-colors hover:text-gold">
-                Project disclosures
-              </Link>
               {cms.pages
                 .filter(
                   (p) =>
                     p.published &&
-                    ["privacy", "terms-and-conditions", "disclaimer", "cookie-policy"].includes(
+                    ["privacy", "project-disclosures", "terms-and-conditions", "disclaimer", "cookie-policy"].includes(
                       p.slug,
                     ),
                 )

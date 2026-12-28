@@ -7,6 +7,11 @@ import type { ReactNode } from "react";
 vi.mock("@/hooks/use-cms", () => ({
   useCms: () => ({
     ...initialCms,
+    pages: [
+      { slug: "privacy", title: "Privacy Policy", published: true },
+      { slug: "project-disclosures", title: "Project Disclosures", published: true },
+      { slug: "cookie-policy", title: "Cookie Policy", published: false },
+    ],
     contact: {
       ...initialCms.contact,
       phone: "+91 11111 22222",
@@ -53,5 +58,9 @@ describe("footer presentation", () => {
       "https://maps.google.com/",
     );
     expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/pages/privacy");
+    expect(screen.getByRole("link", { name: "Project Disclosures" })).toHaveAttribute("href", "/pages/project-disclosures");
+    expect(screen.queryByRole("link", { name: "Privacy" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Cookie Policy" })).not.toBeInTheDocument();
   });
 });
