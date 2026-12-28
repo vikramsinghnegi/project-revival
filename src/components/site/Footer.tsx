@@ -1,21 +1,59 @@
 import { useCms } from "@/hooks/use-cms";
 import { safeImage, safeLink } from "@/lib/cms";
 import { Link } from "@tanstack/react-router";
-import { Building2, MapPin, MessageCircle } from "lucide-react";
+import {
+  Building2,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Mail,
+  Clock,
+  Instagram,
+  Facebook,
+  Linkedin,
+  Youtube,
+  X,
+  Globe,
+  ArrowUpRight,
+  Pin,
+} from "lucide-react";
+import { contactEmail, phoneDigits, publishedSocial, telUrl } from "@/lib/footer-contact";
 
 import { useProjects } from "@/hooks/use-projects";
 import { BrandLogo, logoHeight } from "./BrandLogo";
 import { LOGO_URL } from "@/lib/images";
 import { COMPANY, DHARKOT_RIDGE } from "@/lib/site";
 
-const link = "text-sm text-primary-foreground/75 transition-colors hover:text-gold";
+const link =
+  "text-sm leading-relaxed text-primary-foreground/75 transition-colors hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4";
+const detail = "flex min-w-0 items-start gap-3";
+const detailIcon = "mt-0.5 size-4 shrink-0 text-gold";
+const platformIcons = {
+  Instagram,
+  Facebook,
+  LinkedIn: Linkedin,
+  YouTube: Youtube,
+  WhatsApp: MessageCircle,
+  Pinterest: Pin,
+  X,
+  Other: Globe,
+};
 
 export function Footer() {
   const cms = useCms();
   const upcoming = useProjects().filter((p) => cms.projects[p.slug]?.menu !== false);
+  const social = publishedSocial(cms.social);
+  const phone = telUrl(cms.contact.phone);
+  const whatsapp = phoneDigits(cms.contact.whatsapp);
+  const whatsappLabel =
+    whatsapp && whatsapp === phoneDigits(cms.contact.phone)
+      ? cms.contact.phone.trim()
+      : "+" + whatsapp;
+  const email = contactEmail(cms.contact.email);
+  const map = safeLink(cms.contact.map);
   return (
     <footer className="bg-forest-deep text-primary-foreground">
-      <div className="container-site grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr] lg:py-20">
+      <div className="container-site grid gap-x-8 gap-y-10 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.8fr)_minmax(0,1fr)_minmax(0,1.25fr)] lg:py-16">
         <div>
           <div
             className={
@@ -32,7 +70,7 @@ export function Footer() {
               lazy
             />
           </div>
-          <p className="mt-6 max-w-xs font-serif text-2xl italic text-primary-foreground/90">
+          <p className="mt-5 max-w-xs break-words font-serif text-xl italic leading-relaxed text-primary-foreground/90">
             {cms.footer.description}
           </p>
         </div>
@@ -75,48 +113,99 @@ export function Footer() {
         )}
 
         {cms.footer.showContact && (
-          <div>
+          <div className="min-w-0">
             <p className="eyebrow text-gold">Connect</p>
-            <ul className="mt-6 space-y-4">
-              <li>
-                <a
-                  href={`https://wa.me/${cms.contact.whatsapp.replace(/\D/g, "")}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`${link} inline-flex items-center gap-3`}
-                >
-                  <MessageCircle className="size-4 shrink-0 text-gold" aria-hidden="true" />
-                  WhatsApp {cms.contact.phone}
-                </a>
-              </li>
-              {cms.social
-                .filter((l) => l.enabled && safeLink(l.url))
-                .map((l, i) => (
-                  <li key={i}>
-                    <a href={safeLink(l.url)} target="_blank" rel="noreferrer" className={link}>
-                      {l.label}
-                    </a>
-                  </li>
-                ))}
-              {cms.contact.email && (
+            <ul className="mt-6 space-y-3.5">
+              {phone && (
                 <li>
-                  <a className={link} href={"mailto:" + cms.contact.email}>
-                    {cms.contact.email}
+                  <a className={detail + " " + link} href={phone}>
+                    <Phone className={detailIcon} aria-hidden="true" />
+                    <span className="min-w-0 break-words">{cms.contact.phone.trim()}</span>
                   </a>
                 </li>
               )}
-              <li className="flex items-center gap-3 text-sm text-primary-foreground/75">
-                <MapPin className="size-4 shrink-0 text-gold" aria-hidden="true" />
-                {cms.contact.region}
-              </li>
-              <li className="flex items-start gap-3 text-sm text-primary-foreground/75">
-                <Building2 className="mt-1 size-4 shrink-0 text-gold" aria-hidden="true" />
-                <span>
-                  <span className="block text-primary-foreground/55">Registered office</span>
-                  {cms.contact.address}
-                </span>
-              </li>
+              {whatsapp && (
+                <li>
+                  <a
+                    className={detail + " " + link}
+                    href={`https://wa.me/${whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle className={detailIcon} aria-hidden="true" />
+                    <span className="min-w-0 break-words">WhatsApp {whatsappLabel}</span>
+                  </a>
+                </li>
+              )}
+              {email && (
+                <li>
+                  <a className={detail + " " + link} href={"mailto:" + email}>
+                    <Mail className={detailIcon} aria-hidden="true" />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{email}</span>
+                  </a>
+                </li>
+              )}
+              {cms.contact.region.trim() && (
+                <li className={detail + " text-sm leading-relaxed text-primary-foreground/75"}>
+                  <MapPin className={detailIcon} aria-hidden="true" />
+                  <span className="min-w-0 break-words">{cms.contact.region}</span>
+                </li>
+              )}
+              {cms.contact.address.trim() && (
+                <li className={detail + " text-sm leading-relaxed text-primary-foreground/75"}>
+                  <Building2 className={detailIcon} aria-hidden="true" />
+                  <span className="min-w-0 break-words">
+                    <span className="mb-1 block text-xs text-primary-foreground/55">
+                      Registered office
+                    </span>
+                    {cms.contact.address}
+                    {map && (
+                      <a
+                        className={
+                          "mt-2 inline-flex items-center gap-1 text-xs text-gold hover:underline"
+                        }
+                        href={map}
+                        {...(map.startsWith("https:")
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {})}
+                      >
+                        View map <ArrowUpRight className="size-3" aria-hidden="true" />
+                      </a>
+                    )}
+                  </span>
+                </li>
+              )}
+              {!!cms.contact.hours?.trim() && (
+                <li className={detail + " text-sm leading-relaxed text-primary-foreground/75"}>
+                  <Clock className={detailIcon} aria-hidden="true" />
+                  <span className="min-w-0 break-words">{cms.contact.hours}</span>
+                </li>
+              )}
             </ul>
+            {social.length > 0 && (
+              <div className="mt-6 border-t border-primary-foreground/15 pt-5">
+                <p className="eyebrow text-gold">Follow us</p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {social.map(({ label, url, platform }, i) => {
+                    const Icon = platformIcons[platform];
+                    return (
+                      <li key={url + i}>
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={label}
+                          title={label}
+                          className="inline-flex size-10 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:border-gold hover:bg-gold hover:text-forest-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2"
+                        >
+                          <Icon className="size-[18px]" aria-hidden="true" />
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </div>

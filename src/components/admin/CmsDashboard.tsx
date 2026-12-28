@@ -54,6 +54,7 @@ import { IMAGES, GALLERY_THEMES, LOGO_URL, EMBLEM_URL } from "@/lib/images";
 import { BrandLogo, logoHeight } from "@/components/site/BrandLogo";
 import { db, ensure, readAdminCms, saveCms, uploadMedia } from "@/lib/cms-admin";
 import { cmsQuery } from "@/lib/cms.functions";
+import { socialUrl, socialPlatforms } from "@/lib/footer-contact";
 import "./cms-admin.css";
 
 const entries = [
@@ -472,12 +473,30 @@ function LinksEditor({
   const set = (i: number, patch: Partial<LinkItem>) =>
     e.setValue(e.value.map((v, j) => (i === j ? { ...v, ...patch } : v)));
   return (
-    <Panel title={title}>
+    <Panel
+      title={title}
+      desc={
+        k === "social"
+          ? "Enter a profile URL (https:// or www.), enable Visible and publish. Enabled valid links appear as footer icons. Empty or hidden profiles stay off the website."
+          : ""
+      }
+    >
       <div className="aa-list">
         {e.value.map((v, i) => (
           <div className="aa-row" key={i}>
             <Field label="Label" value={v.label} onChange={(x) => set(i, { label: x })} />
-            <Field label="URL" value={v.url} onChange={(x) => set(i, { url: x })} />
+            <div className="min-w-0 flex-1">
+              <Field
+                label={k === "social" ? "Profile link" : "URL"}
+                value={v.url}
+                onChange={(x) => set(i, { url: x })}
+              />
+              {k === "social" && v.enabled && v.url.trim() && !socialUrl(v.url) && (
+                <p className="aa-muted" role="status" style={{ color: "#a33b28" }}>
+                  Enter a valid website link, e.g. instagram.com/yourprofile
+                </p>
+              )}
+            </div>
             <Toggle label="Visible" value={v.enabled} onChange={(x) => set(i, { enabled: x })} />
             <div className="aa-controls">
               <Button onClick={() => e.setValue(move(e.value, i, -1))}>
@@ -493,6 +512,25 @@ function LinksEditor({
           </div>
         ))}
       </div>
+      {k === "social" && (
+        <select
+          aria-label="Add social platform"
+          value=""
+          onChange={(ev) => {
+            if (ev.target.value)
+              e.setValue([...e.value, { label: ev.target.value, url: "", enabled: true }]);
+          }}
+        >
+          <option value="">Add a predefined platform</option>
+          {socialPlatforms
+            .filter((p) => !e.value.some((l) => l.label.trim().toLowerCase() === p.toLowerCase()))
+            .map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+        </select>
+      )}
       <Button onClick={() => e.setValue([...e.value, { label: "", url: "", enabled: true }])}>
         <Plus size={15} /> Add link
       </Button>
