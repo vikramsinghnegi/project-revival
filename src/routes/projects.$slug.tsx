@@ -1,16 +1,17 @@
 import { cmsQuery } from "@/lib/cms.functions";
 import { ProjectContent } from "@/components/site/CmsBlocks";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, notFound, type ErrorComponentProps } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 
+import { SiteNotFound } from "@/components/site/SiteNotFound";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { Reveal } from "@/components/site/Reveal";
-import { Disclaimer, Eyebrow } from "@/components/site/Section";
+import { Disclaimer, Eyebrow, PageHero } from "@/components/site/Section";
 import { btn } from "@/components/site/styles";
 import { splitTitle } from "@/lib/projects";
 import { projectsQuery } from "@/lib/projects.functions";
-import { ARTIST_LABEL, DISCLAIMER, SITE } from "@/lib/site";
+import { DISCLAIMER, SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/projects/$slug")({
   loader: async ({ context, params }) => {
@@ -68,14 +69,10 @@ function ProjectError({ reset }: ErrorComponentProps) {
 
 function ProjectMissing() {
   return (
-    <div className="container-site py-32 text-center">
-      <p className="eyebrow text-gold-ink">Projects</p>
-      <h1 className="mt-4 text-5xl">Project not found</h1>
-      <p className="mt-4 text-muted-foreground">This project is not on the website right now.</p>
-      <Link to="/" hash="projects" className={`${btn.primary} mt-8`}>
-        See our projects
-      </Link>
-    </div>
+    <SiteNotFound
+      title="Project not found"
+      description="This project is not on the website right now."
+    />
   );
 }
 
@@ -86,7 +83,6 @@ function ProjectPage() {
   if (!project) return <ProjectMissing />;
 
   const title = splitTitle(project.name);
-  const initial = project.name.trim().charAt(0).toUpperCase();
   const paragraphs = project.description
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -94,54 +90,32 @@ function ProjectPage() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-primary">
-        {project.imageUrl ? (
-          <>
-            <img
-              src={project.imageUrl}
-              alt={`${project.name}, ${project.location}`}
-              fetchPriority="high"
-              className="absolute inset-0 -z-20 h-full w-full object-cover"
-            />
-            <div
-              className="absolute inset-0 -z-10 bg-linear-to-t from-forest-deep via-forest-deep/55 to-forest-deep/20"
-              aria-hidden="true"
-            />
-            <span className="absolute right-4 top-4 z-10 bg-forest-deep/70 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground backdrop-blur-sm">
-              {ARTIST_LABEL}
+      <PageHero
+        eyebrow={project.location + " • By Aarvana Estates LLP"}
+        title={title.main}
+        accent={title.accent || undefined}
+        intro={project.summary}
+        image={
+          project.imageUrl
+            ? {
+                src: project.imageUrl,
+                srcSm: project.imageUrl,
+                alt: project.name + ", " + project.location,
+              }
+            : undefined
+        }
+      >
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <a href="#enquire" className={btn.gold}>
+            Enquire for Project Details
+          </a>
+          {project.statusLabel && (
+            <span className="rounded-full border border-primary-foreground/30 px-4 py-2 text-xs text-primary-foreground/90">
+              {project.statusLabel}
             </span>
-          </>
-        ) : (
-          <span
-            className="pointer-events-none absolute -right-8 -top-24 -z-10 select-none font-serif text-[22rem] leading-none text-primary-foreground/5 md:text-[38rem]"
-            aria-hidden="true"
-          >
-            {initial}
-          </span>
-        )}
-        <div className="container-site fade-up flex min-h-[62svh] flex-col justify-end pb-14 pt-32 md:pb-20">
-          <Eyebrow light>{project.location} • By Aarvana Estates LLP</Eyebrow>
-          <h1 className="mt-6 text-6xl text-primary-foreground sm:text-7xl lg:text-8xl">
-            {title.main}
-            {title.accent ? <span className="block italic text-gold">{title.accent}</span> : null}
-          </h1>
-          {project.summary ? (
-            <p className="mt-6 max-w-xl text-base text-primary-foreground/85 md:text-lg">
-              {project.summary}
-            </p>
-          ) : null}
-          <div className="mt-9 flex flex-wrap items-center gap-5">
-            <a href="#enquire" className={btn.gold}>
-              Enquire for Project Details
-            </a>
-            {project.statusLabel ? (
-              <span className="border border-primary-foreground/25 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary-foreground/75">
-                {project.statusLabel}
-              </span>
-            ) : null}
-          </div>
+          )}
         </div>
-      </section>
+      </PageHero>
 
       {project.highlights.length > 0 ? (
         <section className="section-y bg-secondary">
@@ -195,10 +169,10 @@ function ProjectPage() {
                 {project.details.map((d) => (
                   <div
                     key={d.label}
-                    className="flex items-baseline justify-between gap-6 border-b border-border py-4"
+                    className="grid gap-2 border-b border-border py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:gap-5"
                   >
                     <dt className="eyebrow text-muted-foreground">{d.label}</dt>
-                    <dd className="text-right font-serif text-2xl text-primary">{d.value}</dd>
+                    <dd className="font-serif text-2xl text-primary sm:text-right">{d.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -206,7 +180,7 @@ function ProjectPage() {
             <Disclaimer className="mt-8">
               {project.imageUrl
                 ? DISCLAIMER
-                : `No project visuals are shown on this page yet. Images elsewhere on this website depict Dharkot Ridge and do not represent ${project.name}. ${DISCLAIMER}`}
+                : `No main project image is shown on this page yet. Images of other projects do not represent ${project.name}. ${DISCLAIMER}`}
             </Disclaimer>
           </Reveal>
           <Reveal delay={120}>

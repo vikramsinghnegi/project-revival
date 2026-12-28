@@ -6,7 +6,8 @@ import { Photo } from "@/components/site/Photo";
 import { Reveal } from "@/components/site/Reveal";
 import { Eyebrow, PageHero } from "@/components/site/Section";
 import { btn } from "@/components/site/styles";
-import { IMAGES, LOGO_URL } from "@/lib/images";
+import { IMAGES } from "@/lib/images";
+import { useCms } from "@/hooks/use-cms";
 import { useProjects } from "@/hooks/use-projects";
 import { COMPANY, DHARKOT_RIDGE, SITE } from "@/lib/site";
 
@@ -55,13 +56,18 @@ const company = [
 
 function About() {
   const upcoming = useProjects();
+  const cms = useCms();
   const projects = [
-    {
-      key: "dharkot-ridge",
-      name: DHARKOT_RIDGE.name,
-      location: DHARKOT_RIDGE.location,
-      slug: null,
-    },
+    ...(cms.dharkot.visible
+      ? [
+          {
+            key: "dharkot-ridge",
+            name: cms.dharkot.name || DHARKOT_RIDGE.name,
+            location: DHARKOT_RIDGE.location,
+            slug: null,
+          },
+        ]
+      : []),
     ...upcoming.map((p) => ({ key: p.slug, name: p.name, location: p.location, slug: p.slug })),
   ];
   return (
@@ -74,7 +80,7 @@ function About() {
       />
 
       <section className="section-y">
-        <div className="container-site grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
+        <div className="container-site aarvana-about-grid">
           <Reveal>
             <Eyebrow>
               <CmsText id="about.0" fallback={"Who we are"} />
@@ -99,14 +105,12 @@ function About() {
               />
             </p>
           </Reveal>
-          <Reveal delay={120} className="flex justify-center bg-card p-10 shadow-soft md:p-16">
-            <img
-              src={LOGO_URL}
-              alt="Aarvana Estate LLP logo — Rooted in Dehradun, built for tomorrow"
-              width={900}
-              height={798}
-              loading="lazy"
-              className="h-auto w-full max-w-sm"
+          <Reveal delay={120} className="aarvana-about-art">
+            <Photo image={IMAGES.balconyDawn} className="aarvana-about-main shadow-soft" />
+            <Photo
+              image={IMAGES.gardenPath}
+              className="aarvana-about-inset shadow-soft"
+              sizes="(min-width: 640px) 260px, 45vw"
             />
           </Reveal>
         </div>
@@ -133,11 +137,14 @@ function About() {
               />
             </p>
           </Reveal>
-          <div className="mt-16 grid gap-px bg-primary-foreground/15 md:grid-cols-3">
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
             {pillars.map((p, i) => (
-              <Reveal key={p.title} delay={i * 100} className="bg-primary p-8 md:p-10">
-                <p className="eyebrow text-gold">0{i + 1}</p>
-                <h3 className="mt-5 text-3xl text-primary-foreground">{p.title}</h3>
+              <Reveal
+                key={p.title}
+                delay={i * 100}
+                className="rounded-xl border border-primary-foreground/20 p-6 md:p-8"
+              >
+                <h3 className="text-3xl text-primary-foreground">{p.title}</h3>
                 <p className="mt-4 text-sm leading-relaxed text-primary-foreground/75">{p.text}</p>
               </Reveal>
             ))}

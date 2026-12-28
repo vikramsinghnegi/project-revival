@@ -2,6 +2,7 @@ import { imageSrcSet } from "@/lib/image-url";
 import { usePhoto, useCopy } from "@/hooks/use-cms";
 import type { ReactNode } from "react";
 
+import { ProgressiveImage } from "./ProgressiveImage";
 import { cn } from "@/lib/utils";
 
 export function Eyebrow({
@@ -31,13 +32,15 @@ export function PageHero({
   eyebrow,
   title,
   intro,
+  accent,
   image,
   children,
 }: {
   eyebrow: string;
   title: string;
   intro?: string;
-  image?: { src: string; srcSm: string; alt: string };
+  accent?: string | undefined;
+  image?: { src: string; srcSm: string; alt: string } | undefined;
   children?: ReactNode;
 }) {
   const resolveImage = usePhoto();
@@ -47,10 +50,10 @@ export function PageHero({
   eyebrow = copy("hero." + eyebrow, eyebrow);
   if (intro) intro = copy("hero." + intro, intro);
   return (
-    <section className="relative isolate flex min-h-[62svh] items-end overflow-hidden bg-primary">
+    <section className="aarvana-page-hero relative isolate flex items-end overflow-hidden bg-primary">
       {image ? (
         <>
-          <img
+          <ProgressiveImage
             src={image.src}
             srcSet={imageSrcSet(image.src, image.srcSm)}
             sizes="100vw"
@@ -69,10 +72,11 @@ export function PageHero({
           </span>
         </>
       ) : null}
-      <div className="container-site fade-up pb-14 pt-32 md:pb-20">
+      <div className="container-site fade-up aarvana-page-hero-content">
         <Eyebrow light>{eyebrow}</Eyebrow>
-        <h1 className="mt-6 max-w-4xl text-5xl text-primary-foreground sm:text-6xl lg:text-7xl">
+        <h1 className="aarvana-page-hero-title mt-6 max-w-4xl text-primary-foreground">
           {title}
+          {accent && <span className="block italic text-gold">{accent}</span>}
         </h1>
         {intro ? (
           <p className="mt-6 max-w-2xl text-base text-primary-foreground/85 md:text-lg">{intro}</p>

@@ -408,7 +408,7 @@ function DharkotRidge() {
                     {distances.map((d) => (
                       <div
                         key={copy("dharkot.place." + d.id, d.place)}
-                        className="flex items-baseline justify-between gap-6 border-b border-border py-4"
+                        className="grid gap-2 border-b border-border py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:gap-5"
                       >
                         <dt className="text-foreground/85">
                           {copy("dharkot.place." + d.id, d.place)}

@@ -621,3 +621,365 @@ html[data-aarvana-opening="exiting"] .aarvana-opening {
 @media (prefers-reduced-motion: reduce) {
   html[data-aarvana-opening] .aarvana-opening { display: none; animation: none; }
 }
+
+/* Public editorial system — scoped to the website, not the admin dashboard. */
+.aarvana-site-footer :where(.container-site, .grid) > *,
+.aarvana-public-page :where(.container-site, .grid) > * {
+  min-width: 0;
+}
+.aarvana-site-footer :where(p, li, a, span),
+.aarvana-public-page :where(h1, h2, h3, p, li, dd, a) {
+  overflow-wrap: anywhere;
+}
+.aarvana-public-page :where(img, video, iframe) {
+  max-width: 100%;
+}
+.aarvana-public-page :where(a, button).eyebrow {
+  text-align: center;
+}
+.aarvana-public-page .gold-rule {
+  flex-shrink: 0;
+}
+.aarvana-about-grid {
+  display: grid;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5.5rem);
+}
+.aarvana-about-heading {
+  margin-top: 1.25rem;
+  font-size: clamp(2.4rem, 4.5vw, 4.1rem);
+  line-height: 1.1;
+}
+.aarvana-about-art {
+  position: relative;
+  padding: 0 0 clamp(1.8rem, 4vw, 3rem) clamp(1.2rem, 4vw, 3rem);
+}
+.aarvana-about-main {
+  aspect-ratio: 5 / 4;
+  border-radius: 1.25rem;
+}
+.aarvana-about-inset {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 43%;
+  aspect-ratio: 4 / 3;
+  border: 5px solid var(--background);
+  border-radius: 0.85rem;
+}
+.aarvana-about-inset > span {
+  font-size: 0.47rem;
+  letter-spacing: 0.03em;
+  inset-inline: 0.25rem;
+  bottom: 0.25rem;
+  text-align: center;
+}
+@media (min-width: 900px) {
+  .aarvana-about-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
+.aarvana-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: clamp(1rem, 2.2vw, 2rem);
+}
+.aarvana-luxury-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px oklch(20% 0.03 158 / 0.07);
+  text-decoration: none;
+}
+.aarvana-card-image {
+  aspect-ratio: 5 / 3;
+  position: relative;
+  overflow: hidden;
+}
+.aarvana-card-disclosure {
+  position: absolute;
+  bottom: 0.65rem;
+  right: 0.65rem;
+  left: auto;
+  max-width: calc(100% - 1.3rem);
+  padding: 0.28rem 0.55rem;
+  background: oklch(19% 0.035 157 / 0.88);
+  color: var(--primary-foreground);
+  font-size: 0.6rem;
+  line-height: 1.4;
+}
+.aarvana-card-no-image {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 1rem;
+  text-align: center;
+  background: radial-gradient(ellipse at top left, var(--forest-soft), var(--primary));
+  color: var(--primary-foreground);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+}
+.aarvana-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(1.1rem, 2vw, 1.75rem);
+}
+.aarvana-card-copy h3 {
+  font-size: clamp(1.75rem, 2.5vw, 2.5rem);
+  line-height: 1.12;
+}
+.aarvana-card-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  color: var(--primary);
+}
+.aarvana-luxury-card:focus-visible,
+.aarvana-gallery-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.aarvana-page-hero {
+  min-height: clamp(22rem, 60svh, 44rem);
+}
+.aarvana-page-hero-content {
+  padding-block: clamp(5rem, 12svh, 8rem) clamp(2.5rem, 7svh, 5rem);
+}
+.aarvana-page-hero-title {
+  font-size: clamp(2.45rem, 6vw, 5rem);
+  line-height: 1.06;
+}
+.aarvana-image-frame {
+  background-color: var(--secondary);
+}
+@keyframes aarvana-image-in {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  img[data-image-state="loaded"][data-image-reveal="true"] {
+    animation: aarvana-image-in 0.55s ease-out both;
+  }
+}
+.aarvana-masonry {
+  margin-top: 2rem;
+  columns: 1;
+  column-gap: 1rem;
+}
+.aarvana-masonry > li {
+  display: inline-block;
+  width: 100%;
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+@media (min-width: 640px) {
+  .aarvana-masonry {
+    columns: 2;
+  }
+}
+@media (min-width: 1024px) {
+  .aarvana-masonry {
+    columns: 3;
+    column-gap: 1.25rem;
+  }
+}
+.aarvana-gallery-card {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--card);
+  cursor: zoom-in;
+}
+.aarvana-gallery-image {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.aarvana-gallery-expand {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: oklch(19% 0.035 157 / 0.8);
+  color: var(--primary-foreground);
+  border-radius: 50%;
+}
+.aarvana-gallery-caption {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.8rem 1rem 1rem;
+  overflow-wrap: anywhere;
+}
+.aarvana-image-unavailable {
+  display: none;
+}
+.aarvana-gallery-image:has(img[data-image-state="error"]) .aarvana-image-unavailable,
+.aarvana-lightbox-image:has(img[data-image-state="error"]) .aarvana-image-unavailable {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  padding: 1rem;
+  text-align: center;
+}
+.aarvana-gallery-image:has(img[data-image-state="error"]) img,
+.aarvana-lightbox-image:has(img[data-image-state="error"]) img {
+  visibility: hidden;
+}
+.aarvana-lightbox {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(0.6rem, 2vw, 1.5rem);
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  height: 100dvh;
+  background: var(--forest-deep);
+}
+.aarvana-lightbox-top,
+.aarvana-lightbox-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.aarvana-lightbox-top > :first-child {
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  min-width: 0;
+  max-height: 18dvh;
+  overflow-y: auto;
+}
+.aarvana-lightbox-image {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  touch-action: pan-y;
+}
+.aarvana-lightbox-control {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid oklch(90% 0.02 90 / 0.45);
+  color: var(--primary-foreground);
+  cursor: pointer;
+}
+.aarvana-lightbox-control:hover,
+.aarvana-lightbox-control:focus-visible {
+  background: var(--primary-foreground);
+  color: var(--primary);
+}
+.aarvana-lightbox-control:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.aarvana-header-row {
+  min-height: 4.5rem;
+  padding-block: 0.6rem;
+}
+.aarvana-header-brand {
+  max-width: 18rem;
+  flex-shrink: 1;
+}
+.aarvana-header-brand > img {
+  flex-shrink: 1;
+}
+.aarvana-mobile-menu {
+  height: 100dvh;
+  overscroll-behavior: contain;
+}
+.aarvana-mobile-menu-body {
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.aarvana-mobile-projects summary {
+  cursor: pointer;
+  list-style: none;
+}
+.aarvana-mobile-projects summary::-webkit-details-marker {
+  display: none;
+}
+.aarvana-mobile-projects[open] summary svg {
+  transform: rotate(180deg);
+}
+.aarvana-mobile-projects > div > a {
+  font-size: 1.2rem;
+}
+.aarvana-not-found {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.aarvana-not-found-inner {
+  min-height: 58svh;
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+  padding-block: clamp(3rem, 8vw, 7rem);
+}
+.aarvana-not-found-code {
+  font-family: var(--font-serif);
+  font-size: clamp(7rem, 18vw, 17rem);
+  line-height: 0.9;
+  color: var(--gold);
+}
+.aarvana-not-found-copy h1 {
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  line-height: 1.1;
+  color: var(--primary-foreground);
+}
+@media (min-width: 768px) {
+  .aarvana-not-found-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  .aarvana-not-found-copy {
+    border-left: 1px solid var(--gold);
+    padding-left: 2rem;
+  }
+}
+@media (max-width: 639px) {
+  .aarvana-public-page .container-site,
+  .aarvana-header-row {
+    padding-inline: 1rem;
+  }
+  .aarvana-public-page .section-y {
+    padding-block: 3rem;
+  }
+  .aarvana-public-page .eyebrow {
+    letter-spacing: 0.16em;
+  }
+  .aarvana-header-row {
+    gap: 0.65rem;
+  }
+  .aarvana-header-brand {
+    max-width: calc(100% - 3.6rem);
+  }
+  .aarvana-about-main {
+    aspect-ratio: 5 / 4;
+  }
+}
+
+.aarvana-project-grid > :only-child { width: 100%; max-width: 48rem; justify-self: center; }
+.aarvana-header-row nav a[aria-current="page"], .aarvana-mobile-menu nav a[aria-current="page"] { color: var(--gold-ink); }

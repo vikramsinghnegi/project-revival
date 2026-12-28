@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode } from "react";
-import { useCms } from "@/hooks/use-cms";
+import { ProgressiveImage } from "./ProgressiveImage";
+import { MasonryGallery } from "./MasonryGallery";
+import { useCms, usePhoto } from "@/hooks/use-cms";
 import { safeImage, safeLink, type Block } from "@/lib/cms";
 import { Reveal } from "./Reveal";
 import { btn } from "./styles";
@@ -38,11 +40,11 @@ export function CmsBlocks({ blocks }: { blocks: Block[] }) {
               {safeImage(b.image) && (
                 <Reveal>
                   <figure>
-                    <img
+                    <ProgressiveImage
                       src={safeImage(b.image)}
                       loading="lazy"
                       alt={b.title}
-                      className="w-full object-cover"
+                      className="w-full rounded-xl object-cover"
                     />
                     <figcaption className="mt-2 text-xs text-muted-foreground">
                       Conceptual rendering / illustrative visual
@@ -59,12 +61,16 @@ export function CmsBlocks({ blocks }: { blocks: Block[] }) {
 export function ProjectContent({ slug }: { slug: string }) {
   const c = useCms(),
     p = c.projects[slug];
-  if (!p) return null;
-  const imgs = c.gallery.filter((g) => g.visible && g.project === slug && safeImage(g.src));
+  const resolve = usePhoto();
+  const imgs = c.gallery
+    .filter((g) => g.visible && g.project === slug && safeImage(g.src))
+    .map((g) =>
+      resolve({ ...g, src: safeImage(g.src), srcSm: safeImage(g.srcSm) || safeImage(g.src) }),
+    );
   return (
     <>
-      <CmsBlocks blocks={p.sections} />
-      {(p.video || p.brochure || p.map || p.logo) && (
+      <CmsBlocks blocks={p?.sections ?? []} />
+      {p && (p.video || p.brochure || p.map || p.logo) && (
         <section className="section-y bg-secondary">
           <div className="container-site grid gap-5">
             {safeImage(p.logo) && (
@@ -98,19 +104,7 @@ export function ProjectContent({ slug }: { slug: string }) {
         <section className="section-y">
           <div className="container-site">
             <h2 className="text-4xl">Project gallery</h2>
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              {imgs.map((g) => (
-                <figure key={g.id}>
-                  <img
-                    loading="lazy"
-                    className="aspect-video w-full object-cover"
-                    src={safeImage(g.src)}
-                    alt={g.alt}
-                  />
-                  <figcaption>{g.title} — Conceptual rendering</figcaption>
-                </figure>
-              ))}
-            </div>
+            <MasonryGallery images={imgs} />
           </div>
         </section>
       )}

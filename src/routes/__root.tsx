@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   useRouterState,
@@ -13,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { SiteNotFound } from "@/components/site/SiteNotFound";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
@@ -24,25 +24,7 @@ import { OpeningLoader } from "@/components/site/OpeningLoader";
 import { projectsQuery } from "@/lib/projects.functions";
 
 function NotFoundComponent() {
-  return (
-    <div className="flex min-h-[70svh] items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <p className="eyebrow text-gold-ink">Error 404</p>
-        <h1 className="mt-4 text-5xl">Page not found</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center bg-primary px-7 py-4 eyebrow text-primary-foreground transition-colors hover:bg-forest-soft"
-          >
-            Return home
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+  return <SiteNotFound />;
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -174,7 +156,7 @@ function RootComponent() {
       </a>
       {!isAdmin && <Header />}
       {!isAdmin && !pathname.startsWith("/auth") && <PublicMotion pathname={pathname} />}
-      <main id="main">
+      <main id="main" className={isAdmin ? undefined : "aarvana-public-page"}>
         <Outlet />
       </main>
       {!isAdmin && (

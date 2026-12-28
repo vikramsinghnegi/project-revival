@@ -1,6 +1,6 @@
 import { useCms, usePhoto } from "@/hooks/use-cms";
 import { safeImage, safeLink } from "@/lib/cms";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
 
@@ -22,6 +22,7 @@ import { useProjects } from "@/hooks/use-projects";
 import { DHARKOT_RIDGE } from "@/lib/site";
 
 import { btn } from "./styles";
+import { ProgressiveImage } from "./ProgressiveImage";
 import { BrandLogo, logoHeight } from "./BrandLogo";
 
 const navLink =
@@ -30,11 +31,11 @@ const navLink =
 const dropdownMeta = "text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground";
 
 const mobileLink =
-  "group flex items-center justify-between gap-4 border-b border-border py-4 font-serif text-3xl text-primary transition-colors hover:text-gold-ink data-[status=active]:text-gold-ink";
+  "group flex items-center justify-between gap-4 border-b border-border py-3.5 font-serif text-2xl text-primary transition-colors hover:text-gold-ink data-[status=active]:text-gold-ink";
 
 const mobileArrow = (
   <ArrowRight
-    className="size-5 shrink-0 -translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100 group-data-[status=active]:translate-x-0 group-data-[status=active]:opacity-100"
+    className="size-5 shrink-0 text-gold-ink transition-transform group-hover:translate-x-1"
     aria-hidden="true"
   />
 );
@@ -45,7 +46,7 @@ export function Brand({ onClick }: { onClick?: () => void }) {
     <Link
       to="/"
       {...(onClick ? { onClick } : {})}
-      className="flex min-w-0 items-center gap-3"
+      className="aarvana-header-brand flex min-w-0 items-center gap-2 sm:gap-3"
       aria-label="Aarvana Estates — home"
     >
       <BrandLogo
@@ -57,7 +58,7 @@ export function Brand({ onClick }: { onClick?: () => void }) {
       />
       {!c.headerFullLogo && (
         <span className="flex min-w-0 flex-col leading-none">
-          <span className="truncate font-serif text-2xl font-semibold tracking-[0.14em] text-primary md:text-[1.7rem]">
+          <span className="truncate font-serif text-xl font-semibold tracking-[0.12em] sm:text-2xl text-primary md:text-[1.7rem]">
             {c.wordmark}
           </span>
           <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.42em] text-gold-ink">
@@ -70,6 +71,7 @@ export function Brand({ onClick }: { onClick?: () => void }) {
 }
 
 export function Header() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const cms = useCms();
@@ -82,6 +84,7 @@ export function Header() {
       .map((p) => ({ label: p.title, url: "/pages/" + p.slug, enabled: true })),
   ].filter((l) => l.enabled);
   const [dropdown, setDropdown] = useState(false);
+  const desktopFits = links.length <= 6 && links.reduce((sum, l) => sum + l.label.length, 0) <= 72;
 
   return (
     <header
@@ -96,10 +99,13 @@ export function Header() {
           {cms.settings.announcement}
         </div>
       )}
-      <div className="container-site flex h-20 items-center justify-between gap-6">
+      <div className="container-site aarvana-header-row flex items-center justify-between gap-4">
         <Brand />
 
-        <nav className="hidden items-center gap-9 lg:flex" aria-label="Primary">
+        <nav
+          className={desktopFits ? "hidden items-center gap-5 xl:flex 2xl:gap-7" : "hidden"}
+          aria-label="Primary"
+        >
           {links.map((l, i) =>
             l.url === "@projects" ? (
               <DropdownMenu key={i} modal={false} open={dropdown} onOpenChange={setDropdown}>
@@ -139,7 +145,12 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : safeLink(l.url) ? (
-              <a key={i} href={safeLink(l.url)} className={navLink}>
+              <a
+                key={i}
+                href={safeLink(l.url)}
+                className={navLink}
+                aria-current={safeLink(l.url) === pathname ? "page" : undefined}
+              >
                 {l.label}
               </a>
             ) : null,
@@ -149,14 +160,14 @@ export function Header() {
         <div className="flex shrink-0 items-center gap-3">
           <a
             href={safeLink(cms.header.url) || "/contact"}
-            className={`${btn.primary} px-6 py-3.5 max-md:hidden`}
+            className={`${btn.primary} px-5 py-3 max-lg:hidden`}
           >
             {cms.header.button}
           </a>
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
-              className="group inline-flex size-12 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground ring-1 ring-gold/70 ring-offset-[3px] ring-offset-background transition-colors duration-300 hover:bg-forest-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+              className={`group inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground ring-1 ring-gold/70 ring-offset-[3px] ring-offset-background transition-colors duration-300 hover:bg-forest-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${desktopFits ? "xl:hidden" : ""}`}
               aria-label="Open menu"
             >
               <span className="flex w-5 flex-col items-end gap-[5px]" aria-hidden="true">
@@ -167,25 +178,27 @@ export function Header() {
             </SheetTrigger>
             <SheetContent
               side="right"
-              className="w-full overflow-y-auto border-0 bg-background p-0 sm:max-w-none"
+              className="aarvana-mobile-menu w-full overflow-y-auto border-0 bg-background p-0 sm:max-w-none xl:max-w-[980px]"
             >
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <SheetDescription className="sr-only">Site navigation</SheetDescription>
-              <div className="grid min-h-full md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
-                <div className="hidden flex-col justify-between bg-primary p-10 md:flex">
+              <div className="grid min-h-full md:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
+                <div className="hidden flex-col justify-between bg-primary p-8 md:flex">
                   <div className="flex items-end justify-between border-b border-primary-foreground/15 pb-5">
                     <span className="font-serif text-2xl tracking-[0.14em] text-primary-foreground">
                       AARVANA
                     </span>
-                    <span className="eyebrow text-gold">Featured project</span>
+                    {cms.dharkot.visible && cms.dharkot.menu && (
+                      <span className="eyebrow text-gold">Featured project</span>
+                    )}
                   </div>
-                  {cms.dharkot.visible && (
+                  {cms.dharkot.visible && cms.dharkot.menu && (
                     <Link
                       to="/projects/dharkot-ridge"
                       onClick={close}
                       className="group relative my-8 block overflow-hidden"
                     >
-                      <img
+                      <ProgressiveImage
                         src={picture.srcSm}
                         alt={picture.alt}
                         width={960}
@@ -198,7 +211,9 @@ export function Header() {
                         aria-hidden="true"
                       />
                       <div className="absolute bottom-6 left-6">
-                        <p className="font-serif text-4xl text-primary-foreground">Dharkot Ridge</p>
+                        <p className="font-serif text-3xl text-primary-foreground">
+                          {cms.dharkot.name}
+                        </p>
                         <p className="mt-1 text-xs text-primary-foreground/80">
                           Dehradun, Uttarakhand • Artist impression
                         </p>
@@ -208,42 +223,61 @@ export function Header() {
                   <p className="text-xs text-primary-foreground/60">{cms.brand.tagline}</p>
                 </div>
 
-                <div className="flex flex-col px-7 pb-10 pt-8 md:px-12">
-                  <p className="eyebrow text-gold-ink">Navigation</p>
-                  <nav className="mt-8 flex flex-col" aria-label="Mobile">
+                <div className="aarvana-mobile-menu-body flex flex-col px-5 pb-8 pt-8 sm:px-8 md:px-10">
+                  <p className="eyebrow pr-14 text-gold-ink">Navigation</p>
+                  <nav className="mt-5 flex flex-col" aria-label="Mobile">
                     {links.map((l, i) =>
                       l.url === "@projects" ? (
-                        <div key={i}>
-                          {cms.dharkot.visible && cms.dharkot.menu && (
-                            <Link to={DHARKOT_RIDGE.to} onClick={close} className={mobileLink}>
-                              {cms.dharkot.name}
-                              {mobileArrow}
-                            </Link>
-                          )}
-                          {upcoming.map((p) => (
-                            <Link
-                              key={p.slug}
-                              to="/projects/$slug"
-                              params={{ slug: p.slug }}
-                              onClick={close}
-                              className={mobileLink}
-                            >
-                              {p.name}
-                              {mobileArrow}
-                            </Link>
-                          ))}
-                        </div>
+                        <details key={i} className="aarvana-mobile-projects" open>
+                          <summary className={mobileLink}>
+                            {l.label}
+                            <ChevronDown
+                              className="size-5 shrink-0 text-gold-ink"
+                              aria-hidden="true"
+                            />
+                          </summary>
+                          <div className="pl-3">
+                            {cms.dharkot.visible && cms.dharkot.menu && (
+                              <Link to={DHARKOT_RIDGE.to} onClick={close} className={mobileLink}>
+                                {cms.dharkot.name}
+                                {mobileArrow}
+                              </Link>
+                            )}
+                            {upcoming.map((p) => (
+                              <Link
+                                key={p.slug}
+                                to="/projects/$slug"
+                                params={{ slug: p.slug }}
+                                onClick={close}
+                                className={mobileLink}
+                              >
+                                {p.name}
+                                {mobileArrow}
+                              </Link>
+                            ))}
+                          </div>
+                        </details>
                       ) : safeLink(l.url) ? (
-                        <a key={i} href={safeLink(l.url)} onClick={close} className={mobileLink}>
+                        <a
+                          key={i}
+                          href={safeLink(l.url)}
+                          onClick={close}
+                          className={mobileLink}
+                          aria-current={safeLink(l.url) === pathname ? "page" : undefined}
+                        >
                           {l.label}
                           {mobileArrow}
                         </a>
                       ) : null,
                     )}
                   </nav>
-                  <Link to="/contact" onClick={close} className={`${btn.primary} mt-10 w-full`}>
-                    Schedule a Site Visit
-                  </Link>
+                  <a
+                    href={safeLink(cms.header.url) || "/contact"}
+                    onClick={close}
+                    className={`${btn.primary} mt-7 w-full`}
+                  >
+                    {cms.header.button || "Schedule a Site Visit"}
+                  </a>
                   <div className="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-xs text-muted-foreground">
                     {cms.social
                       .filter((l) => l.enabled && safeLink(l.url))

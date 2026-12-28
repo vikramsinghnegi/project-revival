@@ -1,6 +1,7 @@
 import { imageSrcSet } from "@/lib/image-url";
 import { usePhoto } from "@/hooks/use-cms";
 import { ARTIST_LABEL } from "@/lib/site";
+import { ProgressiveImage } from "./ProgressiveImage";
 import { cn } from "@/lib/utils";
 
 interface PhotoSource {
@@ -49,8 +50,13 @@ export function Photo({
 }) {
   image = usePhoto()(image);
   return (
-    <figure className={cn("group/photo relative overflow-hidden bg-secondary", className)}>
-      <img
+    <figure
+      className={cn(
+        "aarvana-image-frame group/photo relative overflow-hidden bg-secondary",
+        className,
+      )}
+    >
+      <ProgressiveImage
         src={image.src}
         srcSet={imageSrcSet(image.src, image.srcSm)}
         sizes={sizes}

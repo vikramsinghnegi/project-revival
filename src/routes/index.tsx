@@ -4,7 +4,7 @@ import { useCms, usePhoto } from "@/hooks/use-cms";
 import { orderedSections, CmsBlocks } from "@/components/site/CmsBlocks";
 import { CmsText } from "@/components/site/CmsText";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { getHomeFaq, regularHomeBlocks, withHomeFaqOrder } from "@/lib/home-faq";
 import { HomeFaq } from "@/components/site/HomeFaq";
@@ -21,7 +21,8 @@ import { useProjects } from "@/hooks/use-projects";
 import { resolveHeroVideo } from "@/lib/hero";
 import { GALLERY_THEMES, IMAGES } from "@/lib/images";
 import { splitTitle, type UpcomingProject } from "@/lib/projects";
-import { ARTIST_LABEL } from "@/lib/site";
+import { ProjectCard } from "@/components/site/ProjectCard";
+import { SiteNotFound } from "@/components/site/SiteNotFound";
 import { siteSettingsQuery } from "@/lib/site-settings.functions";
 
 // The home route ships no og:image, so serve-time hosting can inject the
@@ -71,9 +72,7 @@ export const Route = createFileRoute("/")({
     </div>
   ),
   notFoundComponent: () => (
-    <div className="container-site py-32 text-center">
-      <CmsText id="index.2" fallback={"Page not found"} />
-    </div>
+    <SiteNotFound title={<CmsText id="index.2" fallback="Page not found" />} />
   ),
 });
 
@@ -91,79 +90,44 @@ const themeCards = [
   { theme: GALLERY_THEMES[2], image: IMAGES.twilight, line: "Stillness above the valley." },
 ] as const;
 
-function UpcomingCard({
-  project,
-  index,
-  compact,
-}: {
-  project: UpcomingProject;
-  index: number;
-  compact: boolean;
-}) {
+function UpcomingCard({ project }: { project: UpcomingProject }) {
   const title = splitTitle(project.name);
   return (
     <Link
       to="/projects/$slug"
       params={{ slug: project.slug }}
-      className={`aarvana-project-card group relative isolate flex h-full flex-col justify-between gap-10 overflow-hidden bg-primary p-7 text-primary-foreground md:p-10 ${compact ? "min-h-[18rem]" : "min-h-[26rem]"}`}
+      className="aarvana-project-card aarvana-luxury-card group"
     >
-      {project.imageUrl ? (
-        <>
-          <img
-            src={project.imageUrl}
-            alt={`${project.name}, ${project.location}`}
-            loading="lazy"
-            className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105 motion-reduce:transition-none"
-          />
-          <div
-            className="absolute inset-0 -z-10 bg-linear-to-t from-forest-deep/95 via-forest-deep/60 to-forest-deep/40"
-            aria-hidden="true"
-          />
-          <span className="absolute right-3 top-3 bg-forest-deep/70 px-2 py-1 text-[9px] font-medium uppercase tracking-[0.14em] text-primary-foreground backdrop-blur-sm">
-            {ARTIST_LABEL}
-          </span>
-        </>
-      ) : (
-        <span
-          className="pointer-events-none absolute -right-10 -top-16 -z-10 font-serif text-[18rem] leading-none text-primary-foreground/5"
-          aria-hidden="true"
-        >
-          {project.name.trim().charAt(0).toUpperCase()}
-        </span>
-      )}
-      <div>
-        <p className="eyebrow text-gold">
-          {String(index + 2).padStart(2, "0")} — {project.location}
-        </p>
-        {project.statusLabel ? (
-          <p className="mt-6 inline-block border border-primary-foreground/25 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary-foreground/75">
-            {project.statusLabel}
-          </p>
-        ) : null}
-      </div>
-      <div>
-        <h3 className={`text-primary-foreground ${compact ? "text-4xl" : "text-5xl"}`}>
-          {title.main}
-          {title.accent ? <span className="block italic text-gold">{title.accent}</span> : null}
-        </h3>
-        {project.summary ? (
-          <p className="mt-4 text-primary-foreground/80">{project.summary}</p>
-        ) : null}
-        <span className="eyebrow mt-7 inline-flex items-center gap-3 border-b border-gold pb-2">
-          <CmsText id="index.3" fallback={"Enquire for Project Details"} />
-          <ArrowUpRight
-            className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </span>
-      </div>
+      <ProjectCard
+        title={
+          <>
+            {title.main}
+            {title.accent && <span className="block italic text-gold-ink">{title.accent}</span>}
+          </>
+        }
+        location={project.location}
+        status={project.statusLabel}
+        summary={project.summary}
+        cta={<CmsText id="index.3" fallback="Enquire for Project Details" />}
+        image={
+          project.imageUrl
+            ? {
+                src: project.imageUrl,
+                srcSm: project.imageUrl,
+                alt: project.name + ", " + project.location,
+              }
+            : undefined
+        }
+      />
     </Link>
   );
 }
 
 function Index() {
   const cms = useCms();
-  const twilight = usePhoto()(IMAGES.twilight);
+  const resolveImage = usePhoto();
+  const twilight = resolveImage(IMAGES.twilight);
+  const dharkotImage = resolveImage(IMAGES.villasGolden);
   const { data: settings } = useSuspenseQuery(siteSettingsQuery);
   const upcoming = useProjects().filter((p) => cms.projects[p.slug]?.featured !== false);
   return (
@@ -172,19 +136,19 @@ function Index() {
         hero: <HomeHero videoUrl={resolveHeroVideo(settings)} />,
         about: (
           <section id="about" className="section-y scroll-mt-20">
-            <div className="container-site grid items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-24">
+            <div className="container-site aarvana-about-grid">
               <Reveal>
                 <Eyebrow>
                   <CmsText id="index.4" fallback={"About Aarvana"} />
                 </Eyebrow>
-                <h2 className="mt-7 text-4xl sm:text-5xl lg:text-6xl">
+                <h2 className="aarvana-about-heading">
                   <CmsText id="index.5" fallback={"Rooted in Nature."} />
                   <br />
                   <span className="italic text-gold-ink">
                     <CmsText id="index.6" fallback={"Inspired by Possibilities."} />
                   </span>
                 </h2>
-                <p className="mt-8 max-w-xl text-lg text-foreground/85">
+                <p className="mt-6 max-w-xl text-base leading-relaxed text-foreground/85 sm:text-lg">
                   <CmsText
                     id="index.7"
                     fallback={
@@ -192,7 +156,7 @@ function Index() {
                     }
                   />
                 </p>
-                <Link to="/about" className={`${textLink} mt-10`}>
+                <Link to="/about" className={`${btn.outline} group mt-7`}>
                   <CmsText id="index.8" fallback={"Our story"} />
                   <ArrowRight
                     className="size-4 transition-transform group-hover:translate-x-1"
@@ -200,21 +164,16 @@ function Index() {
                   />
                 </Link>
               </Reveal>
-              <Reveal delay={120} className="relative pb-14 pl-0 sm:pl-10">
+              <Reveal delay={120} className="aarvana-about-art">
                 <Photo
                   image={IMAGES.balconyDawn}
-                  className="aarvana-parallax aspect-[4/5] shadow-soft"
+                  className="aarvana-about-main shadow-soft"
                   imgClassName="object-[70%_center]"
                 />
                 <Photo
                   image={IMAGES.gardenPath}
                   sizes="(min-width: 640px) 280px, 45vw"
-                  label={false}
-                  className="absolute bottom-0 left-0 hidden aspect-[4/3] w-64 border-8 border-background sm:block"
-                />
-                <span
-                  className="absolute -right-3 top-10 hidden h-40 w-px bg-gold lg:block"
-                  aria-hidden="true"
+                  className="aarvana-about-inset shadow-soft"
                 />
               </Reveal>
             </div>
@@ -240,67 +199,39 @@ function Index() {
                 </p>
               </Reveal>
 
-              <div
-                className={`mt-14 grid gap-8 ${upcoming.length > 0 ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]" : ""}`}
-              >
+              <div className="aarvana-project-grid mt-10">
                 {cms.dharkot.visible && cms.dharkot.featured && (
-                  <Reveal>
+                  <Reveal className="min-w-0">
                     <Link
                       to="/projects/dharkot-ridge"
-                      className="aarvana-project-card group relative block overflow-hidden bg-primary"
+                      className="aarvana-project-card aarvana-luxury-card group"
                     >
-                      <Photo
-                        image={IMAGES.villasGolden}
-                        sizes="(min-width: 1024px) 60vw, 100vw"
-                        label={false}
-                        zoom={false}
-                        className="aspect-[4/5] sm:aspect-[16/11]"
-                        imgClassName="transition-transform duration-[1600ms] ease-out group-hover:scale-105 motion-reduce:transition-none"
-                      />
-                      <div
-                        className="absolute inset-0 bg-linear-to-t from-forest-deep/90 via-forest-deep/20 to-transparent"
-                        aria-hidden="true"
-                      />
-                      <span className="absolute right-4 top-4 bg-forest-deep/70 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground backdrop-blur-sm">
-                        <CmsText
-                          id="index.12"
-                          fallback={"Artist impression • Proposed development"}
-                        />
-                      </span>
-                      <div className="absolute inset-x-0 bottom-0 p-7 md:p-10">
-                        <p className="eyebrow text-gold">
-                          <CmsText id="index.13" fallback={"01 — Dharkot, Dehradun"} />
-                        </p>
-                        <h3 className="mt-3 text-5xl text-primary-foreground md:text-6xl">
-                          <CmsText id="index.14" fallback={"Dharkot Ridge"} />
-                        </h3>
-                        <p className="mt-3 max-w-md text-primary-foreground/85">
+                      <ProjectCard
+                        image={dharkotImage}
+                        disclosure={
+                          <CmsText
+                            id="index.12"
+                            fallback="Artist impression • Proposed development"
+                          />
+                        }
+                        location={<CmsText id="index.13" fallback="Dharkot, Dehradun" />}
+                        title={<CmsText id="index.14" fallback="Dharkot Ridge" />}
+                        summary={
                           <CmsText
                             id="index.15"
-                            fallback={"Proposed private 3 BHK villas in Dharkot, Dehradun."}
+                            fallback="Proposed private 3 BHK villas in Dharkot, Dehradun."
                           />
-                        </p>
-                        <span className="eyebrow mt-7 inline-flex items-center gap-3 border-b border-gold pb-2 text-primary-foreground">
-                          <CmsText id="index.16" fallback={"Explore Dharkot Ridge"} />
-                          <ArrowUpRight
-                            className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </div>
+                        }
+                        cta={<CmsText id="index.16" fallback="Explore Dharkot Ridge" />}
+                      />
                     </Link>
                   </Reveal>
                 )}
-
-                {upcoming.length > 0 ? (
-                  <div className="flex flex-col gap-8">
-                    {upcoming.map((p, i) => (
-                      <Reveal key={p.slug} delay={120 + i * 100} className="flex-1">
-                        <UpcomingCard project={p} index={i} compact={upcoming.length > 1} />
-                      </Reveal>
-                    ))}
-                  </div>
-                ) : null}
+                {upcoming.map((p, i) => (
+                  <Reveal key={p.slug} delay={Math.min(240, 80 + i * 60)} className="min-w-0">
+                    <UpcomingCard project={p} />
+                  </Reveal>
+                ))}
               </div>
             </div>
           </section>

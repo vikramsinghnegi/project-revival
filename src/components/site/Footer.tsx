@@ -52,7 +52,7 @@ export function Footer() {
   const email = contactEmail(cms.contact.email);
   const map = safeLink(cms.contact.map);
   return (
-    <footer className="bg-forest-deep text-primary-foreground">
+    <footer className="aarvana-site-footer bg-forest-deep text-primary-foreground">
       <div className="container-site grid gap-x-8 gap-y-10 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.8fr)_minmax(0,1fr)_minmax(0,1.25fr)] lg:py-16">
         <div>
           <div
