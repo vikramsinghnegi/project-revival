@@ -31,9 +31,10 @@ export const Route = createFileRoute("/contact")({
 });
 
 const tile =
-  "rounded-3xl border border-border bg-card p-5 transition-all duration-300 hover:border-gold hover:shadow-soft sm:p-6";
-const badge = "flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-gold";
-const small = "rounded-2xl border border-border px-5 py-4 text-sm";
+  "min-w-0 rounded-xl border border-border bg-card p-3.5 transition-colors duration-300 hover:border-gold sm:p-4";
+const badge = "flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-gold";
+const small =
+  "min-w-0 rounded-xl border border-border bg-card px-4 py-3 text-sm leading-relaxed wrap-break-word";
 
 function Contact() {
   const cms = useCms();
@@ -46,31 +47,31 @@ function Contact() {
         intro="Connect with Aarvana Estates to learn about our projects and request a site visit."
         image={IMAGES.gatePeaks}
       />
-      <section className="section-y">
-        <div className="container-site grid gap-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-20">
-          <Reveal>
+      <section className="aarvana-contact-layout py-10 sm:py-14 lg:py-16">
+        <div className="container-site grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+          <Reveal className="min-w-0">
             <Eyebrow>
               <CmsText id="contact.0" fallback={"Get in touch"} />
             </Eyebrow>
-            <h2 className="mt-7 text-4xl sm:text-5xl">
+            <h2 className="mt-4 text-4xl leading-[1.08] sm:text-5xl">
               <CmsText id="contact.1" fallback={"We would love to show you around."} />
             </h2>
-            <ul className="mt-10 grid gap-4">
+            <ul className="mt-5 grid gap-2.5">
               <li className={tile}>
                 <a
                   href={`https://wa.me/${cms.contact.whatsapp.replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-center gap-5"
+                  className="group flex min-w-0 items-center gap-3"
                 >
                   <span className={badge}>
                     <MessageCircle className="size-5" strokeWidth={1.5} aria-hidden="true" />
                   </span>
-                  <span>
-                    <span className="eyebrow block text-muted-foreground">
+                  <span className="min-w-0 wrap-break-word">
+                    <span className="block text-xs font-semibold text-muted-foreground">
                       <CmsText id="contact.2" fallback={"Project enquiry WhatsApp"} />
                     </span>
-                    <span className="mt-1 block font-serif text-2xl text-primary sm:text-3xl transition-colors group-hover:text-gold-ink">
+                    <span className="mt-0.5 block font-serif text-xl leading-tight text-primary sm:text-2xl transition-colors group-hover:text-gold-ink">
                       {cms.contact.phone}
                     </span>
                   </span>
@@ -82,31 +83,31 @@ function Contact() {
                     href={safeLink(insta.url)}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex items-center gap-5"
+                    className="group flex min-w-0 items-center gap-3"
                   >
                     <span className={badge}>
                       <Instagram className="size-5" strokeWidth={1.5} aria-hidden="true" />
                     </span>
-                    <span>
-                      <span className="eyebrow block text-muted-foreground">
+                    <span className="min-w-0 wrap-break-word">
+                      <span className="block text-xs font-semibold text-muted-foreground">
                         <CmsText id="contact.3" fallback={"Instagram"} />
                       </span>
-                      <span className="mt-1 block font-serif text-2xl text-primary sm:text-3xl transition-colors group-hover:text-gold-ink">
+                      <span className="mt-0.5 block font-serif text-xl leading-tight text-primary sm:text-2xl transition-colors group-hover:text-gold-ink">
                         {insta.label}
                       </span>
                     </span>
                   </a>
                 </li>
               )}
-              <li className={`${tile} flex items-center gap-5`}>
+              <li className={`${tile} flex min-w-0 items-center gap-3`}>
                 <span className={badge}>
                   <MapPin className="size-5" strokeWidth={1.5} aria-hidden="true" />
                 </span>
-                <span>
-                  <span className="eyebrow block text-muted-foreground">
+                <span className="min-w-0 wrap-break-word">
+                  <span className="block text-xs font-semibold text-muted-foreground">
                     <CmsText id="contact.4" fallback={"Region"} />
                   </span>
-                  <span className="mt-1 block font-serif text-2xl text-primary sm:text-3xl">
+                  <span className="mt-0.5 block font-serif text-xl leading-tight text-primary sm:text-2xl">
                     {cms.contact.region}
                   </span>
                 </span>
@@ -126,7 +127,7 @@ function Contact() {
                 </li>
               )}
             </ul>
-            <p className="mt-8 text-sm text-muted-foreground">
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
               <CmsText
                 id="contact.5"
                 fallback={
@@ -135,7 +136,7 @@ function Contact() {
               />
             </p>
           </Reveal>
-          <Reveal delay={120}>
+          <Reveal delay={120} className="min-w-0">
             <EnquiryForm />
           </Reveal>
         </div>

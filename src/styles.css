@@ -475,3 +475,25 @@ html[data-aarvana-motion] .reveal-hidden:focus-within {
   .reveal-hidden { opacity: 1; transform: none; }
   .reveal-anim { transition: none; }
 }
+
+/* Compact contact layout and FAQ: keep long CMS content readable without fixing heights. */
+.aarvana-contact-layout :where(h2, p, li, label) {
+  overflow-wrap: anywhere;
+}
+.aarvana-faq-answer[data-state="open"] {
+  animation: aarvana-faq-open 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.aarvana-faq-answer[data-state="closed"] {
+  animation: aarvana-faq-close 240ms ease both;
+}
+@keyframes aarvana-faq-open {
+  from { height: 0; opacity: 0; }
+  to { height: var(--radix-accordion-content-height); opacity: 1; }
+}
+@keyframes aarvana-faq-close {
+  from { height: var(--radix-accordion-content-height); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aarvana-faq-answer[data-state] { animation: none; }
+}

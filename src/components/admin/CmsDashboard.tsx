@@ -50,6 +50,14 @@ import {
   type Popup,
 } from "@/lib/cms";
 import { COPY_FIELDS } from "@/lib/cms-copy.generated-data";
+import {
+  getHomeFaq,
+  regularHomeBlocks,
+  replaceHomeFaq,
+  validateHomeFaq,
+  withHomeFaqOrder,
+  type HomeFaq,
+} from "@/lib/home-faq";
 import { IMAGES, GALLERY_THEMES, LOGO_URL, EMBLEM_URL } from "@/lib/images";
 import { BrandLogo, logoHeight } from "@/components/site/BrandLogo";
 import { db, ensure, readAdminCms, saveCms, uploadMedia } from "@/lib/cms-admin";
@@ -585,12 +593,13 @@ function SectionOrder({
   const order = useEditor(project ? "dharkotOrder" : "homeOrder", source, refresh);
   const hidden = useEditor(project ? "dharkotHidden" : "homeHidden", source, refresh);
   const [drag, setDrag] = useState<number | null>(null);
+  const sectionOrder = project ? order.value : withHomeFaqOrder(order.value);
   return (
     <Panel
       title="Section ordering and visibility"
       desc="Drag sections, or use the arrow buttons. Existing section designs stay intact."
     >
-      {order.value.map((s, i) => (
+      {sectionOrder.map((s, i) => (
         <div
           key={s}
           className="aa-row"
@@ -599,14 +608,14 @@ function SectionOrder({
           onDragOver={(e) => e.preventDefault()}
           onDrop={() => {
             if (drag === null) return;
-            const arr = [...order.value];
+            const arr = [...sectionOrder];
             const [v] = arr.splice(drag, 1);
             arr.splice(i, 0, v!);
             order.setValue(arr);
             setDrag(null);
           }}
         >
-          <strong>{s}</strong>
+          <strong>{s === "faq" ? "FAQ" : s}</strong>
           <Toggle
             label="Visible"
             value={!hidden.value.includes(s)}
@@ -614,10 +623,10 @@ function SectionOrder({
               hidden.setValue(x ? hidden.value.filter((k) => k !== s) : [...hidden.value, s])
             }
           />
-          <Button onClick={() => order.setValue(move(order.value, i, -1))}>
+          <Button onClick={() => order.setValue(move(sectionOrder, i, -1))}>
             <ArrowUp size={15} />
           </Button>
-          <Button onClick={() => order.setValue(move(order.value, i, 1))}>
+          <Button onClick={() => order.setValue(move(sectionOrder, i, 1))}>
             <ArrowDown size={15} />
           </Button>
         </div>
@@ -627,7 +636,7 @@ function SectionOrder({
           primary
           onClick={async () => {
             try {
-              await saveCms(project ? "dharkotOrder" : "homeOrder", order.value, true);
+              await saveCms(project ? "dharkotOrder" : "homeOrder", sectionOrder, true);
               await saveCms(project ? "dharkotHidden" : "homeHidden", hidden.value, true);
               await refresh();
               toast.success("Sections published");
@@ -705,13 +714,141 @@ function BlockEditor({
     </div>
   );
 }
-function HomeBlocks({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
-  const e = useEditor("homeBlocks", source, refresh);
+export function HomeBlocks({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+  // FAQ and other homepage blocks share the existing, authorized homeBlocks CMS record.
+  // Use a single editor state so saving either panel never overwrites the other.
+  const e = useEditor(
+    "homeBlocks",
+    {
+      ...source,
+      homeBlocks: replaceHomeFaq(source.homeBlocks, getHomeFaq(source.homeBlocks)),
+    },
+    refresh,
+  );
+  const faq = getHomeFaq(e.value);
+  const setFaq = (next: HomeFaq) => e.setValue(replaceHomeFaq(e.value, next));
+  const updateItem = (i: number, patch: Partial<HomeFaq["faqItems"][number]>) =>
+    setFaq({
+      ...faq,
+      faqItems: faq.faqItems.map((item, n) => (n === i ? { ...item, ...patch } : item)),
+    });
+  const save = (publish: boolean) => {
+    const error = publish ? validateHomeFaq(faq) : "";
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    void e.save(publish);
+  };
   return (
-    <Panel title="Additional homepage sections">
-      <BlockEditor items={e.value} set={e.setValue} media={source.media} />
-      <Actions {...e} />
-    </Panel>
+    <>
+      <Panel
+        title="Homepage FAQs"
+        desc="Manage the questions shown on the homepage. Drafts are private; publishing saves FAQs and additional homepage sections together."
+      >
+        <Toggle
+          label="Show FAQ section"
+          value={faq.visible}
+          onChange={(visible) => setFaq({ ...faq, visible })}
+        />
+        <Field
+          label="FAQ heading"
+          value={faq.title}
+          onChange={(title) => setFaq({ ...faq, title })}
+        />
+        <Field
+          label="FAQ introduction"
+          value={faq.text}
+          type="textarea"
+          onChange={(text) => setFaq({ ...faq, text })}
+        />
+        <div className="aa-list">
+          {faq.faqItems.map((item, i) => (
+            <div key={item.id} className="aa-card">
+              <div className="aa-controls">
+                <Toggle
+                  label="Visible"
+                  value={item.visible}
+                  onChange={(visible) => updateItem(i, { visible })}
+                />
+                <Button
+                  disabled={i === 0}
+                  onClick={() => setFaq({ ...faq, faqItems: move(faq.faqItems, i, -1) })}
+                >
+                  <ArrowUp size={15} /> Move up
+                </Button>
+                <Button
+                  disabled={i === faq.faqItems.length - 1}
+                  onClick={() => setFaq({ ...faq, faqItems: move(faq.faqItems, i, 1) })}
+                >
+                  <ArrowDown size={15} /> Move down
+                </Button>
+                <Button
+                  disabled={faq.faqItems.length >= 60}
+                  onClick={() =>
+                    setFaq({
+                      ...faq,
+                      faqItems: [...faq.faqItems, { ...item, id: crypto.randomUUID() }],
+                    })
+                  }
+                >
+                  <Copy size={15} /> Duplicate
+                </Button>
+                <Button
+                  onClick={() => {
+                    if (confirm("Delete this FAQ?"))
+                      setFaq({ ...faq, faqItems: faq.faqItems.filter((_, n) => n !== i) });
+                  }}
+                >
+                  <Trash2 size={15} /> Delete
+                </Button>
+              </div>
+              <Field
+                label={"Question " + (i + 1)}
+                value={item.question}
+                onChange={(question) => updateItem(i, { question })}
+              />
+              <Field
+                label={"Answer " + (i + 1)}
+                value={item.answer}
+                type="textarea"
+                onChange={(answer) => updateItem(i, { answer })}
+              />
+            </div>
+          ))}
+        </div>
+        {!faq.faqItems.length && (
+          <p className="aa-muted">No FAQs. Add a question to show the section.</p>
+        )}
+        <Button
+          disabled={faq.faqItems.length >= 60}
+          onClick={() =>
+            setFaq({
+              ...faq,
+              faqItems: [
+                ...faq.faqItems,
+                { id: crypto.randomUUID(), question: "", answer: "", visible: true },
+              ],
+            })
+          }
+        >
+          <Plus size={15} /> Add FAQ
+        </Button>
+        {validateHomeFaq(faq) && <p className="aa-error">{validateHomeFaq(faq)}</p>}
+        <Actions save={save} busy={e.busy} />
+      </Panel>
+      <Panel
+        title="Additional homepage sections"
+        desc="Publishing here saves the same homepage FAQ and additional sections together."
+      >
+        <BlockEditor
+          items={regularHomeBlocks(e.value)}
+          set={(items) => e.setValue(replaceHomeFaq(items, faq))}
+          media={source.media}
+        />
+        <Actions save={save} busy={e.busy} />
+      </Panel>
+    </>
   );
 }
 function HeroEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {

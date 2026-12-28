@@ -5,6 +5,8 @@ import { CmsText } from "@/components/site/CmsText";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
+import { getHomeFaq, regularHomeBlocks, withHomeFaqOrder } from "@/lib/home-faq";
+import { HomeFaq } from "@/components/site/HomeFaq";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { ConnectivityMap } from "@/components/site/ConnectivityMap";
 import { HomeHero } from "@/components/site/HomeHero";
@@ -162,7 +164,7 @@ function Index() {
   const upcoming = useProjects().filter((p) => cms.projects[p.slug]?.featured !== false);
   return (
     <>
-      {orderedSections(cms.homeOrder, cms.homeHidden, {
+      {orderedSections(withHomeFaqOrder(cms.homeOrder), cms.homeHidden, {
         hero: <HomeHero videoUrl={resolveHeroVideo(settings)} />,
         about: (
           <section id="about" className="section-y scroll-mt-20">
@@ -447,20 +449,24 @@ function Index() {
             </div>
           </section>
         ),
+        faq: <HomeFaq faq={getHomeFaq(cms.homeBlocks)} />,
         enquire: (
-          <section id="enquire" className="section-y scroll-mt-20 bg-primary">
-            <div className="container-site grid gap-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-20">
-              <Reveal className="text-primary-foreground">
+          <section
+            id="enquire"
+            className="aarvana-contact-layout scroll-mt-20 bg-primary py-10 sm:py-14 lg:py-16"
+          >
+            <div className="container-site grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+              <Reveal className="min-w-0 text-primary-foreground">
                 <Eyebrow light>
                   <CmsText id="index.31" fallback={"Enquire"} />
                 </Eyebrow>
-                <h2 className="mt-7 text-4xl text-primary-foreground sm:text-5xl lg:text-6xl">
+                <h2 className="mt-5 text-4xl leading-[1.08] text-primary-foreground sm:text-5xl lg:text-6xl">
                   <CmsText id="index.32" fallback={"Your Next Chapter"} />{" "}
                   <span className="italic text-gold">
                     <CmsText id="index.33" fallback={"Begins Here."} />
                   </span>
                 </h2>
-                <p className="mt-8 max-w-md text-lg text-primary-foreground/85">
+                <p className="mt-5 max-w-md text-base leading-relaxed text-primary-foreground/85 sm:text-lg">
                   <CmsText
                     id="index.34"
                     fallback={
@@ -468,18 +474,18 @@ function Index() {
                     }
                   />
                 </p>
-                <Link to="/contact" className={`${btn.outlineLight} mt-10`}>
+                <Link to="/contact" className={`${btn.outlineLight} mt-6`}>
                   <CmsText id="index.35" fallback={"All contact details"} />
                 </Link>
               </Reveal>
-              <Reveal delay={120}>
+              <Reveal delay={120} className="min-w-0">
                 <EnquiryForm />
               </Reveal>
             </div>
           </section>
         ),
       })}
-      <CmsBlocks blocks={cms.homeBlocks} />
+      <CmsBlocks blocks={regularHomeBlocks(cms.homeBlocks)} />
     </>
   );
 }

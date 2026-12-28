@@ -11,6 +11,7 @@ export type GalleryItem = {
   visible: boolean;
   project: string;
 };
+export type FaqItem = { id: string; question: string; answer: string; visible: boolean };
 export type Block = {
   id: string;
   title: string;
@@ -19,6 +20,8 @@ export type Block = {
   link: string;
   button: string;
   visible: boolean;
+  kind?: "home-faq";
+  faqItems?: FaqItem[];
 };
 export type Media = {
   id: string;
@@ -125,7 +128,16 @@ export const initialCms = {
   } as Hero,
   copy: {} as Record<string, string>,
   photos: {} as Record<string, string>,
-  homeOrder: ["hero", "about", "projects", "connectivity", "philosophy", "lifestyle", "enquire"],
+  homeOrder: [
+    "hero",
+    "about",
+    "projects",
+    "connectivity",
+    "philosophy",
+    "lifestyle",
+    "faq",
+    "enquire",
+  ],
   homeHidden: [] as string[],
   homeBlocks: [] as Block[],
   dharkotHidden: [] as string[],

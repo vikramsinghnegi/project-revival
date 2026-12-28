@@ -28,11 +28,11 @@ type Errors = Partial<Record<"name" | "mobile" | "project" | "message" | "consen
 type Status = { kind: "idle" } | { kind: "opened"; url: string } | { kind: "blocked"; url: string };
 
 const fieldBase =
-  "mt-2.5 rounded-2xl border border-input bg-background px-4 text-base shadow-none transition-colors hover:border-stone focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-gold/40";
-const field = `${fieldBase} h-13 data-[size=default]:h-13`;
-const labelCls = "eyebrow pl-1 text-muted-foreground";
+  "mt-1.5 rounded-xl border border-input bg-background px-3 text-base shadow-none transition-colors hover:border-stone focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-gold/40";
+const field = `${fieldBase} h-11 data-[size=default]:h-11`;
+const labelCls = "text-[13px] font-semibold leading-snug tracking-normal text-foreground";
 const card =
-  "relative overflow-hidden rounded-[2rem] border border-border/70 bg-card p-6 shadow-soft sm:p-8 md:p-10";
+  "relative min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-card p-4 shadow-soft sm:p-6";
 
 /** `defaultProject` is the project's name as shown in the list. */
 export function EnquiryForm({
@@ -146,18 +146,18 @@ export function EnquiryForm({
   return (
     <form onSubmit={onSubmit} noValidate className={cn(card, className)}>
       <span className="absolute inset-x-0 top-0 h-1 bg-gold" aria-hidden="true" />
-      <div className="mb-8 flex items-center gap-4 border-b border-border pb-7">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-gold">
+      <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-gold">
           <CalendarDays className="size-5" strokeWidth={1.5} aria-hidden="true" />
         </span>
         <div className="min-w-0">
           <p className="eyebrow text-gold-ink">Site visit</p>
-          <p className="mt-1 font-serif text-2xl leading-tight text-primary sm:text-3xl">
+          <p className="font-serif text-2xl leading-tight text-primary sm:text-[1.75rem]">
             Request a site visit
           </p>
         </div>
       </div>
-      <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+      <div className="grid min-w-0 gap-x-4 gap-y-3 sm:grid-cols-2 [&>*]:min-w-0">
         <div>
           <Label htmlFor={`${id}-name`} className={labelCls}>
             Full name *
@@ -201,7 +201,7 @@ export function EnquiryForm({
           ) : null}
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
           <Label htmlFor={id + "-email"} className={labelCls}>
             Email (optional)
           </Label>
@@ -215,7 +215,7 @@ export function EnquiryForm({
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
           <Label htmlFor={`${id}-project`} className={labelCls}>
             Project
           </Label>
@@ -256,8 +256,10 @@ export function EnquiryForm({
                   !date && "text-muted-foreground",
                 )}
               >
-                {date ? format(date, "EEE, d MMM yyyy") : "Select a date"}
-                <CalendarDays className="size-4 text-gold-ink" aria-hidden="true" />
+                <span className="min-w-0 truncate">
+                  {date ? format(date, "EEE, d MMM yyyy") : "Select a date"}
+                </span>
+                <CalendarDays className="size-4 shrink-0 text-gold-ink" aria-hidden="true" />
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-auto overflow-hidden rounded-2xl p-0" align="start">
@@ -300,8 +302,8 @@ export function EnquiryForm({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             maxLength={600}
-            rows={3}
-            className={cn(fieldBase, "min-h-28 py-3")}
+            rows={2}
+            className={cn(fieldBase, "min-h-16 py-2 resize-y")}
           />
           {errors.message ? (
             <p className="mt-2 text-xs text-destructive">{errors.message}</p>
@@ -309,7 +311,7 @@ export function EnquiryForm({
         </div>
       </div>
 
-      <div className="mt-6 flex items-start gap-3 rounded-2xl bg-secondary/70 p-4">
+      <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-secondary/70 p-3">
         <Checkbox
           id={`${id}-consent`}
           checked={consent}
@@ -319,7 +321,7 @@ export function EnquiryForm({
         />
         <Label
           htmlFor={`${id}-consent`}
-          className="text-sm font-normal leading-relaxed text-muted-foreground"
+          className="text-[13px] font-normal leading-relaxed text-muted-foreground"
         >
           I agree to be contacted by Aarvana Estates about this enquiry. Submitting stores my
           details for the project team; I may also choose to send them via WhatsApp.
@@ -353,14 +355,18 @@ export function EnquiryForm({
           {submitError}
         </p>
       )}
-      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <button type="submit" disabled={sending} className={`${btn.primary} max-sm:w-full`}>
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <button
+          type="submit"
+          disabled={sending}
+          className={cn(btn.primary, "min-h-11 px-5 py-3 tracking-[0.12em] max-sm:w-full")}
+        >
           <MessageCircle className="size-4" aria-hidden="true" />
           {sending ? "Saving request…" : "Request a Site Visit"}
         </button>
         <p className="text-xs text-muted-foreground">Project enquiries · {cms.contact.phone}</p>
       </div>
-      <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         A visit is confirmed only when the team responds. No payment is required to request a site
         visit.
       </p>
