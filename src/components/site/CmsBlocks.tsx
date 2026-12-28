@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { ProgressiveImage } from "./ProgressiveImage";
+import { ProjectWorkspaceTabs } from "./ProjectWorkspaceTabs";
 import { MasonryGallery } from "./MasonryGallery";
 import { useCms, usePhoto } from "@/hooks/use-cms";
 import { safeImage, safeLink, type Block } from "@/lib/cms";
@@ -58,6 +59,22 @@ export function CmsBlocks({ blocks }: { blocks: Block[] }) {
     </>
   );
 }
+export function ProjectDetailsWorkspace({ slug }: { slug: string }) {
+  const c = useCms();
+  const extra = c.projects[slug];
+  const resolve = usePhoto();
+  if (!extra?.workspace) return null;
+  const existing = [
+    ...(slug === "dharkot-ridge" ? [] : c.gallery.filter((g) => g.project === slug)),
+    ...(extra.gallery ?? []),
+  ]
+    .filter((g) => g.visible && safeImage(g.src))
+    .map((g) =>
+      resolve({ ...g, src: safeImage(g.src), srcSm: safeImage(g.srcSm) || safeImage(g.src) }),
+    );
+  const gallery = [...new Map(existing.map((g) => [g.id, g])).values()];
+  return <ProjectWorkspaceTabs slug={slug} extra={extra} gallery={gallery} brand={c.brand} />;
+}
 export function ProjectContent({ slug }: { slug: string }) {
   const c = useCms(),
     p = c.projects[slug];
@@ -70,7 +87,7 @@ export function ProjectContent({ slug }: { slug: string }) {
   return (
     <>
       <CmsBlocks blocks={p?.sections ?? []} />
-      {p && (p.video || p.brochure || p.map || p.logo) && (
+      {p && !p.workspace && (p.video || p.brochure || p.map || p.logo) && (
         <section className="section-y bg-secondary">
           <div className="container-site grid gap-5">
             {safeImage(p.logo) && (
@@ -100,7 +117,7 @@ export function ProjectContent({ slug }: { slug: string }) {
           </div>
         </section>
       )}
-      {slug !== "dharkot-ridge" && imgs.length > 0 && (
+      {!p?.workspace && slug !== "dharkot-ridge" && imgs.length > 0 && (
         <section className="section-y">
           <div className="container-site">
             <h2 className="text-4xl">Project gallery</h2>

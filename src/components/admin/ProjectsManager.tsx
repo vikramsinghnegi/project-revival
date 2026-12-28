@@ -436,7 +436,7 @@ export function ProjectsManager() {
           <p className="mt-3 text-sm text-muted-foreground">
             Add future projects and fill in their details as they are confirmed. They appear in the
             Projects menu, on the Upcoming Projects homepage section and in the enquiry form when
-            published. Choose homepage placement in Extended project content. Dharkot Ridge has its
+            published. Choose homepage placement in Villa details. Dharkot Ridge has its
             own page and is not listed here.
           </p>
         </div>
@@ -533,6 +533,23 @@ export function ProjectsManager() {
                 >
                   <Pencil className="size-3.5" aria-hidden="true" />
                   Edit
+                </button>
+                <button
+                  type="button"
+                  className={`${btn.outline} px-4 py-2.5`}
+                  onClick={() => {
+                    if (!document.getElementById("project-workspace")) {
+                      toast.error(
+                        "Project details workspace is unavailable. Check the CMS connection.",
+                      );
+                      return;
+                    }
+                    window.dispatchEvent(
+                      new CustomEvent("aarvana-project-workspace", { detail: row.slug }),
+                    );
+                  }}
+                >
+                  Villa details
                 </button>
                 <button
                   type="button"

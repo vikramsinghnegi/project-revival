@@ -1,5 +1,5 @@
 import { cmsQuery } from "@/lib/cms.functions";
-import { ProjectContent } from "@/components/site/CmsBlocks";
+import { ProjectDetailsWorkspace, ProjectContent } from "@/components/site/CmsBlocks";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, type ErrorComponentProps } from "@tanstack/react-router";
 import { Check } from "lucide-react";
@@ -136,6 +136,7 @@ function ProjectPage() {
         </section>
       ) : null}
 
+      <ProjectDetailsWorkspace slug={slug} />
       <section id="enquire" className="section-y scroll-mt-20">
         <div className="container-site grid gap-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-20">
           <Reveal>

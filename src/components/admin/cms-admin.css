@@ -557,3 +557,27 @@
 .aa-disclosure-preview { position:relative; overflow:hidden; border-radius:7px; background:#11291f; min-height:72px; }
 .aa-disclosure-preview img { width:100%; height:160px; object-fit:contain; }
 .aa-disclosure-preview span { position:absolute; right:8px; bottom:8px; max-width:90%; overflow-wrap:anywhere; background:#11291fdf; color:white; font-size:11px; padding:5px 8px; }
+
+/* Villa workspace: compact editable sections, no sprawling forms. */
+.aa-project-workspace-anchor { min-width:0; scroll-margin-top:1rem; }
+.aa-villa-workspace,.aa-villa-rows,.aa-villa-specs,.aa-villa-order { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; min-width:0; }
+.aa-villa-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
+.aa-villa-toolbar strong,.aa-villa-row strong { overflow-wrap:anywhere; font-size:13px; }
+.aa-villa-tabs { gap:5px; }
+.aa-villa-tabs button { flex:0 1 auto; min-height:38px; }
+.aa-villa-tabs button:disabled { opacity:.65; cursor:not-allowed; }
+.aa-villa-panel { gap:14px; }
+.aa-villa-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px; border:1px solid #ded9cc; background:#fffefa; border-radius:7px; min-width:0; }
+.aa-villa-row > div:first-child { min-width:0; flex:1 1 10rem; }
+.aa-villa-row .aa-controls { gap:5px; }
+.aa-villa-entry { min-width:0; margin-top:4px; }
+.aa-villa-entry legend { font-weight:600; padding-inline:6px; overflow-wrap:anywhere; }
+.aa-villa-panel .aa-field textarea { min-height:84px; resize:vertical; }
+@media(max-width:760px) { .aa-villa-tabs button { flex:1 1 9rem; } .aa-villa-row .aa-controls { width:100%; } .aa-villa-row .aa-controls button { flex:1; } }
+
+.aa-villa-workspace {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}

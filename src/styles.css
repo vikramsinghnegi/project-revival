@@ -1044,3 +1044,55 @@ html[data-aarvana-opening="exiting"] .aarvana-opening {
   transform:translateY(16%);
 }
 .aarvana-footer-closing a { overflow-wrap:anywhere; }
+
+/* Individual project details — compact, accessible, no empty panels. */
+.aarvana-villa-workspace-section { padding-block:clamp(2.25rem,4.5vw,4rem); background:var(--secondary); scroll-margin-top:6rem; }
+.aarvana-villa-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.3rem; }
+.aarvana-villa-heading h2 { color:var(--primary); font-size:clamp(2rem,4vw,3.4rem); margin-top:.35rem; line-height:1.12; }
+.aarvana-villa-heading img { max-width:min(9rem,35%); max-height:5rem; object-fit:contain; }
+.aarvana-villa-tablist { height:auto; display:flex; flex-wrap:wrap; justify-content:flex-start; gap:.4rem; margin-bottom:.7rem; padding:.4rem; background:var(--background); border:1px solid var(--border); border-radius:1rem; }
+.aarvana-villa-tab { min-height:2.65rem; padding:.5rem .85rem; border-radius:999px; color:var(--primary); font-size:.84rem; white-space:nowrap; }
+.aarvana-villa-tab[data-state=active] { background:var(--primary); color:var(--primary-foreground); }
+.aarvana-villa-tabpanel { min-width:0; padding:clamp(1rem,3vw,2rem); background:var(--card); border-radius:1rem; border:1px solid var(--border); }
+.aarvana-villa-panel-heading { font-size:clamp(1.6rem,2.5vw,2.1rem); color:var(--primary); margin-bottom:1rem; }
+.aarvana-villa-description { white-space:pre-line; overflow-wrap:anywhere; color:var(--muted-foreground); font-size:.95rem; line-height:1.75; }
+.aarvana-villa-details { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.6rem; margin:.5rem 0; }
+.aarvana-villa-details > div { padding:.85rem; min-width:0; background:var(--background); border:1px solid var(--border); border-radius:.65rem; }
+.aarvana-villa-details dt { font-size:.75rem; color:var(--muted-foreground); }
+.aarvana-villa-details dd { font-weight:600; color:var(--primary); margin-top:.25rem; overflow-wrap:anywhere; }
+.aarvana-villa-spec-groups { display:grid; gap:1.1rem; }
+.aarvana-villa-spec-groups h3 { font-size:1.35rem; margin-bottom:.4rem; color:var(--primary); }
+.aarvana-villa-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.8rem; align-items:start; }
+.aarvana-villa-card { min-width:0; overflow:hidden; border:1px solid var(--border); background:var(--background); border-radius:.85rem; }
+.aarvana-villa-card > div { padding:1rem; display:grid; gap:.45rem; min-width:0; }
+.aarvana-villa-card h3 { font-size:1.5rem; color:var(--primary); overflow-wrap:anywhere; }
+.aarvana-villa-card .aarvana-villa-details { grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); }
+.aarvana-villa-card .aarvana-villa-details > div { padding:.55rem; }
+.aarvana-villa-visual { display:block; height:clamp(10rem,20vw,15rem); background:var(--secondary); }
+.aarvana-villa-visual img { object-fit:contain; }
+.aarvana-villa-text-link { display:inline-flex; align-items:center; gap:.4rem; color:var(--primary); font-weight:600; font-size:.85rem; width:fit-content; text-decoration:underline; text-underline-offset:.25rem; }
+.aarvana-villa-meta { font-size:.8rem; color:var(--gold-ink); }
+.aarvana-villa-badge { width:fit-content; color:var(--primary); background:var(--secondary); border:1px solid var(--border); border-radius:999px; padding:.3rem .6rem; font-size:.75rem; font-weight:600; }
+.aarvana-villa-inline,.aarvana-villa-master { display:grid; gap:1rem; justify-items:start; }
+.aarvana-villa-inline > .aarvana-villa-cards { width:100%; }
+.aarvana-villa-video { width:100%; max-width:56rem; max-height:28rem; background:var(--primary); border-radius:.7rem; }
+.aarvana-villa-map-wrap { display:grid; gap:.6rem; max-width:100%; justify-items:center; width:100%; }
+.aarvana-villa-map-image { display:inline-block; position:relative; max-width:100%; }
+.aarvana-villa-map-image img { display:block; width:auto; max-width:100%; height:auto; max-height:32rem; }
+.aarvana-villa-pin { position:absolute; transform:translate(-50%,-50%); width:2rem; height:2rem; display:grid; place-items:center; border-radius:999px; background:var(--primary); color:var(--primary-foreground); border:2px solid var(--background); font-weight:600; }
+.aarvana-villa-pin[aria-pressed=true] { background:var(--gold); color:var(--primary); }
+.aarvana-villa-marker-list { display:flex; flex-wrap:wrap; gap:.5rem; }
+.aarvana-villa-marker-list button { min-height:2.5rem; padding:.5rem .75rem; border:1px solid var(--border); border-radius:999px; color:var(--primary); }
+.aarvana-villa-marker-list button[aria-pressed=true] { background:var(--primary); color:var(--primary-foreground); }
+.aarvana-villa-master > .aarvana-villa-card { padding:1rem; width:100%; }
+.aarvana-villa-card progress { width:100%; accent-color:var(--primary); }
+.aarvana-villa-faqs details { border-bottom:1px solid var(--border); padding:.8rem 0; }
+.aarvana-villa-faqs summary { cursor:pointer; font-weight:600; color:var(--primary); padding:.35rem 0; }
+.aarvana-villa-faqs details[open] p { margin:.6rem 0; }
+.aarvana-villa-notice { font-size:.75rem; line-height:1.6; color:var(--muted-foreground); margin-top:1rem; }
+@media(max-width:640px) {
+  .aarvana-villa-tablist { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; justify-content:flex-start; }
+  .aarvana-villa-tab { flex-shrink:0; font-size:.78rem; }
+  .aarvana-villa-tabpanel { padding:1rem; }
+  .aarvana-villa-details { grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+}

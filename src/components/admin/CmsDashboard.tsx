@@ -1,3 +1,5 @@
+import { ProjectWorkspaceEditor } from "./ProjectWorkspaceEditor";
+import { workspaceInvalidLinks } from "@/lib/project-workspace";
 import { useState, useEffect, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -200,6 +202,16 @@ function useEditor<K extends keyof Cms>(key: K, source: Cms, refresh: () => Prom
       toast.error(
         "Check image URLs before publishing. Use a direct HTTPS link or a site image path.",
       );
+      return;
+    }
+    if (
+      publish &&
+      key === "projects" &&
+      Object.values(value as Cms["projects"]).some((project) =>
+        workspaceInvalidLinks(project.workspace),
+      )
+    ) {
+      toast.error("Virtual tour links must use a valid HTTPS URL.");
       return;
     }
     setBusy(true);
@@ -2036,7 +2048,7 @@ function PopupEditor({ source, refresh }: { source: Cms; refresh: () => Promise<
     </Panel>
   );
 }
-function ProjectExtras({
+export function ProjectExtras({
   source,
   refresh,
   projects,
@@ -2049,83 +2061,131 @@ function ProjectExtras({
 }) {
   const e = useEditor("projects", source, refresh);
   const uploading = usePendingMediaUpload();
+  const [fileBusy, setFileBusy] = useState(false);
   const [selection, setSlug] = useState(upcomingOnly ? "" : "dharkot-ridge");
-  const slug =
-    upcomingOnly && !projects.some((p) => p.slug === selection)
-      ? (projects[0]?.slug ?? "")
-      : selection;
-  const v = e.value[slug] ?? newProjectExtra();
-  const patch = (x: Partial<typeof v>) => e.setValue({ ...e.value, [slug]: { ...v, ...x } });
+  const allowed =
+    (!upcomingOnly && selection === "dharkot-ridge") || projects.some((p) => p.slug === selection);
+  const slug = allowed ? selection : upcomingOnly ? (projects[0]?.slug ?? "") : "dharkot-ridge";
+  const v = { ...newProjectExtra(), ...e.value[slug] };
+  const patch = (x: Partial<typeof v>) =>
+    e.setValue((old) => ({ ...old, [slug]: { ...newProjectExtra(), ...old[slug], ...x } }));
+  useEffect(() => {
+    function select(event: Event) {
+      const requested = (event as CustomEvent<string>).detail;
+      if (!uploading && !fileBusy && !e.busy && projects.some((p) => p.slug === requested)) {
+        setSlug(requested);
+        document
+          .getElementById("project-workspace")
+          ?.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
+    }
+    window.addEventListener("aarvana-project-workspace", select);
+    return () => window.removeEventListener("aarvana-project-workspace", select);
+  }, [projects, uploading, fileBusy, e.busy]);
   if (upcomingOnly && !slug) return null;
   return (
-    <Panel
-      title="Extended project content"
-      desc="The existing project editor above remains available. Add extra project details, brochure, media and sections here."
-    >
-      <select disabled={uploading} value={slug} onChange={(x) => setSlug(x.target.value)}>
-        {!upcomingOnly && <option value="dharkot-ridge">Dharkot Ridge</option>}
-        {projects.map((p) => (
-          <option key={p.slug} value={p.slug}>
-            {p.name}
-          </option>
-        ))}
-      </select>
-      <div className="aa-grid">
-        <AssetField
-          label="Video"
-          value={v.video}
-          media={source.media}
-          kind="video"
-          onChange={(x) => patch({ video: x })}
+    <div id="project-workspace" className="aa-project-workspace-anchor">
+      <Panel
+        title="Project details workspace"
+        desc="Manage the individual project page. Create a project in the original editor first, then select it here. Empty sections are not displayed on the website."
+      >
+        <label className="aa-field">
+          Select project
+          <select
+            disabled={uploading || fileBusy || e.busy}
+            value={slug}
+            onChange={(x) => setSlug(x.target.value)}
+          >
+            {!upcomingOnly && (
+              <option value="dharkot-ridge">{source.dharkot.name || "Dharkot Ridge"}</option>
+            )}
+            {projects.map((p) => (
+              <option key={p.slug} value={p.slug}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <ProjectWorkspaceEditor
+          key={slug}
+          source={source}
+          slug={slug}
+          extra={v}
+          patch={patch}
+          busy={fileBusy || e.busy}
+          onFileBusy={setFileBusy}
         />
-        <AssetField
-          label="Brochure PDF"
-          value={v.brochure}
-          media={source.media}
-          kind="application/pdf"
-          onChange={(x) => patch({ brochure: x })}
-        />
-        <AssetField
-          label="Logo"
-          value={v.logo}
-          media={source.media}
-          onChange={(x) => patch({ logo: x })}
-        />
-        {(["map", "seoTitle", "seoDescription", "disclaimer"] as const).map((k) => (
-          <Field key={k} label={k} value={v[k]} onChange={(x) => patch({ [k]: x })} />
-        ))}
-        {slug !== "dharkot-ridge" && (
-          <label className="aa-field">
-            <span>Homepage placement</span>
-            <select
-              value={v.homePlacement ?? "upcoming"}
-              onChange={(e) =>
-                patch({ homePlacement: e.target.value === "featured" ? "featured" : "upcoming" })
-              }
-            >
-              <option value="upcoming">Upcoming Projects</option>
-              <option value="featured">Featured Projects</option>
-            </select>
-          </label>
-        )}
-        {(["featured", "menu", "enquiry"] as const).map((k) => (
-          <Toggle
-            key={k}
-            label={
-              k === "featured"
-                ? "Show on homepage"
-                : k === "menu"
-                  ? "Show in navigation"
-                  : "Show in enquiry"
-            }
-            value={v[k]}
-            onChange={(x) => patch({ [k]: x })}
+        <details className="aa-compact-settings">
+          <summary>
+            SEO &amp; website placement <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <div className="aa-grid">
+            {(
+              [
+                ["seoTitle", "SEO title"],
+                ["seoDescription", "SEO description"],
+                ["disclaimer", "Project disclaimer"],
+              ] as const
+            ).map(([k, label]) => (
+              <Field
+                key={k}
+                label={label}
+                value={v[k]}
+                type={k === "disclaimer" ? "textarea" : "text"}
+                onChange={(x) => patch({ [k]: x })}
+              />
+            ))}
+            {slug !== "dharkot-ridge" && (
+              <label className="aa-field">
+                <span>Homepage placement</span>
+                <select
+                  value={v.homePlacement ?? "upcoming"}
+                  onChange={(e) =>
+                    patch({
+                      homePlacement: e.target.value === "featured" ? "featured" : "upcoming",
+                    })
+                  }
+                >
+                  <option value="upcoming">Upcoming Projects</option>
+                  <option value="featured">Featured Projects</option>
+                </select>
+              </label>
+            )}
+            {(["featured", "menu", "enquiry"] as const).map((k) => (
+              <Toggle
+                key={k}
+                label={
+                  k === "featured"
+                    ? "Show on homepage"
+                    : k === "menu"
+                      ? "Show in navigation"
+                      : "Show in enquiry"
+                }
+                value={v[k]}
+                onChange={(x) => patch({ [k]: x })}
+              />
+            ))}
+          </div>
+        </details>
+        <details className="aa-compact-settings">
+          <summary>
+            Additional project sections (existing content){" "}
+            <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <BlockEditor
+            items={v.sections ?? []}
+            set={(x) => patch({ sections: x })}
+            media={source.media}
           />
-        ))}
-      </div>
-      <BlockEditor items={v.sections} set={(x) => patch({ sections: x })} media={source.media} />
-      <Actions {...e} />
-    </Panel>
+        </details>
+        <p className="aa-muted">
+          Draft and publish use the existing shared Projects CMS record. Publishing includes all
+          unsaved/saved draft project detail changes in this workspace, not the original project
+          visibility switch.
+        </p>
+        <Actions save={e.save} busy={e.busy || fileBusy || uploading} />
+      </Panel>
+    </div>
   );
 }
 const statuses = [

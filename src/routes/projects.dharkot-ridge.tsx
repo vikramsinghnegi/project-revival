@@ -1,7 +1,12 @@
 import { imageSrcSet } from "@/lib/image-url";
+import { safeImage } from "@/lib/cms";
 import { cmsQuery } from "@/lib/cms.functions";
 import { useCms, useCopy, usePhoto } from "@/hooks/use-cms";
-import { orderedSections, ProjectContent } from "@/components/site/CmsBlocks";
+import {
+  orderedSections,
+  ProjectContent,
+  ProjectDetailsWorkspace,
+} from "@/components/site/CmsBlocks";
 import { CmsText } from "@/components/site/CmsText";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
@@ -148,18 +153,34 @@ function DharkotRidge() {
   const cms = useCms();
   const copy = useCopy();
   const mapImage = usePhoto()(CONNECTIVITY_MAP);
+  const workspace = cms.projects["dharkot-ridge"]?.workspace;
+  const cover = safeImage(workspace?.values?.["cover"]);
+  const order = [...cms.dharkotOrder];
+  if (!order.includes("workspace")) {
+    const beforeVisit = order.indexOf("visit");
+    order.splice(beforeVisit < 0 ? order.length : beforeVisit, 0, "workspace");
+  }
   if (!cms.dharkot.visible)
     return <div className="container-site py-32 text-center">Project currently unavailable.</div>;
   return (
     <>
-      {orderedSections(cms.dharkotOrder, cms.dharkotHidden, {
+      {orderedSections(order, cms.dharkotHidden, {
         hero: (
           <PageHero
-            eyebrow="Dharkot, Dehradun, Uttarakhand • By Aarvana Estates LLP"
-            title="A little closer to nature. A world of your own."
-            intro="Discover Dharkot Ridge, a proposed development of independent three-bedroom villas with private outdoor living, gardens and space to slow down."
-            image={IMAGES.villaPool}
+            eyebrow={
+              workspace?.values["heroLocation"] ||
+              "Dharkot, Dehradun, Uttarakhand • By Aarvana Estates LLP"
+            }
+            title={workspace?.values["heroTitle"] || "A little closer to nature. A world of your own."}
+            intro={
+              workspace?.values["heroSummary"] ||
+              "Discover Dharkot Ridge, a proposed development of independent three-bedroom villas with private outdoor living, gardens and space to slow down."
+            }
+            image={cover ? { src: cover, srcSm: cover, alt: cms.dharkot.name } : IMAGES.villaPool}
           >
+            {workspace?.values["heroStatus"] && (
+              <p className="mt-4 text-xs text-gold">{workspace.values["heroStatus"]}</p>
+            )}
             <div className="mt-9 flex flex-col gap-4 sm:flex-row">
               <a href="#visit" className={btn.gold}>
                 <CmsText id="projects.dharkot-ridge.0" fallback={"Schedule a Site Visit"} />
@@ -453,6 +474,7 @@ function DharkotRidge() {
             </div>
           </section>
         ),
+        workspace: <ProjectDetailsWorkspace slug="dharkot-ridge" />,
         visit: (
           <section id="visit" className="section-y scroll-mt-20 bg-secondary">
             <div className="container-site grid gap-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-20">

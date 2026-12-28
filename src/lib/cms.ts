@@ -1,3 +1,4 @@
+import { workspaceImages, type ProjectWorkspace } from "./project-workspace";
 import type { ImageDisclosureOverride } from "./image-disclosure";
 import type { RegionalDevelopment } from "./home-growth";
 import { imageUrl } from "./image-url";
@@ -80,6 +81,7 @@ export type Hero = {
   overlay: number;
 };
 export type ProjectExtra = {
+  workspace?: ProjectWorkspace;
   video: string;
   brochure: string;
   map: string;
@@ -304,6 +306,7 @@ export function invalidCmsImages<K extends keyof Cms>(key: K, data: Cms[K]): boo
     case "projects":
       urls = Object.values(value as Cms["projects"]).flatMap((p) => [
         p.logo,
+        ...workspaceImages(p.workspace),
         ...blockImages(p.sections ?? []),
       ]);
       break;
