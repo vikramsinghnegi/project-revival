@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { cmsQuery } from "@/lib/cms.functions";
 import { useCms } from "@/hooks/use-cms";
 import { CmsBlocks } from "@/components/site/CmsBlocks";
+import { isLegalPage, LegalDocument } from "@/components/site/LegalDocument";
 export const Route = createFileRoute("/pages/$slug")({
   loader: async ({ context, params }) => {
     const c = await context.queryClient.ensureQueryData(cmsQuery);
@@ -24,6 +25,7 @@ function PageComponent() {
   const { slug } = Route.useParams();
   const page = useCms().pages.find((p) => p.published && p.slug === slug);
   if (!page) return <div className="container-site py-32">Page unavailable.</div>;
+  if (isLegalPage(page.slug)) return <LegalDocument page={page} />;
   return (
     <>
       <section className="bg-primary text-primary-foreground section-y">

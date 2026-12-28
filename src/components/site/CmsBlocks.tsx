@@ -19,7 +19,13 @@ export function CmsBlocks({ blocks }: { blocks: Block[] }) {
         .filter((b) => b.visible)
         .map((b) => (
           <section key={b.id} className="section-y">
-            <div className="container-site grid gap-12 md:grid-cols-2 md:items-center">
+            <div
+              className={
+                safeImage(b.image)
+                  ? "container-site grid gap-12 md:grid-cols-2 md:items-center"
+                  : "container-site mx-auto grid w-full max-w-[860px] gap-8"
+              }
+            >
               <Reveal>
                 <h2 className="text-4xl sm:text-5xl">{b.title}</h2>
                 <p className="mt-6 whitespace-pre-wrap text-lg text-muted-foreground">{b.text}</p>
