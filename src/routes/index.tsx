@@ -21,6 +21,14 @@ import { useProjects } from "@/hooks/use-projects";
 import { resolveHeroVideo } from "@/lib/hero";
 import { GALLERY_THEMES, IMAGES } from "@/lib/images";
 import { splitTitle, type UpcomingProject } from "@/lib/projects";
+import { RegionalDevelopments } from "@/components/site/RegionalDevelopments";
+import {
+  getUpcomingSettings,
+  getRegionalSettings,
+  splitHomeProjects,
+  regionalPageSlug,
+  withHomeGrowthOrder,
+} from "@/lib/home-growth";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { SiteNotFound } from "@/components/site/SiteNotFound";
 import { siteSettingsQuery } from "@/lib/site-settings.functions";
@@ -129,10 +137,12 @@ function Index() {
   const twilight = resolveImage(IMAGES.twilight);
   const dharkotImage = resolveImage(IMAGES.villasGolden);
   const { data: settings } = useSuspenseQuery(siteSettingsQuery);
-  const upcoming = useProjects().filter((p) => cms.projects[p.slug]?.featured !== false);
+  const { featured, upcoming } = splitHomeProjects(useProjects(), cms.projects);
+  const upcomingSettings = getUpcomingSettings(cms.homeBlocks);
+  const regional = getRegionalSettings(cms.homeBlocks);
   return (
     <>
-      {orderedSections(withHomeFaqOrder(cms.homeOrder), cms.homeHidden, {
+      {orderedSections(withHomeGrowthOrder(withHomeFaqOrder(cms.homeOrder)), cms.homeHidden, {
         hero: <HomeHero videoUrl={resolveHeroVideo(settings)} />,
         about: (
           <section id="about" className="section-y scroll-mt-20">
@@ -179,63 +189,88 @@ function Index() {
             </div>
           </section>
         ),
-        projects: (
-          <section id="projects" className="section-y scroll-mt-20 bg-secondary">
-            <div className="container-site">
-              <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-                <div>
-                  <Eyebrow>
-                    <CmsText id="index.9" fallback={"Featured Projects"} />
-                  </Eyebrow>
-                  <h2 className="mt-7 text-4xl sm:text-5xl lg:text-6xl">
-                    <CmsText id="index.10" fallback={"Places with a point of view."} />
-                  </h2>
-                </div>
-                <p className="max-w-sm text-muted-foreground">
-                  <CmsText
-                    id="index.11"
-                    fallback={"Addresses in the Dehradun hills, each shaped by its setting."}
-                  />
-                </p>
-              </Reveal>
+        projects:
+          (cms.dharkot.visible && cms.dharkot.featured) || featured.length > 0 ? (
+            <section id="projects" className="section-y scroll-mt-20 bg-secondary">
+              <div className="container-site">
+                <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                  <div>
+                    <Eyebrow>
+                      <CmsText id="index.9" fallback={"Featured Projects"} />
+                    </Eyebrow>
+                    <h2 className="mt-7 text-4xl sm:text-5xl lg:text-6xl">
+                      <CmsText id="index.10" fallback={"Places with a point of view."} />
+                    </h2>
+                  </div>
+                  <p className="max-w-sm text-muted-foreground">
+                    <CmsText
+                      id="index.11"
+                      fallback={"Addresses in the Dehradun hills, each shaped by its setting."}
+                    />
+                  </p>
+                </Reveal>
 
-              <div className="aarvana-project-grid mt-10">
-                {cms.dharkot.visible && cms.dharkot.featured && (
-                  <Reveal className="min-w-0">
-                    <Link
-                      to="/projects/dharkot-ridge"
-                      className="aarvana-project-card aarvana-luxury-card group"
-                    >
-                      <ProjectCard
-                        image={dharkotImage}
-                        disclosure={
-                          <CmsText
-                            id="index.12"
-                            fallback="Artist impression • Proposed development"
-                          />
-                        }
-                        location={<CmsText id="index.13" fallback="Dharkot, Dehradun" />}
-                        title={<CmsText id="index.14" fallback="Dharkot Ridge" />}
-                        summary={
-                          <CmsText
-                            id="index.15"
-                            fallback="Proposed private 3 BHK villas in Dharkot, Dehradun."
-                          />
-                        }
-                        cta={<CmsText id="index.16" fallback="Explore Dharkot Ridge" />}
-                      />
-                    </Link>
-                  </Reveal>
-                )}
-                {upcoming.map((p, i) => (
-                  <Reveal key={p.slug} delay={Math.min(240, 80 + i * 60)} className="min-w-0">
-                    <UpcomingCard project={p} />
-                  </Reveal>
-                ))}
+                <div className="aarvana-project-grid mt-10">
+                  {cms.dharkot.visible && cms.dharkot.featured && (
+                    <Reveal className="min-w-0">
+                      <Link
+                        to="/projects/dharkot-ridge"
+                        className="aarvana-project-card aarvana-luxury-card group"
+                      >
+                        <ProjectCard
+                          image={dharkotImage}
+                          disclosure={
+                            <CmsText
+                              id="index.12"
+                              fallback="Artist impression • Proposed development"
+                            />
+                          }
+                          location={<CmsText id="index.13" fallback="Dharkot, Dehradun" />}
+                          title={<CmsText id="index.14" fallback="Dharkot Ridge" />}
+                          summary={
+                            <CmsText
+                              id="index.15"
+                              fallback="Proposed private 3 BHK villas in Dharkot, Dehradun."
+                            />
+                          }
+                          cta={<CmsText id="index.16" fallback="Explore Dharkot Ridge" />}
+                        />
+                      </Link>
+                    </Reveal>
+                  )}
+                  {featured.map((p, i) => (
+                    <Reveal key={p.slug} delay={Math.min(240, 80 + i * 60)} className="min-w-0">
+                      <UpcomingCard project={p} />
+                    </Reveal>
+                  ))}
+                </div>
               </div>
-            </div>
-          </section>
-        ),
+            </section>
+          ) : null,
+        upcoming:
+          upcomingSettings.visible && upcoming.length > 0 ? (
+            <section id="upcoming-projects" className="section-y scroll-mt-20">
+              <div className="container-site">
+                <Reveal className="aarvana-region-heading">
+                  <div>
+                    <Eyebrow>Aarvana Estates</Eyebrow>
+                    <h2 className="mt-4 text-4xl sm:text-5xl lg:text-6xl">
+                      {upcomingSettings.title}
+                    </h2>
+                  </div>
+                  <p className="max-w-md text-muted-foreground">{upcomingSettings.text}</p>
+                </Reveal>
+                <div className="aarvana-project-grid mt-8">
+                  {upcoming.map((p, i) => (
+                    <Reveal key={p.slug} delay={Math.min(200, i * 60)} className="min-w-0">
+                      <UpcomingCard project={p} />
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ) : null,
+        regional: <RegionalDevelopments settings={regional} slug={regionalPageSlug(cms.pages)} />,
         connectivity: (
           <section
             id="connectivity"

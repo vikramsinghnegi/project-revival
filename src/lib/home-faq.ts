@@ -1,4 +1,5 @@
 import type { Block, FaqItem } from "./cms";
+import { isReservedHomeBlock } from "./home-growth";
 
 export type HomeFaq = Block & { kind: "home-faq"; faqItems: FaqItem[] };
 
@@ -55,7 +56,7 @@ export function getHomeFaq(blocks: Block[]): HomeFaq {
 }
 
 export function regularHomeBlocks(blocks: Block[]) {
-  return blocks.filter((b) => b.kind !== "home-faq");
+  return blocks.filter((b) => !isReservedHomeBlock(b));
 }
 
 /** Update the reserved record without altering any of the existing content blocks. */

@@ -1,3 +1,4 @@
+import type { RegionalDevelopment } from "./home-growth";
 import { imageUrl } from "./image-url";
 import { GALLERY, IMAGES, LOGO_URL, EMBLEM_URL, GALLERY_THEMES } from "./images";
 import { SITE, COMPANY, DISCLAIMER } from "./site";
@@ -21,7 +22,10 @@ export type Block = {
   link: string;
   button: string;
   visible: boolean;
-  kind?: "home-faq";
+  kind?: "home-faq" | "home-upcoming" | "regional-developments";
+  developments?: RegionalDevelopment[];
+  homeLimit?: number;
+  navigation?: boolean;
   faqItems?: FaqItem[];
 };
 export type Media = {
@@ -84,6 +88,7 @@ export type ProjectExtra = {
   seoTitle: string;
   seoDescription: string;
   featured: boolean;
+  homePlacement?: "featured" | "upcoming";
   menu: boolean;
   enquiry: boolean;
   disclaimer: string;
@@ -133,7 +138,9 @@ export const initialCms = {
     "hero",
     "about",
     "projects",
+    "upcoming",
     "connectivity",
+    "regional",
     "philosophy",
     "lifestyle",
     "faq",
@@ -276,7 +283,10 @@ export function invalidCmsImages<K extends keyof Cms>(key: K, data: Cms[K]): boo
       urls = Object.values(value);
       break;
     case "homeBlocks":
-      urls = blockImages(value as Block[]);
+      urls = (value as Block[]).flatMap((b) => [
+        b.image,
+        ...(b.developments ?? []).map((d) => d.image),
+      ]);
       break;
     case "pages":
       urls = (value as Page[]).flatMap((p) => blockImages(p.blocks ?? []));

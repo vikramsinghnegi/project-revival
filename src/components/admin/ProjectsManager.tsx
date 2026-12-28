@@ -46,7 +46,7 @@ const EMPTY: ProjectForm = {
   detailsText: "",
   highlightsText: "",
   imageUrl: "",
-  isPublished: true,
+  isPublished: false,
 };
 
 function toForm(row: ProjectRow): ProjectForm {
@@ -435,8 +435,9 @@ export function ProjectsManager() {
           <h2 className="text-3xl">Upcoming projects</h2>
           <p className="mt-3 text-sm text-muted-foreground">
             Add future projects and fill in their details as they are confirmed. They appear in the
-            Projects menu, on the home page and in the enquiry form. Dharkot Ridge has its own page
-            and is not listed here.
+            Projects menu, on the Upcoming Projects homepage section and in the enquiry form when
+            published. Choose homepage placement in Extended project content. Dharkot Ridge has its
+            own page and is not listed here.
           </p>
         </div>
         {editing === null ? (
@@ -473,10 +474,10 @@ export function ProjectsManager() {
           {rows.map((row) => (
             <li
               key={row.id}
-              className="grid gap-4 border-b border-border py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+              className="aa-project-manager-row grid gap-4 border-b border-border py-5"
             >
               <div className="min-w-0">
-                <p className="truncate font-serif text-2xl text-primary">{row.name}</p>
+                <p className="break-words font-serif text-2xl text-primary">{row.name}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span>{row.location}</span>
                   {row.is_published ? (

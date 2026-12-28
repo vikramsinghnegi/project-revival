@@ -1,3 +1,4 @@
+import { getRegionalSettings, regionalPageSlug, visibleDevelopments } from "@/lib/home-growth";
 import { useCms, usePhoto } from "@/hooks/use-cms";
 import { safeImage, safeLink } from "@/lib/cms";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -77,8 +78,20 @@ export function Header() {
   const cms = useCms();
   const picture = usePhoto()(IMAGES.villasSunrise);
   const upcoming = useProjects().filter((p) => cms.projects[p.slug]?.menu !== false);
+  const regional = getRegionalSettings(cms.homeBlocks);
   const links = [
     ...cms.navigation,
+    ...(regional.navigation &&
+    visibleDevelopments(regional).length &&
+    !cms.navigation.some((l) => l.url === "/pages/" + regionalPageSlug(cms.pages))
+      ? [
+          {
+            label: "Growth & Connectivity",
+            url: "/pages/" + regionalPageSlug(cms.pages),
+            enabled: true,
+          },
+        ]
+      : []),
     ...cms.pages
       .filter((p) => p.published && p.navigation)
       .map((p) => ({ label: p.title, url: "/pages/" + p.slug, enabled: true })),

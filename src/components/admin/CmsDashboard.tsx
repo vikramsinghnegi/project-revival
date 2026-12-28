@@ -32,6 +32,7 @@ import {
   Save,
   Upload,
   Copy,
+  MapPin,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
@@ -59,6 +60,21 @@ import {
   withHomeFaqOrder,
   type HomeFaq,
 } from "@/lib/home-faq";
+import {
+  getUpcomingSettings,
+  getRegionalSettings,
+  replaceGrowthBlock,
+  replaceRegularHomeBlocks,
+  withHomeGrowthOrder,
+  validateGrowth,
+  newDevelopment,
+  regionalPageSlug,
+  developmentCategories,
+  developmentStatuses,
+  type RegionalDevelopment,
+  type UpcomingSettings,
+  type RegionalSettings,
+} from "@/lib/home-growth";
 import { IMAGES, GALLERY_THEMES, LOGO_URL, EMBLEM_URL } from "@/lib/images";
 import { BrandLogo, logoHeight } from "@/components/site/BrandLogo";
 import { db, ensure, readAdminCms, saveCms, uploadMedia, registerMedia } from "@/lib/cms-admin";
@@ -71,6 +87,8 @@ const entries = [
   ["Dashboard", LayoutDashboard],
   ["Homepage Builder", Home],
   ["Projects", Building2],
+  ["Upcoming Projects", Building2],
+  ["Regional Developments", MapPin],
   ["Pages", FileText],
   ["Gallery", Images],
   ["Media Library", FolderOpen],
@@ -630,7 +648,7 @@ function SectionOrder({
   const order = useEditor(project ? "dharkotOrder" : "homeOrder", source, refresh);
   const hidden = useEditor(project ? "dharkotHidden" : "homeHidden", source, refresh);
   const [drag, setDrag] = useState<number | null>(null);
-  const sectionOrder = project ? order.value : withHomeFaqOrder(order.value);
+  const sectionOrder = project ? order.value : withHomeGrowthOrder(withHomeFaqOrder(order.value));
   return (
     <Panel
       title="Section ordering and visibility"
@@ -652,7 +670,15 @@ function SectionOrder({
             setDrag(null);
           }}
         >
-          <strong>{s === "faq" ? "FAQ" : s}</strong>
+          <strong>
+            {(
+              {
+                faq: "FAQ",
+                upcoming: "Upcoming Projects",
+                regional: "Regional Developments",
+              } as Record<string, string>
+            )[s] || s}
+          </strong>
           <Toggle
             label="Visible"
             value={!hidden.value.includes(s)}
@@ -751,7 +777,313 @@ function BlockEditor({
     </div>
   );
 }
-export function HomeBlocks({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+function GrowthEditor({
+  upcoming,
+  regional,
+  setUpcoming,
+  setRegional,
+  media,
+  pageSlug,
+  save,
+  busy,
+}: {
+  upcoming: UpcomingSettings;
+  regional: RegionalSettings;
+  setUpcoming: (next: UpcomingSettings) => void;
+  setRegional: (next: RegionalSettings) => void;
+  media: Media[];
+  pageSlug: string;
+  save: (publish: boolean) => void;
+  busy: boolean;
+}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const current = regional.developments.find((d) => d.id === selected);
+  const patch = (next: Partial<RegionalDevelopment>) =>
+    setRegional({
+      ...regional,
+      developments: regional.developments.map((d) => (d.id === selected ? { ...d, ...next } : d)),
+    });
+  const create = () => {
+    const d = newDevelopment();
+    setRegional({ ...regional, developments: [...regional.developments, d] });
+    setSelected(d.id);
+    setSearch("");
+  };
+  const error = validateGrowth(upcoming, regional);
+  const uploading = usePendingMediaUpload();
+  return (
+    <>
+      <Panel
+        title="Upcoming Projects — homepage"
+        desc="The cards use the existing Aarvana project records. Add, edit, publish and reorder projects in the Upcoming Projects sidebar tab. Use project placement to choose Featured or Upcoming, without duplicates."
+      >
+        <Toggle
+          label="Show Upcoming Projects section"
+          value={upcoming.visible}
+          onChange={(visible) => setUpcoming({ ...upcoming, visible })}
+        />
+        <Field
+          label="Upcoming Projects heading"
+          value={upcoming.title}
+          onChange={(title) => setUpcoming({ ...upcoming, title })}
+        />
+        <Field
+          label="Upcoming Projects introduction"
+          value={upcoming.text}
+          type="textarea"
+          onChange={(text) => setUpcoming({ ...upcoming, text })}
+        />
+        <Actions save={save} busy={busy} />
+      </Panel>
+      <Panel
+        title="Regional Developments"
+        desc="Manage independent third-party developments. Only visible records with a name, location, summary and HTTPS source appear on the live website. Draft and publish actions save these sections together with the homepage FAQ and extra sections."
+      >
+        <div className="aa-grid">
+          <Field
+            label="Regional section heading"
+            value={regional.title}
+            onChange={(title) => setRegional({ ...regional, title })}
+          />
+          <Field
+            label="Homepage card limit (1–12)"
+            value={regional.homeLimit}
+            type="number"
+            onChange={(v) =>
+              setRegional({ ...regional, homeLimit: Math.min(12, Math.max(1, Number(v) || 1)) })
+            }
+          />
+          <Field
+            label="Regional introduction"
+            value={regional.text}
+            type="textarea"
+            onChange={(text) => setRegional({ ...regional, text })}
+          />
+          <div className="aa-list">
+            <Toggle
+              label="Publish regional section and page"
+              value={regional.visible}
+              onChange={(visible) => setRegional({ ...regional, visible })}
+            />
+            <Toggle
+              label="Show Growth & Connectivity in menu"
+              value={regional.navigation}
+              onChange={(navigation) => setRegional({ ...regional, navigation })}
+            />
+            <a href={"/pages/" + pageSlug} target="_blank" rel="noreferrer" className="aa-muted">
+              Open published page <ExternalLink size={13} />
+            </a>
+          </div>
+        </div>
+        <div className="aa-growth-toolbar">
+          <Field label="Search developments" value={search} onChange={setSearch} />
+          <Button primary disabled={busy || regional.developments.length >= 60} onClick={create}>
+            <Plus size={15} /> Add development
+          </Button>
+        </div>
+        <div className="aa-growth-list">
+          {regional.developments
+            .map((d, i) => ({ d, i }))
+            .filter(({ d }) =>
+              (d.title + " " + d.location + " " + d.category)
+                .toLowerCase()
+                .includes(search.toLowerCase()),
+            )
+            .map(({ d, i }) => (
+              <div
+                key={d.id}
+                className={"aa-growth-row" + (selected === d.id ? " aa-growth-selected" : "")}
+              >
+                {safeImage(d.image) ? (
+                  <img src={safeImage(d.image)} alt="" loading="lazy" />
+                ) : (
+                  <div className="aa-growth-placeholder">
+                    <MapPin size={22} />
+                  </div>
+                )}
+                <div className="aa-growth-meta">
+                  <strong>{d.title || "Untitled development"}</strong>
+                  <span>
+                    {d.location || "Location not entered"} · {d.status}
+                  </span>
+                  <span>
+                    {d.visible ? "Visible on publish" : "Draft / hidden"}
+                    {d.featured ? " · Homepage" : ""}
+                  </span>
+                </div>
+                <div className="aa-controls">
+                  <Button disabled={busy} onClick={() => setSelected(d.id)}>
+                    Edit
+                  </Button>
+                  <Button
+                    disabled={busy || i === 0}
+                    onClick={() =>
+                      setRegional({ ...regional, developments: move(regional.developments, i, -1) })
+                    }
+                  >
+                    <ArrowUp size={15} /> <span className="sr-only">Move up {d.title}</span>
+                  </Button>
+                  <Button
+                    disabled={busy || i === regional.developments.length - 1}
+                    onClick={() =>
+                      setRegional({ ...regional, developments: move(regional.developments, i, 1) })
+                    }
+                  >
+                    <ArrowDown size={15} /> <span className="sr-only">Move down {d.title}</span>
+                  </Button>
+                  <Button
+                    disabled={busy || regional.developments.length >= 60}
+                    onClick={() => {
+                      const copy = { ...d, id: crypto.randomUUID(), visible: false };
+                      setRegional({ ...regional, developments: [...regional.developments, copy] });
+                      setSelected(copy.id);
+                      setSearch("");
+                    }}
+                  >
+                    <Copy size={15} /> <span className="sr-only">Duplicate {d.title}</span>
+                  </Button>
+                  <Button
+                    disabled={busy}
+                    onClick={() => {
+                      if (
+                        confirm("Delete this development? It will be removed when you publish.")
+                      ) {
+                        setRegional({
+                          ...regional,
+                          developments: regional.developments.filter((x) => x.id !== d.id),
+                        });
+                        if (selected === d.id) setSelected(null);
+                      }
+                    }}
+                  >
+                    <Trash2 size={15} /> <span className="sr-only">Delete {d.title}</span>
+                  </Button>
+                </div>
+              </div>
+            ))}
+          {!regional.developments.length && (
+            <p className="aa-muted">
+              No developments yet. Add your first verified development to start displaying cards on
+              the website.
+            </p>
+          )}
+        </div>
+        {current && (
+          <fieldset key={current.id} className="aa-card aa-growth-form" disabled={busy}>
+            <legend>{current.title || "New development"}</legend>
+            <div className="aa-controls">
+              <Toggle
+                label="Visible on website"
+                value={current.visible}
+                onChange={(visible) => patch({ visible })}
+              />
+              <Toggle
+                label="Feature on homepage"
+                value={current.featured}
+                onChange={(featured) => patch({ featured })}
+              />
+            </div>
+            <div className="aa-grid">
+              <Field
+                label="Development name *"
+                value={current.title}
+                onChange={(title) => patch({ title })}
+              />
+              <Field
+                label="Location *"
+                value={current.location}
+                onChange={(location) => patch({ location })}
+              />
+              <label className="aa-field">
+                <span>Category</span>
+                <select
+                  value={current.category}
+                  onChange={(e) => patch({ category: e.target.value })}
+                >
+                  {developmentCategories.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="aa-field">
+                <span>Status</span>
+                <select value={current.status} onChange={(e) => patch({ status: e.target.value })}>
+                  {developmentStatuses.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <Field
+                label="Verified distance (optional)"
+                value={current.distance}
+                onChange={(distance) => patch({ distance })}
+              />
+              <Field
+                label="Reported completion / timeline (optional)"
+                value={current.completion}
+                onChange={(completion) => patch({ completion })}
+              />
+              <Field
+                label="Short summary * (max. 300 characters)"
+                value={current.summary}
+                type="textarea"
+                onChange={(summary) => patch({ summary })}
+              />
+              <Field
+                label="Detailed description"
+                value={current.description}
+                type="textarea"
+                onChange={(description) => patch({ description })}
+              />
+              <MediaImageField
+                label="Development image"
+                value={current.image}
+                onChange={(image) => patch({ image })}
+                media={media}
+                folder="Regional Developments"
+              />
+              <div className="aa-list">
+                <Field
+                  label="Image alt text"
+                  value={current.imageAlt}
+                  onChange={(imageAlt) => patch({ imageAlt })}
+                />
+                <Field
+                  label="Official / reference HTTPS URL *"
+                  value={current.source}
+                  onChange={(source) => patch({ source })}
+                />
+                <p className="aa-muted">
+                  Use a reliable source. Enter a distance only if verified, with the reference
+                  location.
+                </p>
+              </div>
+            </div>
+            <Button disabled={uploading || busy} onClick={() => setSelected(null)}>
+              Done editing
+            </Button>
+          </fieldset>
+        )}
+        {error && (
+          <p className="aa-error" role="status">
+            {error}
+          </p>
+        )}
+        <Actions save={save} busy={busy} />
+      </Panel>
+    </>
+  );
+}
+export function HomeBlocks({
+  source,
+  refresh,
+  mode = "faq",
+}: {
+  source: Cms;
+  refresh: () => Promise<unknown>;
+  mode?: "faq" | "growth" | "hidden";
+}) {
   // FAQ and other homepage blocks share the existing, authorized homeBlocks CMS record.
   // Use a single editor state so saving either panel never overwrites the other.
   const e = useEditor(
@@ -763,6 +1095,8 @@ export function HomeBlocks({ source, refresh }: { source: Cms; refresh: () => Pr
     refresh,
   );
   const faq = getHomeFaq(e.value);
+  const upcoming = getUpcomingSettings(e.value);
+  const regional = getRegionalSettings(e.value);
   const setFaq = (next: HomeFaq) => e.setValue(replaceHomeFaq(e.value, next));
   const updateItem = (i: number, patch: Partial<HomeFaq["faqItems"][number]>) =>
     setFaq({
@@ -770,7 +1104,7 @@ export function HomeBlocks({ source, refresh }: { source: Cms; refresh: () => Pr
       faqItems: faq.faqItems.map((item, n) => (n === i ? { ...item, ...patch } : item)),
     });
   const save = (publish: boolean) => {
-    const error = publish ? validateHomeFaq(faq) : "";
+    const error = publish ? validateHomeFaq(faq) || validateGrowth(upcoming, regional) : "";
     if (error) {
       toast.error(error);
       return;
@@ -779,112 +1113,126 @@ export function HomeBlocks({ source, refresh }: { source: Cms; refresh: () => Pr
   };
   return (
     <>
-      <Panel
-        title="Homepage FAQs"
-        desc="Manage the questions shown on the homepage. Drafts are private; publishing saves FAQs and additional homepage sections together."
-      >
-        <Toggle
-          label="Show FAQ section"
-          value={faq.visible}
-          onChange={(visible) => setFaq({ ...faq, visible })}
-        />
-        <Field
-          label="FAQ heading"
-          value={faq.title}
-          onChange={(title) => setFaq({ ...faq, title })}
-        />
-        <Field
-          label="FAQ introduction"
-          value={faq.text}
-          type="textarea"
-          onChange={(text) => setFaq({ ...faq, text })}
-        />
-        <div className="aa-list">
-          {faq.faqItems.map((item, i) => (
-            <div key={item.id} className="aa-card">
-              <div className="aa-controls">
-                <Toggle
-                  label="Visible"
-                  value={item.visible}
-                  onChange={(visible) => updateItem(i, { visible })}
-                />
-                <Button
-                  disabled={i === 0}
-                  onClick={() => setFaq({ ...faq, faqItems: move(faq.faqItems, i, -1) })}
-                >
-                  <ArrowUp size={15} /> Move up
-                </Button>
-                <Button
-                  disabled={i === faq.faqItems.length - 1}
-                  onClick={() => setFaq({ ...faq, faqItems: move(faq.faqItems, i, 1) })}
-                >
-                  <ArrowDown size={15} /> Move down
-                </Button>
-                <Button
-                  disabled={faq.faqItems.length >= 60}
-                  onClick={() =>
-                    setFaq({
-                      ...faq,
-                      faqItems: [...faq.faqItems, { ...item, id: crypto.randomUUID() }],
-                    })
-                  }
-                >
-                  <Copy size={15} /> Duplicate
-                </Button>
-                <Button
-                  onClick={() => {
-                    if (confirm("Delete this FAQ?"))
-                      setFaq({ ...faq, faqItems: faq.faqItems.filter((_, n) => n !== i) });
-                  }}
-                >
-                  <Trash2 size={15} /> Delete
-                </Button>
-              </div>
-              <Field
-                label={"Question " + (i + 1)}
-                value={item.question}
-                onChange={(question) => updateItem(i, { question })}
-              />
-              <Field
-                label={"Answer " + (i + 1)}
-                value={item.answer}
-                type="textarea"
-                onChange={(answer) => updateItem(i, { answer })}
-              />
-            </div>
-          ))}
-        </div>
-        {!faq.faqItems.length && (
-          <p className="aa-muted">No FAQs. Add a question to show the section.</p>
-        )}
-        <Button
-          disabled={faq.faqItems.length >= 60}
-          onClick={() =>
-            setFaq({
-              ...faq,
-              faqItems: [
-                ...faq.faqItems,
-                { id: crypto.randomUUID(), question: "", answer: "", visible: true },
-              ],
-            })
-          }
+      <div className="aa-growth-group" hidden={mode !== "faq"}>
+        <Panel
+          title="Homepage FAQs"
+          desc="Manage the questions shown on the homepage. Save draft keeps changes private; publishing saves FAQs, growth settings and extra homepage sections together."
         >
-          <Plus size={15} /> Add FAQ
-        </Button>
-        {validateHomeFaq(faq) && <p className="aa-error">{validateHomeFaq(faq)}</p>}
-        <Actions save={save} busy={e.busy} />
-      </Panel>
-      <Panel
-        title="Additional homepage sections"
-        desc="Publishing here saves the same homepage FAQ and additional sections together."
-      >
-        <BlockEditor
-          items={regularHomeBlocks(e.value)}
-          set={(items) => e.setValue(replaceHomeFaq(items, faq))}
+          <Toggle
+            label="Show FAQ section"
+            value={faq.visible}
+            onChange={(visible) => setFaq({ ...faq, visible })}
+          />
+          <Field
+            label="FAQ heading"
+            value={faq.title}
+            onChange={(title) => setFaq({ ...faq, title })}
+          />
+          <Field
+            label="FAQ introduction"
+            value={faq.text}
+            type="textarea"
+            onChange={(text) => setFaq({ ...faq, text })}
+          />
+          <div className="aa-list">
+            {faq.faqItems.map((item, i) => (
+              <div key={item.id} className="aa-card">
+                <div className="aa-controls">
+                  <Toggle
+                    label="Visible"
+                    value={item.visible}
+                    onChange={(visible) => updateItem(i, { visible })}
+                  />
+                  <Button
+                    disabled={i === 0}
+                    onClick={() => setFaq({ ...faq, faqItems: move(faq.faqItems, i, -1) })}
+                  >
+                    <ArrowUp size={15} /> Move up
+                  </Button>
+                  <Button
+                    disabled={i === faq.faqItems.length - 1}
+                    onClick={() => setFaq({ ...faq, faqItems: move(faq.faqItems, i, 1) })}
+                  >
+                    <ArrowDown size={15} /> Move down
+                  </Button>
+                  <Button
+                    disabled={faq.faqItems.length >= 60}
+                    onClick={() =>
+                      setFaq({
+                        ...faq,
+                        faqItems: [...faq.faqItems, { ...item, id: crypto.randomUUID() }],
+                      })
+                    }
+                  >
+                    <Copy size={15} /> Duplicate
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      if (confirm("Delete this FAQ?"))
+                        setFaq({ ...faq, faqItems: faq.faqItems.filter((_, n) => n !== i) });
+                    }}
+                  >
+                    <Trash2 size={15} /> Delete
+                  </Button>
+                </div>
+                <Field
+                  label={"Question " + (i + 1)}
+                  value={item.question}
+                  onChange={(question) => updateItem(i, { question })}
+                />
+                <Field
+                  label={"Answer " + (i + 1)}
+                  value={item.answer}
+                  type="textarea"
+                  onChange={(answer) => updateItem(i, { answer })}
+                />
+              </div>
+            ))}
+          </div>
+          {!faq.faqItems.length && (
+            <p className="aa-muted">No FAQs. Add a question to show the section.</p>
+          )}
+          <Button
+            disabled={faq.faqItems.length >= 60}
+            onClick={() =>
+              setFaq({
+                ...faq,
+                faqItems: [
+                  ...faq.faqItems,
+                  { id: crypto.randomUUID(), question: "", answer: "", visible: true },
+                ],
+              })
+            }
+          >
+            <Plus size={15} /> Add FAQ
+          </Button>
+          {validateHomeFaq(faq) && <p className="aa-error">{validateHomeFaq(faq)}</p>}
+          <Actions save={save} busy={e.busy} />
+        </Panel>
+        <Panel
+          title="Additional homepage sections"
+          desc="Publishing here saves the same homepage FAQ, growth settings and additional sections together."
+        >
+          <BlockEditor
+            items={regularHomeBlocks(e.value)}
+            set={(items) => e.setValue(replaceRegularHomeBlocks(e.value, items))}
+            media={source.media}
+          />
+          <Actions save={save} busy={e.busy} />
+        </Panel>
+      </div>
+      <div className="aa-growth-group" hidden={mode !== "growth"}>
+        <GrowthEditor
+          upcoming={upcoming}
+          regional={regional}
+          setUpcoming={(next) => e.setValue((blocks) => replaceGrowthBlock(blocks, next))}
+          setRegional={(next) => e.setValue((blocks) => replaceGrowthBlock(blocks, next))}
           media={source.media}
+          pageSlug={regionalPageSlug(source.pages.filter((p) => p.published))}
+          save={save}
+          busy={e.busy}
         />
-        <Actions save={save} busy={e.busy} />
-      </Panel>
+      </div>
     </>
   );
 }
@@ -892,10 +1240,12 @@ function HomeBuilder({
   source,
   refresh,
   settings,
+  startGrowth = false,
 }: {
   source: Cms;
   refresh: () => Promise<unknown>;
   settings: ReactNode;
+  startGrowth?: boolean;
 }) {
   const tabs = [
     "Hero & media",
@@ -903,8 +1253,12 @@ function HomeBuilder({
     "Website photos",
     "Section layout",
     "FAQ & extra sections",
+    "Growth & projects",
   ] as const;
-  const [active, setActive] = useState<(typeof tabs)[number]>(tabs[0]);
+  const [active, setActive] = useState<(typeof tabs)[number]>(startGrowth ? tabs[5] : tabs[0]);
+  useEffect(() => {
+    if (startGrowth) setActive("Growth & projects");
+  }, [startGrowth]);
   return (
     <div className="aa-builder">
       <div className="aa-builder-tabs" role="group" aria-label="Homepage editor sections">
@@ -931,9 +1285,11 @@ function HomeBuilder({
       <div className="aa-builder-group" hidden={active !== tabs[3]}>
         <SectionOrder source={source} refresh={refresh} />
       </div>
-      <div className="aa-builder-group" hidden={active !== tabs[4]}>
-        <HomeBlocks source={source} refresh={refresh} />
-      </div>
+      <HomeBlocks
+        source={source}
+        refresh={refresh}
+        mode={active === tabs[4] ? "faq" : active === tabs[5] ? "growth" : "hidden"}
+      />
     </div>
   );
 }
@@ -1497,23 +1853,30 @@ function ProjectExtras({
   source,
   refresh,
   projects,
+  upcomingOnly = false,
 }: {
   source: Cms;
   refresh: () => Promise<unknown>;
   projects: { slug: string; name: string }[];
+  upcomingOnly?: boolean;
 }) {
   const e = useEditor("projects", source, refresh);
   const uploading = usePendingMediaUpload();
-  const [slug, setSlug] = useState("dharkot-ridge");
+  const [selection, setSlug] = useState(upcomingOnly ? "" : "dharkot-ridge");
+  const slug =
+    upcomingOnly && !projects.some((p) => p.slug === selection)
+      ? (projects[0]?.slug ?? "")
+      : selection;
   const v = e.value[slug] ?? newProjectExtra();
   const patch = (x: Partial<typeof v>) => e.setValue({ ...e.value, [slug]: { ...v, ...x } });
+  if (upcomingOnly && !slug) return null;
   return (
     <Panel
       title="Extended project content"
       desc="The existing project editor above remains available. Add extra project details, brochure, media and sections here."
     >
       <select disabled={uploading} value={slug} onChange={(x) => setSlug(x.target.value)}>
-        <option value="dharkot-ridge">Dharkot Ridge</option>
+        {!upcomingOnly && <option value="dharkot-ridge">Dharkot Ridge</option>}
         {projects.map((p) => (
           <option key={p.slug} value={p.slug}>
             {p.name}
@@ -1544,8 +1907,33 @@ function ProjectExtras({
         {(["map", "seoTitle", "seoDescription", "disclaimer"] as const).map((k) => (
           <Field key={k} label={k} value={v[k]} onChange={(x) => patch({ [k]: x })} />
         ))}
+        {slug !== "dharkot-ridge" && (
+          <label className="aa-field">
+            <span>Homepage placement</span>
+            <select
+              value={v.homePlacement ?? "upcoming"}
+              onChange={(e) =>
+                patch({ homePlacement: e.target.value === "featured" ? "featured" : "upcoming" })
+              }
+            >
+              <option value="upcoming">Upcoming Projects</option>
+              <option value="featured">Featured Projects</option>
+            </select>
+          </label>
+        )}
         {(["featured", "menu", "enquiry"] as const).map((k) => (
-          <Toggle key={k} label={k} value={v[k]} onChange={(x) => patch({ [k]: x })} />
+          <Toggle
+            key={k}
+            label={
+              k === "featured"
+                ? "Show on homepage"
+                : k === "menu"
+                  ? "Show in navigation"
+                  : "Show in enquiry"
+            }
+            value={v[k]}
+            onChange={(x) => patch({ [k]: x })}
+          />
         ))}
       </div>
       <BlockEditor items={v.sections} set={(x) => patch({ sections: x })} media={source.media} />
@@ -1954,12 +2342,30 @@ export function CmsDashboard({
               </Panel>
             </>
           )}
-          {tab === "Homepage Builder" &&
+          {(tab === "Homepage Builder" || tab === "Regional Developments") &&
             (unavailable ? (
               legacySettings
             ) : (
-              <HomeBuilder source={source} refresh={refresh} settings={legacySettings} />
+              <HomeBuilder
+                source={source}
+                refresh={refresh}
+                settings={legacySettings}
+                startGrowth={tab === "Regional Developments"}
+              />
             ))}
+          {tab === "Upcoming Projects" && (
+            <>
+              {legacyProjects}
+              {!unavailable && (
+                <ProjectExtras
+                  source={source}
+                  refresh={refresh}
+                  projects={project.data ?? []}
+                  upcomingOnly
+                />
+              )}
+            </>
+          )}
           {tab === "Projects" && (
             <>
               {legacyProjects}

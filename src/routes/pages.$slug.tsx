@@ -1,21 +1,36 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { cmsQuery } from "@/lib/cms.functions";
 import { useCms } from "@/hooks/use-cms";
+import { getRegionalSettings, regionalPageSlug, visibleDevelopments } from "@/lib/home-growth";
+import { RegionalDevelopments } from "@/components/site/RegionalDevelopments";
 import { CmsBlocks } from "@/components/site/CmsBlocks";
 import { isLegalPage, LegalDocument } from "@/components/site/LegalDocument";
 export const Route = createFileRoute("/pages/$slug")({
   loader: async ({ context, params }) => {
     const c = await context.queryClient.ensureQueryData(cmsQuery);
     const page = c.pages.find((p) => p.published && p.slug === params.slug);
+    const regional = getRegionalSettings(c.homeBlocks);
+    if (!page && params.slug === regionalPageSlug(c.pages) && visibleDevelopments(regional).length)
+      return { regional, page: null };
     if (!page) throw notFound();
-    return { page };
+    return { page, regional: null };
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: loaderData?.page.seoTitle || loaderData?.page.title || "Aarvana Estates" },
+      {
+        title:
+          loaderData?.page?.seoTitle ||
+          loaderData?.page?.title ||
+          loaderData?.regional?.title ||
+          "Aarvana Estates",
+      },
       {
         name: "description",
-        content: loaderData?.page.seoDescription || loaderData?.page.description || "",
+        content:
+          loaderData?.page?.seoDescription ||
+          loaderData?.page?.description ||
+          loaderData?.regional?.text ||
+          "",
       },
     ],
   }),
@@ -23,7 +38,11 @@ export const Route = createFileRoute("/pages/$slug")({
 });
 function PageComponent() {
   const { slug } = Route.useParams();
-  const page = useCms().pages.find((p) => p.published && p.slug === slug);
+  const cms = useCms();
+  const page = cms.pages.find((p) => p.published && p.slug === slug);
+  const regional = getRegionalSettings(cms.homeBlocks);
+  if (!page && slug === regionalPageSlug(cms.pages) && visibleDevelopments(regional).length)
+    return <RegionalDevelopments settings={regional} slug={slug} full />;
   if (!page) return <div className="container-site py-32">Page unavailable.</div>;
   if (isLegalPage(page.slug)) return <LegalDocument page={page} />;
   return (
