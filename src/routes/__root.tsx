@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cmsQuery } from "@/lib/cms.functions";
 import { PublicCmsExtras } from "@/components/site/PublicCmsExtras";
 import { PublicMotion } from "@/components/site/PublicMotion";
+import { OpeningLoader } from "@/components/site/OpeningLoader";
 import { projectsQuery } from "@/lib/projects.functions";
 
 function NotFoundComponent() {
@@ -134,11 +135,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
+        <OpeningLoader />
         {children}
         <Scripts />
       </body>

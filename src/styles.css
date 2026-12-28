@@ -506,3 +506,108 @@ html[data-aarvana-motion] .reveal-hidden:focus-within {
 .aarvana-home-hero .aarvana-hero-copy a {
   overflow-wrap: anywhere;
 }
+
+/* Text-only opening sequence. No image, webfont or network dependency. */
+.aarvana-opening {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  isolation: isolate;
+  overflow: hidden;
+  background: oklch(0.241 0.043 166);
+  color: oklch(0.824 0.065 85);
+  font-family: Arial, Helvetica, sans-serif;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+}
+html[data-aarvana-opening] .aarvana-opening {
+  display: grid;
+  place-items: center;
+  /* Independent fail-open: even if the JS timer fails, the site becomes usable. */
+  animation: aarvana-opening-exit 400ms ease 2100ms both;
+}
+.aarvana-opening-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.4vh, 13px);
+  max-width: 100%;
+  padding-inline: 24px;
+  text-align: center;
+  transform: translateY(calc(-1 * clamp(14px, 5vh, 42px)));
+}
+.aarvana-opening-name {
+  display: block;
+  font-size: clamp(23px, 3.35vw, 42px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.27em;
+  padding-inline-start: 0.27em;
+  white-space: nowrap;
+}
+.aarvana-opening-subtitle {
+  font-size: clamp(9px, 1.22vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.43em;
+  padding-inline-start: 0.43em;
+  line-height: 1.3;
+}
+.aarvana-opening-bottom {
+  position: absolute;
+  inset-inline-start: max(clamp(20px, 3.5vw, 64px), env(safe-area-inset-left, 0px));
+  inset-inline-end: max(clamp(20px, 3.5vw, 64px), env(safe-area-inset-right, 0px));
+  bottom: max(clamp(24px, 4.5vh, 54px), calc(env(safe-area-inset-bottom, 0px) + 16px));
+}
+.aarvana-opening-status {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: clamp(14px, 3.5vh, 31px);
+}
+.aarvana-opening-label {
+  font-size: clamp(10px, 1.1vw, 14px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.aarvana-opening-percent {
+  font-size: clamp(25px, 3.4vw, 48px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  counter-reset: aarvana-opening-percent var(--aarvana-opening-number, 1);
+}
+.aarvana-opening-percent::after {
+  content: counter(aarvana-opening-percent) "%";
+}
+.aarvana-opening-track {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  background: oklch(0.824 0.065 85 / 0.22);
+}
+.aarvana-opening-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, oklch(0.643 0.081 82), oklch(0.859 0.081 88));
+  transform: scaleX(var(--aarvana-opening-progress, 0.01));
+  transform-origin: left center;
+}
+@keyframes aarvana-opening-exit {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  .aarvana-opening-brand { transform: translateY(-20px); }
+  .aarvana-opening-bottom { bottom: max(13px, env(safe-area-inset-bottom, 0px)); }
+  .aarvana-opening-status { margin-bottom: 9px; }
+  .aarvana-opening-percent { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-aarvana-opening] .aarvana-opening { display: none; animation: none; }
+}
