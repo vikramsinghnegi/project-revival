@@ -1,5 +1,6 @@
+import { useEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, MapPin, ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowUpRight, MapPin, ArrowRight, ExternalLink, ChevronDown } from "lucide-react";
 import { ProgressiveImage } from "./ProgressiveImage";
 import { Eyebrow } from "./Section";
 import { btn } from "./styles";
@@ -22,6 +23,18 @@ function DevelopmentCard({
   full: boolean;
 }) {
   const image = safeImage(item.image);
+  const details = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (!full) return;
+    const revealLinkedItem = () => {
+      if (window.location.hash === "#development-" + item.id && details.current) {
+        details.current.open = true;
+      }
+    };
+    revealLinkedItem();
+    window.addEventListener("hashchange", revealLinkedItem);
+    return () => window.removeEventListener("hashchange", revealLinkedItem);
+  }, [full, item.id]);
   return (
     <article id={full ? "development-" + item.id : undefined} className="aarvana-development-card">
       <div className="aarvana-development-image aarvana-image-frame">
@@ -56,9 +69,16 @@ function DevelopmentCard({
         {full ? (
           <>
             {item.description && (
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/85">
-                {item.description}
-              </p>
+              <details ref={details} className="aarvana-development-details">
+                <summary>
+                  <span className="aarvana-details-closed">Read full details</span>
+                  <span className="aarvana-details-open">Show less</span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </summary>
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/85">
+                  {item.description}
+                </p>
+              </details>
             )}
             {item.completion && (
               <p className="text-xs text-muted-foreground">Reported timeline: {item.completion}</p>
@@ -101,14 +121,14 @@ export function RegionalDevelopments({
   return (
     <section
       id={full ? undefined : "regional-developments"}
-      className="aarvana-region section-y scroll-mt-20"
+      className={"aarvana-region section-y scroll-mt-20" + (full ? " aarvana-region-page" : "")}
     >
       <div className="container-site">
         {full ? (
-          <div className="mb-9">
+          <div className="aarvana-region-page-heading">
             <Eyebrow>Regional Developments & Connectivity</Eyebrow>
             <h1 className="mt-4 text-4xl sm:text-6xl">{settings.title}</h1>
-            <p className="mt-4 max-w-2xl text-muted-foreground">{settings.text}</p>
+            <p className="mt-3 mx-auto max-w-2xl text-muted-foreground">{settings.text}</p>
           </div>
         ) : (
           <Reveal className="aarvana-region-heading">

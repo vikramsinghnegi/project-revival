@@ -25,6 +25,7 @@ import {
   ExternalLink,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Plus,
   Trash2,
   ArrowUp,
@@ -818,64 +819,78 @@ function GrowthEditor({
         title="Upcoming Projects — homepage"
         desc="The cards use the existing Aarvana project records. Add, edit, publish and reorder projects in the Upcoming Projects sidebar tab. Use project placement to choose Featured or Upcoming, without duplicates."
       >
-        <Toggle
-          label="Show Upcoming Projects section"
-          value={upcoming.visible}
-          onChange={(visible) => setUpcoming({ ...upcoming, visible })}
-        />
-        <Field
-          label="Upcoming Projects heading"
-          value={upcoming.title}
-          onChange={(title) => setUpcoming({ ...upcoming, title })}
-        />
-        <Field
-          label="Upcoming Projects introduction"
-          value={upcoming.text}
-          type="textarea"
-          onChange={(text) => setUpcoming({ ...upcoming, text })}
-        />
+        <details className="aa-compact-settings">
+          <summary>
+            Upcoming section settings <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <div className="aa-grid">
+            <div className="aa-wide">
+              <Toggle
+                label="Show Upcoming Projects section"
+                value={upcoming.visible}
+                onChange={(visible) => setUpcoming({ ...upcoming, visible })}
+              />
+            </div>
+            <Field
+              label="Upcoming Projects heading"
+              value={upcoming.title}
+              onChange={(title) => setUpcoming({ ...upcoming, title })}
+            />
+            <Field
+              label="Upcoming Projects introduction"
+              value={upcoming.text}
+              type="textarea"
+              onChange={(text) => setUpcoming({ ...upcoming, text })}
+            />
+          </div>
+        </details>
         <Actions save={save} busy={busy} />
       </Panel>
       <Panel
         title="Regional Developments"
         desc="Manage independent third-party developments. Only visible records with a name, location, summary and HTTPS source appear on the live website. Draft and publish actions save these sections together with the homepage FAQ and extra sections."
       >
-        <div className="aa-grid">
-          <Field
-            label="Regional section heading"
-            value={regional.title}
-            onChange={(title) => setRegional({ ...regional, title })}
-          />
-          <Field
-            label="Homepage card limit (1–12)"
-            value={regional.homeLimit}
-            type="number"
-            onChange={(v) =>
-              setRegional({ ...regional, homeLimit: Math.min(12, Math.max(1, Number(v) || 1)) })
-            }
-          />
-          <Field
-            label="Regional introduction"
-            value={regional.text}
-            type="textarea"
-            onChange={(text) => setRegional({ ...regional, text })}
-          />
-          <div className="aa-list">
-            <Toggle
-              label="Publish regional section and page"
-              value={regional.visible}
-              onChange={(visible) => setRegional({ ...regional, visible })}
+        <details className="aa-compact-settings">
+          <summary>
+            Section settings <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <div className="aa-grid">
+            <Field
+              label="Regional section heading"
+              value={regional.title}
+              onChange={(title) => setRegional({ ...regional, title })}
             />
-            <Toggle
-              label="Show Growth & Connectivity in menu"
-              value={regional.navigation}
-              onChange={(navigation) => setRegional({ ...regional, navigation })}
+            <Field
+              label="Homepage card limit (1–12)"
+              value={regional.homeLimit}
+              type="number"
+              onChange={(v) =>
+                setRegional({ ...regional, homeLimit: Math.min(12, Math.max(1, Number(v) || 1)) })
+              }
             />
-            <a href={"/pages/" + pageSlug} target="_blank" rel="noreferrer" className="aa-muted">
-              Open published page <ExternalLink size={13} />
-            </a>
+            <Field
+              label="Regional introduction"
+              value={regional.text}
+              type="textarea"
+              onChange={(text) => setRegional({ ...regional, text })}
+            />
+            <div className="aa-list">
+              <Toggle
+                label="Publish regional section and page"
+                value={regional.visible}
+                onChange={(visible) => setRegional({ ...regional, visible })}
+              />
+              <Toggle
+                label="Show Growth & Connectivity in menu"
+                value={regional.navigation}
+                onChange={(navigation) => setRegional({ ...regional, navigation })}
+              />
+              <a href={"/pages/" + pageSlug} target="_blank" rel="noreferrer" className="aa-muted">
+                Open published page <ExternalLink size={13} />
+              </a>
+            </div>
           </div>
-        </div>
+        </details>
         <div className="aa-growth-toolbar">
           <Field label="Search developments" value={search} onChange={setSearch} />
           <Button primary disabled={busy || regional.developments.length >= 60} onClick={create}>
@@ -1036,29 +1051,29 @@ function GrowthEditor({
                 type="textarea"
                 onChange={(description) => patch({ description })}
               />
-              <MediaImageField
-                label="Development image"
-                value={current.image}
-                onChange={(image) => patch({ image })}
-                media={media}
-                folder="Regional Developments"
-              />
-              <div className="aa-list">
-                <Field
-                  label="Image alt text"
-                  value={current.imageAlt}
-                  onChange={(imageAlt) => patch({ imageAlt })}
+              <div className="aa-wide aa-growth-media">
+                <MediaImageField
+                  label="Development image"
+                  value={current.image}
+                  onChange={(image) => patch({ image })}
+                  media={media}
+                  folder="Regional Developments"
                 />
-                <Field
-                  label="Official / reference HTTPS URL *"
-                  value={current.source}
-                  onChange={(source) => patch({ source })}
-                />
-                <p className="aa-muted">
-                  Use a reliable source. Enter a distance only if verified, with the reference
-                  location.
-                </p>
               </div>
+              <Field
+                label="Image alt text"
+                value={current.imageAlt}
+                onChange={(imageAlt) => patch({ imageAlt })}
+              />
+              <Field
+                label="Official / reference HTTPS URL *"
+                value={current.source}
+                onChange={(source) => patch({ source })}
+              />
+              <p className="aa-muted aa-wide">
+                Use a reliable source. Enter a distance only if verified, with the reference
+                location.
+              </p>
             </div>
             <Button disabled={uploading || busy} onClick={() => setSelected(null)}>
               Done editing
@@ -2267,13 +2282,14 @@ export function CmsDashboard({
               onClick={() => setTab(t)}
               aria-current={tab === t ? "page" : undefined}
               title={t}
+              aria-label={t}
             >
               <Icon size={18} />
               <span>{t}</span>
             </button>
           ))}
         </nav>
-        <button className="aa-signout" onClick={signOut}>
+        <button className="aa-signout" onClick={signOut} aria-label="Sign out">
           <LogOut size={17} />
           <span>Sign out</span>
         </button>
@@ -2288,6 +2304,22 @@ export function CmsDashboard({
             View website <ExternalLink size={15} />
           </a>
           <span className="aa-email">{email}</span>
+          <div className="aa-mobile-nav">
+            <select
+              aria-label="Admin navigation"
+              value={tab}
+              onChange={(e) => setTab(e.target.value as Tab)}
+            >
+              {entries.map(([t]) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <button type="button" className="aa-button" onClick={signOut}>
+              <LogOut size={16} aria-hidden="true" /> Sign out
+            </button>
+          </div>
         </header>
         <div className="aa-content">
           {unavailable && (

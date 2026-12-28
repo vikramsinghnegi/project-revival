@@ -166,6 +166,37 @@ describe("home growth sections", () => {
       ]),
     ).toBe("aarvana-regional-developments");
   });
+  it("keeps long descriptions in compact expandable cards and reveals a linked development", () => {
+    const settings = {
+      ...getRegionalSettings([]),
+      developments: [
+        { ...published("one"), description: "Full description of the first development." },
+        { ...published("two"), description: "Full description of the second development." },
+      ],
+    };
+    const originalUrl = window.location.href;
+    try {
+      const { container } = render(
+        <RegionalDevelopments settings={settings} slug="regional-developments" full />,
+      );
+      const first = container.querySelector<HTMLDetailsElement>("#development-one details")!;
+      const second = container.querySelector<HTMLDetailsElement>("#development-two details")!;
+      expect(first.open).toBe(false);
+      expect(second.open).toBe(false);
+      expect(first.textContent).toContain(settings.developments[0]!.description);
+      expect(second.textContent).toContain(settings.developments[1]!.description);
+      expect(screen.getAllByRole("link", { name: "Official / reference source" })).toHaveLength(2);
+      window.history.replaceState(null, "", "#development-two");
+      fireEvent(window, new Event("hashchange"));
+      expect(first.open).toBe(false);
+      expect(second.open).toBe(true);
+      expect(
+        container.querySelector(".aarvana-region-page .aarvana-development-grid-full"),
+      ).not.toBeNull();
+    } finally {
+      window.history.replaceState(null, "", originalUrl);
+    }
+  });
   it("creates, edits, reorders, duplicates, deletes, saves draft and publishes through authorized homeBlocks", async () => {
     const refresh = vi.fn().mockResolvedValue(undefined);
     vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -177,11 +208,17 @@ describe("home growth sections", () => {
       />,
     );
     const panel = within(
-      screen
-        .getByRole("heading", { name: "Regional Developments" })
-        .closest("section")!,
+      screen.getByRole("heading", { name: "Regional Developments" }).closest("section")!,
     );
+    const settings = panel.getByText("Section settings").closest("details")!;
+    expect(settings.open).toBe(false);
     fireEvent.click(panel.getByRole("button", { name: "Add development" }));
+    expect(panel.getByLabelText("Development image").closest(".aa-growth-media")).toHaveClass(
+      "aa-wide",
+    );
+    expect(
+      panel.getByLabelText("Official / reference HTTPS URL *").closest(".aa-growth-media"),
+    ).toBeNull();
     fireEvent.change(panel.getByLabelText("Development name *"), {
       target: { value: "Test development" },
     });

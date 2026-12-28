@@ -1001,3 +1001,33 @@ html[data-aarvana-opening="exiting"] .aarvana-opening {
 .aarvana-development-link svg { flex-shrink:0; }
 @media(min-width:640px){ .aarvana-development-grid { grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible; } }
 @media(min-width:1024px){ .aarvana-development-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.35rem; } }
+
+/* Regional listing: use the available width; keep full descriptions on demand. */
+.aarvana-region.aarvana-region-page { padding-block:clamp(2.5rem,5vw,4.5rem); }
+.aarvana-region-page-heading { text-align:center; max-width:48rem; margin:0 auto 1.5rem; }
+.aarvana-region-page-heading h1 { font-size:clamp(2.25rem,4.5vw,3.75rem); }
+.aarvana-region-page .aarvana-development-grid-full {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));
+  align-items:start;
+  gap:clamp(.85rem,2vw,1.4rem);
+  margin-top:0;
+  padding:.2rem .1rem .5rem;
+}
+.aarvana-region-page .aarvana-development-grid-full:has(> :only-child) { max-width:44rem; margin-inline:auto; }
+.aarvana-region-page .aarvana-development-image { height:clamp(10rem,18vw,14rem); aspect-ratio:auto; }
+.aarvana-region-page .aarvana-development-copy { gap:.65rem; padding:clamp(1rem,2vw,1.4rem); }
+.aarvana-region-page .aarvana-development-copy h3 { font-size:clamp(1.65rem,2.3vw,2.1rem); }
+.aarvana-region-page .aarvana-development-copy > p { overflow-wrap:anywhere; }
+.aarvana-development-details { border-top:1px solid var(--border); padding-top:.35rem; }
+.aarvana-development-details summary {
+  display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+  cursor:pointer; list-style:none; color:var(--primary); font-size:.85rem;
+  font-weight:600; min-height:2.5rem;
+}
+.aarvana-development-details summary::-webkit-details-marker { display:none; }
+.aarvana-development-details summary:focus-visible { outline:2px solid var(--gold-ink); outline-offset:3px; border-radius:3px; }
+.aarvana-development-details .aarvana-details-open,
+.aarvana-development-details[open] .aarvana-details-closed { display:none; }
+.aarvana-development-details[open] .aarvana-details-open { display:inline; }
+.aarvana-development-details[open] summary svg { transform:rotate(180deg); }
+.aarvana-development-details > p { margin:.45rem 0 .6rem; }
