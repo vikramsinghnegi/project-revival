@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Building2, MapPin, MessageCircle } from "lucide-react";
 
 import { useProjects } from "@/hooks/use-projects";
+import { BrandLogo, logoHeight } from "./BrandLogo";
 import { LOGO_URL } from "@/lib/images";
 import { COMPANY, DHARKOT_RIDGE } from "@/lib/site";
 
@@ -16,14 +17,19 @@ export function Footer() {
     <footer className="bg-forest-deep text-primary-foreground">
       <div className="container-site grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr] lg:py-20">
         <div>
-          <div className="inline-block bg-background p-5">
-            <img
+          <div
+            className={
+              "inline-flex max-w-full items-center justify-center " +
+              (cms.brand.footerLogoIvory ? "bg-background p-3" : "")
+            }
+          >
+            <BrandLogo
               src={safeImage(cms.brand.logo) || LOGO_URL}
-              alt="Aarvana Estate LLP — Rooted in Dehradun, built for tomorrow"
-              width={900}
-              height={798}
-              loading="lazy"
-              className="h-36 w-auto"
+              fallback={LOGO_URL}
+              alt={cms.brand.name}
+              height={logoHeight(cms.brand.footerLogoHeight, 144, 60, 200)}
+              maxWidth={280}
+              lazy
             />
           </div>
           <p className="mt-6 max-w-xs font-serif text-2xl italic text-primary-foreground/90">

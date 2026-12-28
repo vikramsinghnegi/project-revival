@@ -322,3 +322,24 @@
     font-size: 27px;
   }
 }
+.aa-brand-editor {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.aa-brand-editor:disabled {
+  opacity: 0.8;
+}
+.aa-logo-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 95px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 5px;
+  overflow: hidden;
+}

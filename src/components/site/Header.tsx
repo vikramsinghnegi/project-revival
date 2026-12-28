@@ -22,6 +22,7 @@ import { useProjects } from "@/hooks/use-projects";
 import { DHARKOT_RIDGE } from "@/lib/site";
 
 import { btn } from "./styles";
+import { BrandLogo, logoHeight } from "./BrandLogo";
 
 const navLink =
   "eyebrow relative py-2 text-foreground/80 transition-colors hover:text-primary after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 data-[status=active]:text-primary data-[status=active]:after:scale-x-100";
@@ -47,21 +48,23 @@ export function Brand({ onClick }: { onClick?: () => void }) {
       className="flex min-w-0 items-center gap-3"
       aria-label="Aarvana Estates — home"
     >
-      <img
+      <BrandLogo
         src={safeImage(c.emblem) || EMBLEM_URL}
-        alt=""
-        width={400}
-        height={204}
-        className="h-11 w-auto shrink-0 md:h-12"
+        fallback={EMBLEM_URL}
+        alt={c.headerFullLogo ? c.name : ""}
+        height={logoHeight(c.headerLogoHeight, 48, 28, 60)}
+        maxWidth={c.headerFullLogo ? 220 : 100}
       />
-      <span className="flex min-w-0 flex-col leading-none">
-        <span className="truncate font-serif text-2xl font-semibold tracking-[0.14em] text-primary md:text-[1.7rem]">
-          {c.wordmark}
+      {!c.headerFullLogo && (
+        <span className="flex min-w-0 flex-col leading-none">
+          <span className="truncate font-serif text-2xl font-semibold tracking-[0.14em] text-primary md:text-[1.7rem]">
+            {c.wordmark}
+          </span>
+          <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.42em] text-gold-ink">
+            Estates LLP
+          </span>
         </span>
-        <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.42em] text-gold-ink">
-          Estates LLP
-        </span>
-      </span>
+      )}
     </Link>
   );
 }

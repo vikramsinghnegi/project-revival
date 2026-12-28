@@ -40,6 +40,7 @@ import {
   newBlock,
   newProjectExtra,
   safeLink,
+  safeImage,
   type Cms,
   type Block,
   type GalleryItem,
@@ -49,7 +50,8 @@ import {
   type Popup,
 } from "@/lib/cms";
 import { COPY_FIELDS } from "@/lib/cms-copy.generated-data";
-import { IMAGES, GALLERY_THEMES } from "@/lib/images";
+import { IMAGES, GALLERY_THEMES, LOGO_URL, EMBLEM_URL } from "@/lib/images";
+import { BrandLogo, logoHeight } from "@/components/site/BrandLogo";
 import { db, ensure, readAdminCms, saveCms, uploadMedia } from "@/lib/cms-admin";
 import { cmsQuery } from "@/lib/cms.functions";
 import "./cms-admin.css";
@@ -219,6 +221,191 @@ function AssetField({
     </div>
   );
 }
+function BrandEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+  const e = useEditor("brand", source, refresh);
+  const brand = { ...initialCms.brand, ...e.value };
+  const [uploading, setUploading] = useState("");
+  const [newMedia, setNewMedia] = useState<Media[]>([]);
+  const patch = (change: Partial<Cms["brand"]>) => e.setValue((old) => ({ ...old, ...change }));
+  const assets = [
+    ...source.media,
+    ...newMedia.filter((m) => !source.media.some((x) => x.id === m.id)),
+  ];
+  const valid = (url: string, fallback: string) => url === fallback || !!safeImage(url);
+  async function upload(key: "logo" | "emblem" | "favicon", file?: File) {
+    if (!file || uploading) return;
+    setUploading(key);
+    try {
+      if (
+        !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+        file.size > 50 * 1024 * 1024
+      )
+        throw new Error("Choose a JPG, PNG or WebP image up to 50 MB.");
+      // Decode before uploading so a broken file never becomes the live logo.
+      const url = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        if (!image.naturalWidth || !image.naturalHeight) throw new Error("Invalid image");
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      const item = await uploadMedia(file, "Brand");
+      const latest = await readAdminCms();
+      await saveCms("media", [...latest.current.media, item], false);
+      setNewMedia((old) => [...old, item]);
+      patch({ [key]: item.url });
+      toast.success("Logo uploaded. Publish changes to update the website.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading("");
+    }
+  }
+  const disabled = !!uploading || e.busy;
+  const logoFields = [
+    { key: "emblem", label: "Header logo", fallback: EMBLEM_URL },
+    { key: "logo", label: "Footer logo", fallback: LOGO_URL },
+    { key: "favicon", label: "Favicon", fallback: initialCms.brand.favicon },
+  ] as const;
+  const invalid =
+    !valid(brand.logo, LOGO_URL) ||
+    !valid(brand.emblem, EMBLEM_URL) ||
+    !!(brand.favicon && !safeImage(brand.favicon));
+  return (
+    <Panel
+      title="Brand appearance"
+      desc="Upload separate logos for the light header and dark footer. Transparent PNG or WebP works best. Images keep their original proportions."
+    >
+      <fieldset disabled={disabled} className="aa-brand-editor">
+        <div className="aa-grid">
+          {(["name", "wordmark", "tagline", "primary", "background", "gold"] as const).map(
+            (key) => (
+              <Field
+                key={key}
+                label={key}
+                value={brand[key]}
+                onChange={(x) => patch({ [key]: x })}
+              />
+            ),
+          )}
+        </div>
+        <div className="aa-grid">
+          {logoFields.map(({ key, label, fallback }) => (
+            <div key={key} className="aa-card">
+              <h3>{label}</h3>
+              <label className="aa-field">
+                <span>{uploading === key ? "Uploading…" : "Upload JPG, PNG or WebP"}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(ev) => {
+                    const file = ev.target.files?.[0];
+                    ev.target.value = "";
+                    void upload(key, file);
+                  }}
+                />
+              </label>
+              <Field label="Image URL" value={brand[key]} onChange={(x) => patch({ [key]: x })} />
+              <select
+                aria-label={"Select " + label + " from library"}
+                value=""
+                onChange={(ev) => patch({ [key]: ev.target.value })}
+              >
+                <option value="">Choose from media library</option>
+                {assets
+                  .filter((m) => m.type.startsWith("image/"))
+                  .map((m) => (
+                    <option key={m.id} value={m.url}>
+                      {m.name}
+                    </option>
+                  ))}
+              </select>
+              <Button onClick={() => patch({ [key]: fallback })}>Restore original</Button>
+              {key === "logo" && (
+                <>
+                  <Field
+                    label="Logo height (60–200 px)"
+                    type="number"
+                    value={brand.footerLogoHeight}
+                    onChange={(x) => patch({ footerLogoHeight: Number(x) })}
+                  />
+                  <Toggle
+                    label="Ivory background behind logo"
+                    value={brand.footerLogoIvory}
+                    onChange={(x) => patch({ footerLogoIvory: x })}
+                  />
+                </>
+              )}
+              {key === "emblem" && (
+                <>
+                  <Field
+                    label="Logo height (28–60 px)"
+                    type="number"
+                    value={brand.headerLogoHeight}
+                    onChange={(x) => patch({ headerLogoHeight: Number(x) })}
+                  />
+                  <Toggle
+                    label="Full logo (hide separate Aarvana text)"
+                    value={brand.headerFullLogo}
+                    onChange={(x) => patch({ headerFullLogo: x })}
+                  />
+                </>
+              )}
+              <div
+                className="aa-logo-preview"
+                style={{ background: key === "logo" ? "#11291f" : "#f7f4ea" }}
+              >
+                <div
+                  style={{
+                    background: key === "logo" && brand.footerLogoIvory ? "#f7f4ea" : "transparent",
+                    padding: key === "logo" && brand.footerLogoIvory ? 12 : 0,
+                    maxWidth: "100%",
+                  }}
+                >
+                  {(safeImage(brand[key]) || fallback) && (
+                    <BrandLogo
+                      src={safeImage(brand[key]) || fallback}
+                      fallback={fallback}
+                      alt={label}
+                      height={
+                        key === "logo"
+                          ? logoHeight(brand.footerLogoHeight, 144, 60, 200)
+                          : key === "emblem"
+                            ? logoHeight(brand.headerLogoHeight, 48, 28, 60)
+                            : 32
+                      }
+                      maxWidth={
+                        key === "logo"
+                          ? 280
+                          : key === "emblem"
+                            ? brand.headerFullLogo
+                              ? 220
+                              : 100
+                            : 32
+                      }
+                    />
+                  )}
+                </div>
+                {key === "emblem" && !brand.headerFullLogo && (
+                  <span style={{ fontFamily: "Georgia, serif", letterSpacing: 2 }}>
+                    {brand.wordmark}
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+      {invalid && (
+        <p className="aa-error">Choose a valid HTTPS image URL or restore the original logo.</p>
+      )}
+      <Actions save={e.save} busy={disabled || invalid} />
+    </Panel>
+  );
+}
+
 function ObjectEditor<K extends keyof Cms>({
   k,
   source,
@@ -722,7 +909,9 @@ function MediaEditor({ source, refresh }: { source: Cms; refresh: () => Promise<
                     if (!confirm("Delete this file? Referenced website assets cannot be deleted."))
                       return;
                     try {
-                      const check = await db.rpc("aarvana_media_unreferenced", { p_path: m.path });
+                      const check = await db.rpc("aarvana_media_unreferenced", {
+                        p_path: m.path,
+                      });
                       ensure(check.error);
                       if (check.data !== true)
                         throw new Error(
@@ -1237,7 +1426,9 @@ function Account({ email }: { email: string }) {
           )
             return;
           try {
-            const r = await db.rpc("aarvana_allow_admin", { p_email: newEmail });
+            const r = await db.rpc("aarvana_allow_admin", {
+              p_email: newEmail,
+            });
             ensure(r.error);
             setNewEmail("");
             await members.refetch();
@@ -1325,7 +1516,11 @@ export function CmsDashboard({
     title: string,
     f: { key: string; label: string; type?: string }[],
   ) => <ObjectEditor k={k} source={source} refresh={refresh} fields={f} title={title} />;
-  const boolean = (key: string, label: string) => ({ key, label, type: "boolean" });
+  const boolean = (key: string, label: string) => ({
+    key,
+    label,
+    type: "boolean",
+  });
   const unavailable = cms.isError || cms.isPending;
   return (
     <div className={"aa-shell" + (collapsed ? " aa-collapsed" : "")}>
@@ -1537,13 +1732,7 @@ export function CmsDashboard({
                   <PagesEditor source={source} refresh={refresh} legal />
                 </>
               )}
-              {tab === "Brand" &&
-                editor("brand", "Brand appearance", [
-                  ...fields("name", "wordmark", "tagline", "primary", "background", "gold"),
-                  { key: "logo", label: "Footer logo", type: "image" },
-                  { key: "emblem", label: "Header logo", type: "image" },
-                  { key: "favicon", label: "Favicon", type: "image" },
-                ])}
+              {tab === "Brand" && <BrandEditor source={source} refresh={refresh} />}
               {tab === "Settings" &&
                 editor("settings", "General settings", [
                   ...fields("announcement"),
