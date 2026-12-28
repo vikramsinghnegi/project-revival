@@ -13,7 +13,7 @@ describe("Aarvana opening loader", () => {
     sessionStorage.clear();
     history.replaceState({}, "", "/");
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
-    vi.spyOn(window, "performance", "get").mockReturnValue({ now: () => 0 } as Performance);
+    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
     vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
       callback = cb;
       return 1;
@@ -37,18 +37,45 @@ describe("Aarvana opening loader", () => {
     expect(html).toContain("aria-hidden");
     expect(html).toContain("<script>");
   });
-  it("runs 1–100 over 2.1 seconds, releases after 2.5s and never repeats in the same tab session", () => {
+  it("starts at the first frame, counts steadily for 3.4s, holds 100%, then fades", () => {
     run();
     expect(root.hasAttribute("data-aarvana-opening")).toBe(true);
+    callback(900); // slow initial paint must not consume the counter
     expect(root.style.getPropertyValue("--aarvana-opening-number")).toBe("1");
-    callback(1050);
+    callback(2600);
     expect(root.style.getPropertyValue("--aarvana-opening-number")).toBe("50");
-    callback(2100);
+    callback(4299);
+    expect(root.style.getPropertyValue("--aarvana-opening-number")).toBe("99");
+    callback(4300);
     expect(root.style.getPropertyValue("--aarvana-opening-number")).toBe("100");
-    vi.advanceTimersByTime(2500);
+    vi.advanceTimersByTime(199);
+    expect(root.getAttribute("data-aarvana-opening")).toBe("");
+    vi.advanceTimersByTime(1);
+    expect(root.getAttribute("data-aarvana-opening")).toBe("exiting");
+    vi.advanceTimersByTime(399);
+    expect(root.hasAttribute("data-aarvana-opening")).toBe(true);
+    vi.advanceTimersByTime(1);
     expect(root.hasAttribute("data-aarvana-opening")).toBe(false);
     expect(root.style.getPropertyValue("--aarvana-opening-progress")).toBe("");
     run();
+    expect(root.hasAttribute("data-aarvana-opening")).toBe(false);
+  });
+  it("waits briefly for the HTML document but never stalls beyond the safety timeout", () => {
+    vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
+    run();
+    callback(100);
+    callback(3500);
+    expect(root.style.getPropertyValue("--aarvana-opening-number")).toBe("99");
+    callback(5100);
+    expect(root.style.getPropertyValue("--aarvana-opening-number")).toBe("100");
+    vi.advanceTimersByTime(6000);
+    expect(root.hasAttribute("data-aarvana-opening")).toBe(false);
+  });
+  it("does not dismiss prematurely on hydration autofocus", () => {
+    run();
+    window.dispatchEvent(new Event("focusin"));
+    expect(root.hasAttribute("data-aarvana-opening")).toBe(true);
+    vi.advanceTimersByTime(6000);
     expect(root.hasAttribute("data-aarvana-opening")).toBe(false);
   });
   it.each(["/admin", "/admin/content", "/auth", "/auth/reset"])(

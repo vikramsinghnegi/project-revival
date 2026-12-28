@@ -526,7 +526,11 @@ html[data-aarvana-opening] .aarvana-opening {
   display: grid;
   place-items: center;
   /* Independent fail-open: even if the JS timer fails, the site becomes usable. */
-  animation: aarvana-opening-exit 400ms ease 2100ms both;
+  animation: aarvana-opening-failsafe 400ms ease 5600ms both;
+}
+/* The visible counter controls the normal exit; the delayed rule above is only a fail-safe. */
+html[data-aarvana-opening="exiting"] .aarvana-opening {
+  animation: aarvana-opening-exit 400ms ease both;
 }
 .aarvana-opening-brand {
   display: flex;
@@ -599,6 +603,12 @@ html[data-aarvana-opening] .aarvana-opening {
   transform-origin: left center;
 }
 @keyframes aarvana-opening-exit {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+/* A distinct animation name restarts the 400ms normal fade instead of jumping
+   to the end of the already-running delayed safety animation. */
+@keyframes aarvana-opening-failsafe {
   from { opacity: 1; visibility: visible; }
   to { opacity: 0; visibility: hidden; pointer-events: none; }
 }
