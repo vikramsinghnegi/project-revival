@@ -1,3 +1,4 @@
+import type { ImageDisclosureOverride } from "./image-disclosure";
 import type { RegionalDevelopment } from "./home-growth";
 import { imageUrl } from "./image-url";
 import { GALLERY, IMAGES, LOGO_URL, EMBLEM_URL, GALLERY_THEMES } from "./images";
@@ -211,6 +212,9 @@ export const initialCms = {
     background: "",
     gold: "",
     favicon: "",
+    imageDisclosureVisible: true,
+    imageDisclosureText: "",
+    imageDisclosures: {} as Record<string, ImageDisclosureOverride>,
   },
   header: { button: "Enquire Now", url: "/contact", sticky: true },
   footer: {

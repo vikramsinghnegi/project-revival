@@ -52,6 +52,9 @@ import {
   type Page,
   type Popup,
 } from "@/lib/cms";
+import { copyFieldPresentation } from "@/lib/copy-editor-fields";
+import { imageDisclosure, type ImageDisclosureOverride } from "@/lib/image-disclosure";
+import { ARTIST_LABEL } from "@/lib/site";
 import { COPY_FIELDS } from "@/lib/cms-copy.generated-data";
 import {
   getHomeFaq,
@@ -260,7 +263,137 @@ function AssetField({
     </div>
   );
 }
-function BrandEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+export function DisclosureFields({
+  source,
+  brand,
+  patch,
+}: {
+  source: Cms;
+  brand: Cms["brand"];
+  patch: (change: Partial<Cms["brand"]>) => void;
+}) {
+  const [selected, setSelected] = useState("");
+  const url = safeImage(selected);
+  const overrides = brand.imageDisclosures ?? {};
+  const override = url && Object.hasOwn(overrides, url) ? overrides[url] : undefined;
+  const choices = [
+    ...Object.values(IMAGES).map((p) => ({ url: source.photos[p.src] || p.src, name: p.title })),
+    { url: source.hero.image, name: "Homepage hero" },
+    { url: source.hero.mobile, name: "Homepage mobile hero" },
+    ...source.hero.slides.map((url, i) => ({ url, name: "Hero slide " + (i + 1) })),
+    ...source.gallery.map((g) => ({ url: source.photos[g.src] || g.src, name: g.title })),
+    ...source.media
+      .filter((m) => m.type.startsWith("image/"))
+      .map((m) => ({ url: m.url, name: m.name })),
+    ...Object.keys(overrides).map((url) => ({ url, name: "Saved image override" })),
+  ].filter((item) => safeImage(item.url));
+  const unique = [...new Map(choices.map((item) => [safeImage(item.url), item])).values()];
+  const changeOverride = (change: ImageDisclosureOverride) => {
+    if (!url) return;
+    patch({ imageDisclosures: { ...overrides, [url]: { ...override, ...change } } });
+  };
+  return (
+    <section className="aa-card aa-disclosure-settings" aria-labelledby="image-disclosure-heading">
+      <h3 id="image-disclosure-heading" className="aa-editor-heading">
+        Image disclosure settings
+      </h3>
+      <p className="aa-muted">
+        Keep labels enabled for concept renders. Hide labels only for genuine photos; explanatory
+        project notices and legal pages are not affected.
+      </p>
+      <div className="aa-grid">
+        <Toggle
+          label="Show image disclosure by default"
+          value={brand.imageDisclosureVisible !== false}
+          onChange={(imageDisclosureVisible) => patch({ imageDisclosureVisible })}
+        />
+        <Field
+          label="Default disclosure text (optional)"
+          value={brand.imageDisclosureText ?? ""}
+          onChange={(imageDisclosureText) => patch({ imageDisclosureText })}
+        />
+        <p className="aa-muted aa-wide">
+          Default: {ARTIST_LABEL}. Leave the text blank to retain existing labels.
+        </p>
+      </div>
+      <details className="aa-compact-settings">
+        <summary>
+          Individual image settings <ChevronDown size={16} aria-hidden="true" />
+        </summary>
+        <div className="aa-grid">
+          <label className="aa-field">
+            Select image
+            <select
+              value={url && unique.some((item) => safeImage(item.url) === url) ? url : ""}
+              onChange={(e) => setSelected(e.target.value)}
+            >
+              <option value="">Choose an image</option>
+              {unique.map((item) => (
+                <option key={safeImage(item.url)} value={safeImage(item.url)}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Field label="Or paste exact image URL" value={selected} onChange={setSelected} />
+          {url && (
+            <>
+              <label className="aa-field">
+                Image label visibility
+                <select
+                  value={
+                    override?.visible === false
+                      ? "hide"
+                      : override?.visible === true
+                        ? "show"
+                        : "default"
+                  }
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    if (next === "default") {
+                      const updated = { ...override };
+                      delete updated.visible;
+                      const remaining = { ...overrides };
+                      if (updated.text) remaining[url] = updated;
+                      else delete remaining[url];
+                      patch({ imageDisclosures: remaining });
+                    } else changeOverride({ visible: next === "show" });
+                  }}
+                >
+                  <option value="default">Use default</option>
+                  <option value="show">Show label</option>
+                  <option value="hide">Hide label</option>
+                </select>
+              </label>
+              <Field
+                label="Custom image disclosure (optional)"
+                value={override?.text ?? ""}
+                onChange={(text) => changeOverride({ text })}
+              />
+              <div className="aa-disclosure-preview aa-wide">
+                <img src={url} alt="Selected image preview" loading="lazy" />
+                {imageDisclosure(brand, url) && <span>{imageDisclosure(brand, url)}</span>}
+              </div>
+              <div className="aa-wide">
+                <Button
+                  disabled={!override}
+                  onClick={() => {
+                    const next = { ...overrides };
+                    delete next[url];
+                    patch({ imageDisclosures: next });
+                  }}
+                >
+                  Reset image settings
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      </details>
+    </section>
+  );
+}
+export function BrandEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
   const e = useEditor("brand", source, refresh);
   const brand = { ...initialCms.brand, ...e.value };
   const [uploading, setUploading] = useState("");
@@ -450,6 +583,7 @@ function BrandEditor({ source, refresh }: { source: Cms; refresh: () => Promise<
             </div>
           ))}
         </div>
+        <DisclosureFields source={source} brand={brand} patch={patch} />
       </fieldset>
       {invalid && (
         <p className="aa-error">Choose a valid HTTPS image URL or restore the original logo.</p>
@@ -590,7 +724,7 @@ function LinksEditor({
     </Panel>
   );
 }
-function CopyEditor({
+export function CopyEditor({
   source,
   refresh,
   page,
@@ -601,12 +735,28 @@ function CopyEditor({
 }) {
   const e = useEditor("copy", source, refresh);
   const [search, setSearch] = useState("");
+  const [searchSnapshot, setSearchSnapshot] = useState<Record<string, string>>({});
   const [selectedPage, setSelectedPage] = useState("about");
-  const fields = COPY_FIELDS.filter(
-    (f) =>
-      f.page === (page === "built-in" ? selectedPage : page) &&
-      f.text.toLowerCase().includes(search.toLowerCase()),
-  );
+  const selected = page === "built-in" ? selectedPage : page;
+  const query = search.trim().toLowerCase();
+  const groups = new Map<
+    string,
+    { field: (typeof COPY_FIELDS)[number]; label: string; long: boolean }[]
+  >();
+  for (const field of COPY_FIELDS) {
+    if (field.page !== selected) continue;
+    const presentation = copyFieldPresentation(field);
+    const value = searchSnapshot[field.key] ?? e.value[field.key] ?? field.text;
+    if (
+      ![value, field.text, presentation.label, presentation.group].some((x) =>
+        x.toLowerCase().includes(query),
+      )
+    )
+      continue;
+    const items = groups.get(presentation.group) ?? [];
+    items.push({ field, label: presentation.label, long: presentation.long });
+    groups.set(presentation.group, items);
+  }
   return (
     <Panel
       title="Original page content"
@@ -621,16 +771,38 @@ function CopyEditor({
           </select>
         </label>
       )}
-      <Field label="Find text" value={search} onChange={setSearch} />
-      <div className="aa-grid">
-        {fields.map((f) => (
-          <Field
-            key={f.key}
-            label={f.text.slice(0, 75)}
-            value={e.value[f.key] ?? f.text}
-            type={f.text.length > 80 ? "textarea" : "text"}
-            onChange={(x) => e.setValue({ ...e.value, [f.key]: x })}
-          />
+      <Field
+        label="Find text"
+        value={search}
+        onChange={(value) => {
+          setSearchSnapshot(e.value);
+          setSearch(value);
+        }}
+      />
+      {groups.size === 0 && <p className="aa-muted">No matching content.</p>}
+      <div className="aa-copy-groups">
+        {[...groups].map(([group, items]) => (
+          <details
+            key={selected + ":" + group + ":" + !!query}
+            className="aa-compact-settings"
+            open={query ? true : undefined}
+          >
+            <summary>
+              {group} <ChevronDown size={16} aria-hidden="true" />
+            </summary>
+            <div className="aa-grid">
+              {items.map(({ field, label, long }) => (
+                <div key={field.key} className={long ? "aa-wide" : undefined}>
+                  <Field
+                    label={label}
+                    value={e.value[field.key] ?? field.text}
+                    type={long ? "textarea" : "text"}
+                    onChange={(x) => e.setValue((old) => ({ ...old, [field.key]: x }))}
+                  />
+                </div>
+              ))}
+            </div>
+          </details>
         ))}
       </div>
       <Actions {...e} />
@@ -2460,7 +2632,7 @@ export function CmsDashboard({
                     title="Footer links"
                   />
                   {editor("footer", "Footer content", [
-                    ...fields("description", "disclaimer", "copyright"),
+                    ...fields("description", "copyright"),
                     boolean("showProjects", "Show projects"),
                     boolean("showContact", "Show contact"),
                   ])}

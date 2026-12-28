@@ -1,3 +1,5 @@
+import { imageDisclosure } from "@/lib/image-disclosure";
+import { ARTIST_LABEL } from "@/lib/site";
 import { imageSrcSet, imageUrl } from "@/lib/image-url";
 import { cmsQuery } from "@/lib/cms.functions";
 import { useCms, usePhoto } from "@/hooks/use-cms";
@@ -100,6 +102,7 @@ const themeCards = [
 
 function UpcomingCard({ project }: { project: UpcomingProject }) {
   const title = splitTitle(project.name);
+  const cms = useCms();
   return (
     <Link
       to="/projects/$slug"
@@ -115,6 +118,7 @@ function UpcomingCard({ project }: { project: UpcomingProject }) {
         }
         location={project.location}
         status={project.statusLabel}
+        disclosure={imageDisclosure(cms.brand, project.imageUrl ?? undefined)}
         summary={project.summary}
         cta={<CmsText id="index.3" fallback="Enquire for Project Details" />}
         image={
@@ -140,8 +144,13 @@ function Index() {
   const { featured, upcoming } = splitHomeProjects(useProjects(), cms.projects);
   const upcomingSettings = getUpcomingSettings(cms.homeBlocks);
   const regional = getRegionalSettings(cms.homeBlocks);
+  const philosophyDisclosure = imageDisclosure(
+    cms.brand,
+    twilight.src,
+    cms.copy["index.26"] ?? ARTIST_LABEL,
+  );
   return (
-    <>
+    <div className="aarvana-home-content">
       {orderedSections(withHomeGrowthOrder(withHomeFaqOrder(cms.homeOrder)), cms.homeHidden, {
         hero: <HomeHero videoUrl={resolveHeroVideo(settings)} />,
         about: (
@@ -219,12 +228,11 @@ function Index() {
                       >
                         <ProjectCard
                           image={dharkotImage}
-                          disclosure={
-                            <CmsText
-                              id="index.12"
-                              fallback="Artist impression • Proposed development"
-                            />
-                          }
+                          disclosure={imageDisclosure(
+                            cms.brand,
+                            dharkotImage.src,
+                            cms.copy["index.12"] ?? ARTIST_LABEL,
+                          )}
                           location={<CmsText id="index.13" fallback="Dharkot, Dehradun" />}
                           title={<CmsText id="index.14" fallback="Dharkot Ridge" />}
                           summary={
@@ -353,13 +361,15 @@ function Index() {
                 </p>
               </Reveal>
             </div>
-            <span className="absolute bottom-3 right-3 bg-forest-deep/70 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground backdrop-blur-sm">
-              <CmsText id="index.26" fallback={"Artist impression • Proposed development"} />
-            </span>
+            {philosophyDisclosure && (
+              <span className="absolute bottom-3 right-3 bg-forest-deep/70 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground backdrop-blur-sm">
+                {philosophyDisclosure}
+              </span>
+            )}
           </section>
         ),
         lifestyle: (
-          <section className="section-y">
+          <section className="section-y aarvana-home-lifestyle">
             <div className="container-site">
               <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
                 <div>
@@ -456,6 +466,6 @@ function Index() {
         ),
       })}
       <CmsBlocks blocks={regularHomeBlocks(cms.homeBlocks)} />
-    </>
+    </div>
   );
 }

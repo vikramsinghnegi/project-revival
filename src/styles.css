@@ -1031,3 +1031,16 @@ html[data-aarvana-opening="exiting"] .aarvana-opening {
 .aarvana-development-details[open] .aarvana-details-open { display:inline; }
 .aarvana-development-details[open] summary svg { transform:rotate(180deg); }
 .aarvana-development-details > p { margin:.45rem 0 .6rem; }
+
+/* Compact home rhythm, without changing other routes or the hero height. */
+.aarvana-home-content .section-y { padding-block:clamp(2.25rem,4vw,4.25rem); }
+.aarvana-home-content .aarvana-home-lifestyle { padding-bottom:clamp(1rem,2vw,1.75rem); }
+.aarvana-home-content #faq { padding-block:clamp(1.75rem,3vw,3.5rem); }
+.aarvana-home-content .aarvana-home-lifestyle > .container-site > p:last-child { margin-top:1.25rem; }
+.aarvana-footer-closing { min-height:0; }
+.aarvana-site-footer > [data-testid="footer-wordmark"] {
+  font-size:clamp(3rem,17.5vw,19rem);
+  line-height:.9;
+  transform:translateY(16%);
+}
+.aarvana-footer-closing a { overflow-wrap:anywhere; }

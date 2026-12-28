@@ -446,7 +446,7 @@ function DharkotRidge() {
                   </figure>
                   <figure className="relative overflow-hidden">
                     <Photo image={IMAGES.entranceRoad} label={false} className="aspect-[16/9]" />
-                    <ArtistLabel />
+                    <ArtistLabel imageSrc={mapImage.src} />
                   </figure>
                 </Reveal>
               </div>

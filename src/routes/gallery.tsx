@@ -5,7 +5,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MasonryGallery } from "@/components/site/MasonryGallery";
 import { Eyebrow } from "@/components/site/Section";
 import { GALLERY_THEMES, type GalleryTheme } from "@/lib/images";
-import { ARTIST_LABEL } from "@/lib/site";
+import { imageDisclosure } from "@/lib/image-disclosure";
 
 export const Route = createFileRoute("/gallery")({
   validateSearch: (search: Record<string, unknown>): { theme?: GalleryTheme } => {
@@ -38,8 +38,9 @@ const chip =
 function Gallery() {
   const { theme } = Route.useSearch();
   const resolve = usePhoto();
-  const gallery = useCms()
-    .gallery.filter((g) => g.visible && imageUrl(g.src))
+  const cms = useCms();
+  const gallery = cms.gallery
+    .filter((g) => g.visible && imageUrl(g.src))
     .map((g) =>
       resolve({ ...g, src: imageUrl(g.src), srcSm: imageUrl(g.srcSm) || imageUrl(g.src) }),
     );
@@ -63,7 +64,7 @@ function Gallery() {
               id="gallery.3"
               fallback={"Architectural visualisations of the proposed development."}
             />{" "}
-            {ARTIST_LABEL}.
+            {imageDisclosure(cms.brand)}
           </p>
         </div>
       </section>
@@ -94,7 +95,7 @@ function Gallery() {
             ))}
           </div>
 
-          <MasonryGallery key={theme ?? "all"} images={items} />
+          <MasonryGallery key={theme ?? "all"} images={items} disclosureSettings={cms.brand} />
           <p className="mt-8 text-xs text-muted-foreground">
             <CmsText
               id="gallery.5"

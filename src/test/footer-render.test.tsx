@@ -58,9 +58,21 @@ describe("footer presentation", () => {
       "https://maps.google.com/",
     );
     expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/pages/privacy");
-    expect(screen.getByRole("link", { name: "Project Disclosures" })).toHaveAttribute("href", "/pages/project-disclosures");
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+      "href",
+      "/pages/privacy",
+    );
+    expect(screen.getByRole("link", { name: "Project Disclosures" })).toHaveAttribute(
+      "href",
+      "/pages/project-disclosures",
+    );
     expect(screen.queryByRole("link", { name: "Privacy" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Cookie Policy" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Project disclosure.")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Nothing on this website is a property offer/),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("footer-wordmark")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("contentinfo").querySelector(".aarvana-footer-closing")).not.toBeNull();
   });
 });

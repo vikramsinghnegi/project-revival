@@ -547,3 +547,13 @@
   .aa-stats { grid-template-columns:minmax(0,1fr); }
   .aa-top a { margin-left:0; }
 }
+
+/* Compact semantic text editor and image disclosure controls. */
+.aa-copy-groups { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; min-width:0; }
+.aa-copy-groups .aa-grid > div { min-width:0; }
+.aa-copy-groups .aa-field textarea { min-height:80px; resize:vertical; }
+.aa-copy-groups .aa-compact-settings > .aa-grid { padding-top:12px; }
+.aa-disclosure-settings { min-width:0; }
+.aa-disclosure-preview { position:relative; overflow:hidden; border-radius:7px; background:#11291f; min-height:72px; }
+.aa-disclosure-preview img { width:100%; height:160px; object-fit:contain; }
+.aa-disclosure-preview span { position:absolute; right:8px; bottom:8px; max-width:90%; overflow-wrap:anywhere; background:#11291fdf; color:white; font-size:11px; padding:5px 8px; }

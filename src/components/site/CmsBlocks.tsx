@@ -104,7 +104,7 @@ export function ProjectContent({ slug }: { slug: string }) {
         <section className="section-y">
           <div className="container-site">
             <h2 className="text-4xl">Project gallery</h2>
-            <MasonryGallery images={imgs} />
+            <MasonryGallery images={imgs} disclosureSettings={c.brand} />
           </div>
         </section>
       )}

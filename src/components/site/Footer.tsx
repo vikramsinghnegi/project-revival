@@ -52,8 +52,16 @@ export function Footer() {
   const email = contactEmail(cms.contact.email);
   const map = safeLink(cms.contact.map);
   return (
-    <footer className="aarvana-site-footer bg-forest-deep text-primary-foreground">
-      <div className="container-site grid gap-x-8 gap-y-10 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.8fr)_minmax(0,1fr)_minmax(0,1.25fr)] lg:py-16">
+    <footer className="aarvana-site-footer relative isolate overflow-hidden bg-forest-deep text-primary-foreground">
+      {/* Decorative watermark sits behind the footer without adding height. */}
+      <span
+        data-testid="footer-wordmark"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 select-none whitespace-nowrap text-center font-sans font-bold tracking-[0.02em] text-primary-foreground/[0.045]"
+      >
+        AARVANA
+      </span>
+      <div className="container-site grid gap-x-8 gap-y-8 py-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.8fr)_minmax(0,1fr)_minmax(0,1.25fr)] lg:py-10">
         <div>
           <div
             className={
@@ -210,26 +218,9 @@ export function Footer() {
         )}
       </div>
 
-      <div className="container-site">
-        <div className="border-t border-primary-foreground/12" />
-        <p className="max-w-4xl pt-8 text-xs leading-relaxed text-primary-foreground/55">
-          <span className="text-primary-foreground/80">Project disclosure.</span>{" "}
-          {cms.footer.disclaimer} Nothing on this website is a property offer, booking or legal
-          record.
-        </p>
-      </div>
-
-      {/* Large faded brand name sitting behind the closing line */}
-      <div className="relative isolate overflow-hidden">
-        <span
-          data-testid="footer-wordmark"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 translate-y-[5%] select-none whitespace-nowrap text-center font-sans text-[17.5vw] font-bold leading-none tracking-[0.02em] text-primary-foreground/[0.045]"
-        >
-          AARVANA
-        </span>
-        <div className="container-site pb-7 pt-[9vw]">
-          <div className="flex flex-col gap-3 border-t border-primary-foreground/15 pt-6 text-xs tracking-[0.08em] text-primary-foreground/60 sm:flex-row sm:items-center sm:justify-between">
+      <div className="aarvana-footer-closing">
+        <div className="container-site pb-5 pt-2">
+          <div className="flex flex-col gap-3 border-t border-primary-foreground/15 pt-4 text-xs tracking-[0.08em] text-primary-foreground/60 sm:flex-row sm:items-center sm:justify-between">
             <p>
               {cms.footer.copyright ||
                 "© " +
@@ -239,14 +230,18 @@ export function Footer() {
                   " · LLPIN " +
                   COMPANY.llpin}
             </p>
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <div className="flex flex-wrap gap-x-5 gap-y-2 sm:justify-end">
               {cms.pages
                 .filter(
                   (p) =>
                     p.published &&
-                    ["privacy", "project-disclosures", "terms-and-conditions", "disclaimer", "cookie-policy"].includes(
-                      p.slug,
-                    ),
+                    [
+                      "privacy",
+                      "project-disclosures",
+                      "terms-and-conditions",
+                      "disclaimer",
+                      "cookie-policy",
+                    ].includes(p.slug),
                 )
                 .map((p) => (
                   <a key={p.slug} href={"/pages/" + p.slug}>

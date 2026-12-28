@@ -1,6 +1,7 @@
 import { imageSrcSet } from "@/lib/image-url";
-import { usePhoto } from "@/hooks/use-cms";
+import { useCms, usePhoto } from "@/hooks/use-cms";
 import { ARTIST_LABEL } from "@/lib/site";
+import { imageDisclosure } from "@/lib/image-disclosure";
 import { ProgressiveImage } from "./ProgressiveImage";
 import { cn } from "@/lib/utils";
 
@@ -13,10 +14,14 @@ interface PhotoSource {
 export function ArtistLabel({
   className,
   text = ARTIST_LABEL,
+  imageSrc,
 }: {
   className?: string;
   text?: string;
+  imageSrc?: string | undefined;
 }) {
+  const disclosure = imageDisclosure(useCms().brand, imageSrc, text);
+  if (!disclosure) return null;
   return (
     <span
       className={cn(
@@ -24,7 +29,7 @@ export function ArtistLabel({
         className,
       )}
     >
-      {text}
+      {disclosure}
     </span>
   );
 }
@@ -73,7 +78,9 @@ export function Photo({
           imgClassName,
         )}
       />
-      {label ? <ArtistLabel {...(labelText ? { text: labelText } : {})} /> : null}
+      {label ? (
+        <ArtistLabel imageSrc={image.src} {...(labelText ? { text: labelText } : {})} />
+      ) : null}
     </figure>
   );
 }

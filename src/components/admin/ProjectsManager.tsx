@@ -228,7 +228,7 @@ function ProjectEditor({
             onBusy={setUploading}
           />
           <Help id="p-image-help" error={errors.imageUrl}>
-            Shown with the label "Artist impression • Proposed development".
+            Image labels can be managed under Brand → Image disclosure settings.
           </Help>
         </div>
         <div className="sm:col-span-2">

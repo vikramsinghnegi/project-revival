@@ -5,7 +5,7 @@ import { safeImage, safeLink } from "@/lib/cms";
 import { ArrowDown, ArrowRight } from "lucide-react";
 
 import { IMAGES } from "@/lib/images";
-import { ARTIST_LABEL } from "@/lib/site";
+import { imageDisclosure } from "@/lib/image-disclosure";
 
 import { btn } from "./styles";
 
@@ -31,6 +31,11 @@ export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
         : safeImage(c.image)) || original.src;
   const hero = { ...original, src: image, srcSm: image === original.src ? original.srcSm : image };
   const mobileImage = safeImage(c.mobile);
+  const desktopDisclosure = imageDisclosure(cms.brand, videoUrl || hero.src);
+  const mobileDisclosure = imageDisclosure(cms.brand, videoUrl || mobileImage || hero.src);
+  const separateDisclosure = desktopDisclosure !== mobileDisclosure;
+  const badge =
+    "absolute right-3 top-3 max-w-[85%] text-right bg-forest-deep/70 sm:right-4 sm:top-4 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground backdrop-blur-sm";
   return (
     <section className="aarvana-home-hero relative isolate flex min-h-[max(32rem,calc(100svh-5rem))] items-end overflow-hidden bg-forest-deep lg:min-h-[max(36rem,calc(100svh-5rem))]">
       <picture className="absolute inset-0 -z-30 block h-full w-full">
@@ -116,9 +121,14 @@ export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
           <ArrowDown className="size-4 shrink-0" aria-hidden="true" />
         </a>
       )}
-      <span className="absolute right-3 top-3 max-w-[85%] text-right bg-forest-deep/70 sm:right-4 sm:top-4 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground backdrop-blur-sm">
-        {ARTIST_LABEL}
-      </span>
+      {desktopDisclosure && (
+        <span className={badge + (separateDisclosure ? " hidden md:block" : "")}>
+          {desktopDisclosure}
+        </span>
+      )}
+      {separateDisclosure && mobileDisclosure && (
+        <span className={badge + " md:hidden"}>{mobileDisclosure}</span>
+      )}
     </section>
   );
 }

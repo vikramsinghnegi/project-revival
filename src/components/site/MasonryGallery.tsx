@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { type GalleryItem } from "@/lib/cms";
 import { imageSrcSet } from "@/lib/image-url";
-import { ARTIST_LABEL } from "@/lib/site";
+import { imageDisclosure, type ImageDisclosureSettings } from "@/lib/image-disclosure";
 import { ProgressiveImage } from "./ProgressiveImage";
 
 export function stepGalleryIndex(index: number, direction: -1 | 1, length: number) {
@@ -21,7 +21,13 @@ export function stepGalleryIndex(index: number, direction: -1 | 1, length: numbe
 const ratios = ["4 / 3", "3 / 4", "16 / 10", "5 / 4"];
 const control = "aarvana-lightbox-control";
 
-export function MasonryGallery({ images }: { images: GalleryItem[] }) {
+export function MasonryGallery({
+  images,
+  disclosureSettings,
+}: {
+  images: GalleryItem[];
+  disclosureSettings?: ImageDisclosureSettings;
+}) {
   const [selected, setSelected] = useState<string | null>(null);
   const index = images.findIndex((image) => image.id === selected);
   const current = index >= 0 ? images[index] : undefined;
@@ -167,7 +173,9 @@ export function MasonryGallery({ images }: { images: GalleryItem[] }) {
                 <span className="block text-sm">
                   {index + 1} / {images.length}
                 </span>
-                <span>{ARTIST_LABEL}</span>
+                {current && imageDisclosure(disclosureSettings, current.src) && (
+                  <span>{imageDisclosure(disclosureSettings, current.src)}</span>
+                )}
               </DialogDescription>
               <button
                 type="button"

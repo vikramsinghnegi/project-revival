@@ -37,7 +37,7 @@ export function ProjectCard({
               height={941}
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none"
             />
-            <span className="aarvana-card-disclosure">{disclosure}</span>
+            {disclosure && <span className="aarvana-card-disclosure">{disclosure}</span>}
           </>
         ) : (
           <div className="aarvana-card-no-image">Project visuals to be announced</div>
