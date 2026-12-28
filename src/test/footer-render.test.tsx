@@ -58,6 +58,7 @@ describe("footer presentation", () => {
       "https://maps.google.com/",
     );
     expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("href", "/blog");
     expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
       "href",
       "/pages/privacy",

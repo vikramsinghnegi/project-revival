@@ -57,16 +57,19 @@ export default {
           import("./lib/projects.server"),
         ]);
         const [cms, projects] = await Promise.all([readCms(), readProjects()]);
+        const { isJournal, publishedJournal, journalUrl } = await import("./lib/journal");
+        const journal = publishedJournal(cms.pages);
         const paths = [
           "/",
           "/about",
           "/gallery",
           "/contact",
           "/privacy",
+          ...(journal.length ? ["/blog", ...journal.map((p) => journalUrl(p.slug))] : []),
           ...(cms.dharkot.visible ? ["/projects/dharkot-ridge"] : []),
           ...projects.map((p) => "/projects/" + encodeURIComponent(p.slug)),
           ...cms.pages
-            .filter((p) => p.published)
+            .filter((p) => !isJournal(p) && p.published)
             .map((p) => "/pages/" + encodeURIComponent(p.slug)),
         ];
         const escape = (v: string) =>

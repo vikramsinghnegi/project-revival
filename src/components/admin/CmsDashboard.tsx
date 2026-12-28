@@ -1,3 +1,5 @@
+import { JournalManager } from "./JournalManager";
+import { isJournal, journalError } from "@/lib/journal";
 import { ProjectWorkspaceEditor } from "./ProjectWorkspaceEditor";
 import { workspaceInvalidLinks } from "@/lib/project-workspace";
 import { useState, useEffect, type ReactNode } from "react";
@@ -96,6 +98,7 @@ const entries = [
   ["Upcoming Projects", Building2],
   ["Regional Developments", MapPin],
   ["Pages", FileText],
+  ["Blog Management", FileText],
   ["Gallery", Images],
   ["Media Library", FolderOpen],
   ["Header & Navigation", Menu],
@@ -198,6 +201,13 @@ function useEditor<K extends keyof Cms>(key: K, source: Cms, refresh: () => Prom
   const serialized = JSON.stringify(source[key]);
   useEffect(() => setValue(JSON.parse(serialized) as Cms[K]), [serialized, key]);
   const save = async (publish: boolean) => {
+    if (publish && key === "pages") {
+      const error = journalError(value as Cms["pages"]);
+      if (error) {
+        toast.error(error);
+        return;
+      }
+    }
     if (publish && invalidCmsImages(key, value)) {
       toast.error(
         "Check image URLs before publishing. Use a direct HTTPS link or a site image path.",
@@ -1848,7 +1858,7 @@ export function PagesEditor({
   return (
     <Panel
       title={legal ? "Legal pages" : "Custom pages"}
-      desc="Create or edit pages here. Save draft keeps changes private; Publish changes applies the entire page list. Existing built-in routes stay unchanged."
+      desc="Create or edit pages here. Save draft keeps changes private; Publish changes applies the entire page list. Existing built-in routes stay unchanged. Journal records are managed separately under Blog Management; shared publishing also applies marked journal edits."
     >
       <div className="aa-controls">
         <select
@@ -1858,12 +1868,15 @@ export function PagesEditor({
           onChange={(x) => setSelected(x.target.value === "" ? null : Number(x.target.value))}
         >
           <option value="">Choose page</option>
-          {e.value.map((x, i) => (
-            <option key={i} value={i}>
-              {x.title || x.slug || "Untitled page"} —{" "}
-              {x.published ? "Published on next publish" : "Unpublished"}
-            </option>
-          ))}
+          {e.value.map(
+            (x, i) =>
+              !isJournal(x) && (
+                <option key={i} value={i}>
+                  {x.title || x.slug || "Untitled page"} —{" "}
+                  {x.published ? "Published on next publish" : "Unpublished"}
+                </option>
+              ),
+          )}
         </select>
         <Button disabled={uploading} onClick={add}>
           <Plus size={15} /> Add page
@@ -2651,6 +2664,7 @@ export function CmsDashboard({
           )}
           {!unavailable && (
             <>
+              {tab === "Blog Management" && <JournalManager source={source} refresh={refresh} />}
               {tab === "Pages" && (
                 <>
                   <PagesEditor source={source} refresh={refresh} />

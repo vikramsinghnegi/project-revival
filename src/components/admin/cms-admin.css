@@ -581,3 +581,24 @@
   margin: 0;
   min-inline-size: 0;
 }
+
+/* Journal management — compact list with one editor open at a time. */
+.aa-journal-admin,.aa-journal-admin-main,.aa-journal-editor,.aa-journal-section-list {display:grid;gap:14px;min-width:0;}
+.aa-journal-admin-main {border:0;padding:0;margin:0;min-inline-size:0;}
+.aa-journal-admin-heading,.aa-journal-admin-pages,.aa-journal-save {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.aa-journal-stat-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:8px;}
+.aa-journal-stat-grid>div {border:1px solid var(--aa-border,#d9d9cb);border-radius:10px;background:#f5f3ec;padding:12px;display:grid;gap:4px;}
+.aa-journal-stat-grid span {font-size:.78rem;color:#59675e;}
+.aa-journal-stat-grid strong {font-size:1.5rem;color:#123429;}
+.aa-journal-admin-filters {display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:10px;}
+.aa-journal-admin-list {display:grid;gap:6px;}
+.aa-journal-admin-row {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px;border:1px solid #dcded2;border-radius:9px;background:white;min-width:0;}
+.aa-journal-admin-row strong {overflow-wrap:anywhere;font-size:.9rem;}
+.aa-journal-admin-row p {margin:3px 0 0;}
+.aa-journal-category-editor {display:grid;gap:6px;}
+.aa-journal-category-row {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;border-bottom:1px solid #e6e5de;padding:4px 0;}
+.aa-journal-editor {scroll-margin-top:5rem;}
+.aa-journal-section-list>.aa-card {display:grid;gap:8px;}
+.aa-journal-save {border-top:1px solid #dcded2;padding-top:12px;}
+.aa-journal-save>div:first-child {flex:1;min-width:220px;}
+@media(max-width:740px){.aa-journal-admin-filters{grid-template-columns:1fr;}.aa-journal-admin-row{grid-template-columns:auto minmax(0,1fr);}.aa-journal-admin-row>.aa-controls{grid-column:2;}.aa-journal-admin-row .aa-button{min-width:0;}.aa-journal-save>div:first-child{min-width:0;flex-basis:100%;}}

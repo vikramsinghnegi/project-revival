@@ -1,3 +1,4 @@
+import { isJournal } from "@/lib/journal";
 import { getRegionalSettings, regionalPageSlug, visibleDevelopments } from "@/lib/home-growth";
 import { useCms, usePhoto } from "@/hooks/use-cms";
 import { safeImage, safeLink } from "@/lib/cms";
@@ -93,7 +94,7 @@ export function Header() {
         ]
       : []),
     ...cms.pages
-      .filter((p) => p.published && p.navigation)
+      .filter((p) => !isJournal(p) && p.published && p.navigation)
       .map((p) => ({ label: p.title, url: "/pages/" + p.slug, enabled: true })),
   ].filter((l) => l.enabled);
   const [dropdown, setDropdown] = useState(false);

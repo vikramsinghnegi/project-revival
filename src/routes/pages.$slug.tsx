@@ -1,3 +1,4 @@
+import { isJournal } from "@/lib/journal";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { cmsQuery } from "@/lib/cms.functions";
 import { useCms } from "@/hooks/use-cms";
@@ -8,7 +9,7 @@ import { isLegalPage, LegalDocument } from "@/components/site/LegalDocument";
 export const Route = createFileRoute("/pages/$slug")({
   loader: async ({ context, params }) => {
     const c = await context.queryClient.ensureQueryData(cmsQuery);
-    const page = c.pages.find((p) => p.published && p.slug === params.slug);
+    const page = c.pages.find((p) => !isJournal(p) && p.published && p.slug === params.slug);
     const regional = getRegionalSettings(c.homeBlocks);
     if (!page && params.slug === regionalPageSlug(c.pages) && visibleDevelopments(regional).length)
       return { regional, page: null };
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/pages/$slug")({
 function PageComponent() {
   const { slug } = Route.useParams();
   const cms = useCms();
-  const page = cms.pages.find((p) => p.published && p.slug === slug);
+  const page = cms.pages.find((p) => !isJournal(p) && p.published && p.slug === slug);
   const regional = getRegionalSettings(cms.homeBlocks);
   if (!page && slug === regionalPageSlug(cms.pages) && visibleDevelopments(regional).length)
     return <RegionalDevelopments settings={regional} slug={slug} full />;

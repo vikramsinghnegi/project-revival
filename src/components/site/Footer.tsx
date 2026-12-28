@@ -1,3 +1,4 @@
+import { isJournal, journalSettings } from "@/lib/journal";
 import { useCms } from "@/hooks/use-cms";
 import { safeImage, safeLink } from "@/lib/cms";
 import { Link } from "@tanstack/react-router";
@@ -95,6 +96,16 @@ export function Footer() {
                   </a>
                 </li>
               ))}
+            {journalSettings(cms.pages).footer !== false &&
+              !cms.footerLinks.some(
+                (l) => l.enabled && (l.url === "/blog" || l.url === "/blog/"),
+              ) && (
+                <li>
+                  <a href="/blog" className={link}>
+                    Journal
+                  </a>
+                </li>
+              )}
           </ul>
         </div>
 
@@ -234,6 +245,7 @@ export function Footer() {
               {cms.pages
                 .filter(
                   (p) =>
+                    !isJournal(p) &&
                     p.published &&
                     [
                       "privacy",

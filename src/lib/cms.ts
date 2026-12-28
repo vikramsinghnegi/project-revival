@@ -1,3 +1,4 @@
+import type { JournalMetadata } from "./journal";
 import { workspaceImages, type ProjectWorkspace } from "./project-workspace";
 import type { ImageDisclosureOverride } from "./image-disclosure";
 import type { RegionalDevelopment } from "./home-growth";
@@ -56,6 +57,7 @@ export type Popup = {
   enquiry: boolean;
 };
 export type Page = {
+  journal?: JournalMetadata;
   slug: string;
   title: string;
   description: string;
@@ -295,7 +297,7 @@ export function invalidCmsImages<K extends keyof Cms>(key: K, data: Cms[K]): boo
       ]);
       break;
     case "pages":
-      urls = (value as Page[]).flatMap((p) => blockImages(p.blocks ?? []));
+      urls = (value as Page[]).flatMap((p) => [...blockImages(p.blocks ?? []), p.journal?.image]);
       break;
     case "gallery":
       urls = (value as GalleryItem[]).flatMap((g) => [g.src, g.srcSm]);
