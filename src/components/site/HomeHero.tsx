@@ -66,7 +66,7 @@ export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
         />
       )}
       <div className="container-site pb-16 md:pb-24">
-        <div className="fade-up max-w-4xl">
+        <div className="fade-up aarvana-hero-copy max-w-4xl">
           <p className="eyebrow flex items-center gap-4 text-gold">
             <span className="gold-rule w-10" aria-hidden="true" />
             {c.eyebrow}

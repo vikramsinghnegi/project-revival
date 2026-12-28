@@ -100,7 +100,7 @@ function UpcomingCard({
     <Link
       to="/projects/$slug"
       params={{ slug: project.slug }}
-      className={`group relative isolate flex h-full flex-col justify-between gap-10 overflow-hidden bg-primary p-7 text-primary-foreground md:p-10 ${compact ? "min-h-[18rem]" : "min-h-[26rem]"}`}
+      className={`aarvana-project-card group relative isolate flex h-full flex-col justify-between gap-10 overflow-hidden bg-primary p-7 text-primary-foreground md:p-10 ${compact ? "min-h-[18rem]" : "min-h-[26rem]"}`}
     >
       {project.imageUrl ? (
         <>
@@ -197,7 +197,7 @@ function Index() {
               <Reveal delay={120} className="relative pb-14 pl-0 sm:pl-10">
                 <Photo
                   image={IMAGES.balconyDawn}
-                  className="aspect-[4/5] shadow-soft"
+                  className="aarvana-parallax aspect-[4/5] shadow-soft"
                   imgClassName="object-[70%_center]"
                 />
                 <Photo
@@ -241,7 +241,7 @@ function Index() {
                   <Reveal>
                     <Link
                       to="/projects/dharkot-ridge"
-                      className="group relative block overflow-hidden bg-primary"
+                      className="aarvana-project-card group relative block overflow-hidden bg-primary"
                     >
                       <Photo
                         image={IMAGES.villasGolden}

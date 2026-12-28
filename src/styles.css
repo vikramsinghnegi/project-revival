@@ -320,3 +320,158 @@
     transform: scale(1.9);
   }
 }
+
+/* Public presentation only. Native touch, anchor and history scrolling stay intact. */
+.aarvana-motion {
+  pointer-events: none;
+}
+.aarvana-scroll-progress,
+.aarvana-scroll-ruler,
+.aarvana-cursor {
+  pointer-events: none;
+  position: fixed;
+  display: none;
+}
+html[data-aarvana-motion] .aarvana-scroll-progress {
+  display: block;
+  z-index: 61;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold-ink), var(--gold));
+  transform: scaleX(var(--aarvana-progress, 0));
+  transform-origin: left;
+}
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  html[data-aarvana-motion] .aarvana-scroll-ruler {
+    display: block;
+    z-index: 40;
+    right: 10px;
+    top: 30%;
+    width: 12px;
+    height: 40%;
+    max-height: 320px;
+    opacity: 0.8;
+    background: repeating-linear-gradient(to bottom, var(--gold) 0 1px, transparent 1px 9px);
+    mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+  }
+  .aarvana-scroll-ruler > span {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100%;
+    background: repeating-linear-gradient(to bottom, var(--gold-ink) 0 1px, transparent 1px 9px);
+    clip-path: inset(0 0 calc((1 - var(--aarvana-progress, 0)) * 100%) 0);
+  }
+  .aarvana-scroll-ruler::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--aarvana-progress, 0) * 100%);
+    right: 0;
+    width: 17px;
+    height: 2px;
+    background: var(--gold);
+    box-shadow: 0 0 6px var(--gold-ink);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-aarvana-motion] .aarvana-cursor {
+    display: block;
+    z-index: 62;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+  html[data-aarvana-motion] .aarvana-cursor[data-visible] {
+    opacity: 1;
+  }
+  .aarvana-cursor > span {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--gold);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--forest-deep) 23%, transparent);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 220ms ease, height 220ms ease, background-color 220ms ease;
+  }
+  .aarvana-cursor[data-interactive] > span {
+    width: 48px;
+    height: 48px;
+    background-color: color-mix(in oklab, var(--gold) 15%, transparent);
+  }
+  html[data-aarvana-motion] .aarvana-project-card {
+    transition: box-shadow 450ms ease, translate 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html[data-aarvana-motion] .aarvana-project-card:hover,
+  html[data-aarvana-motion] .aarvana-project-card:focus-visible {
+    translate: 0 -4px;
+    box-shadow: 0 18px 40px -22px var(--forest-deep), 0 0 0 1px var(--gold);
+  }
+}
+html[data-aarvana-motion] .reveal-anim {
+  transition-duration: 850ms;
+}
+html[data-aarvana-motion] .reveal-hidden {
+  transform: translateY(22px);
+}
+/* Focused content must be immediately readable, including keyboard navigation. */
+html[data-aarvana-motion] .reveal-hidden:focus-within {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aarvana-hero-copy > h1,
+  .aarvana-hero-copy > p,
+  .aarvana-hero-copy > div {
+    animation: aarvana-editorial-in 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .aarvana-hero-copy > h1 { animation-delay: 80ms; }
+  .aarvana-hero-copy > p:nth-of-type(2) { animation-delay: 160ms; }
+  .aarvana-hero-copy > div { animation-delay: 230ms; }
+  html[data-aarvana-motion] .aarvana-revealed > h2,
+  html[data-aarvana-motion] .aarvana-revealed > div > h2 {
+    animation: aarvana-editorial-in 780ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-aarvana-motion] .aarvana-revealed > figure,
+  html[data-aarvana-motion] .aarvana-revealed > a > figure {
+    animation: aarvana-image-reveal 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes aarvana-image-reveal {
+  from { clip-path: inset(5% 0 5% 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes aarvana-editorial-in {
+  from { translate: 0 12px; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+/* Progressive enhancement: no JS scroll loop, no fallback that hides the image. */
+@supports (animation-timeline: view()) and (view-timeline-name: --aarvana-photo) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    html[data-aarvana-motion] .aarvana-parallax {
+      view-timeline-name: --aarvana-photo;
+      view-timeline-axis: block;
+    }
+    html[data-aarvana-motion] .aarvana-parallax > img {
+      animation: aarvana-image-drift linear both;
+      animation-timeline: --aarvana-photo;
+      animation-range: entry 0% exit 100%;
+      scale: 1.09;
+    }
+  }
+}
+@keyframes aarvana-image-drift {
+  from { translate: 0 -3%; }
+  to { translate: 0 3%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.aarvana-motion) { scroll-behavior: auto; }
+  .aarvana-motion { display: none; }
+  .reveal-hidden { opacity: 1; transform: none; }
+  .reveal-anim { transition: none; }
+}

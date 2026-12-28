@@ -19,6 +19,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { cmsQuery } from "@/lib/cms.functions";
 import { PublicCmsExtras } from "@/components/site/PublicCmsExtras";
+import { PublicMotion } from "@/components/site/PublicMotion";
 import { projectsQuery } from "@/lib/projects.functions";
 
 function NotFoundComponent() {
@@ -148,7 +149,8 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const isAdmin = useRouterState({ select: (s) => s.location.pathname.startsWith("/admin") });
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAdmin = pathname.startsWith("/admin");
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
@@ -169,6 +171,7 @@ function RootComponent() {
         Skip to content
       </a>
       {!isAdmin && <Header />}
+      {!isAdmin && !pathname.startsWith("/auth") && <PublicMotion pathname={pathname} />}
       <main id="main">
         <Outlet />
       </main>
