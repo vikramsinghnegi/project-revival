@@ -344,7 +344,7 @@ export function ConnectivityMap({ className }: { className?: string }) {
               setRun((n) => n + 1);
               setPhase("play");
             }}
-            className="absolute left-3 top-3 inline-flex cursor-pointer items-center gap-2 bg-forest-deep/70 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/85 backdrop-blur-sm transition-colors hover:text-gold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
+            className="absolute left-3 top-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-forest-deep/70 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/85 backdrop-blur-sm transition-colors hover:text-gold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             Replay

@@ -59,7 +59,7 @@ export const Route = createFileRoute("/")({
       <button
         type="button"
         onClick={reset}
-        className="eyebrow mt-8 bg-primary px-7 py-4 text-primary-foreground"
+        className="eyebrow mt-8 rounded-full bg-primary px-7 py-4 text-primary-foreground"
       >
         <CmsText id="index.1" fallback={"Try again"} />
       </button>

@@ -199,7 +199,7 @@ function Gallery() {
               </>
             ) : null}
             <DialogClose
-              className="absolute right-4 top-4 inline-flex size-11 cursor-pointer items-center justify-center border border-primary-foreground/30 text-primary-foreground transition-colors hover:bg-primary-foreground hover:text-primary"
+              className="absolute right-4 top-4 inline-flex size-11 cursor-pointer rounded-full items-center justify-center border border-primary-foreground/30 text-primary-foreground transition-colors hover:bg-primary-foreground hover:text-primary"
               aria-label="Close"
             >
               <X className="size-5" aria-hidden="true" />
@@ -207,7 +207,7 @@ function Gallery() {
             <button
               type="button"
               onClick={() => step(-1)}
-              className="absolute left-3 top-1/2 inline-flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-primary-foreground/30 text-primary-foreground transition-colors hover:bg-primary-foreground hover:text-primary md:left-6"
+              className="absolute left-3 top-1/2 inline-flex size-11 -translate-y-1/2 cursor-pointer rounded-full items-center justify-center border border-primary-foreground/30 text-primary-foreground transition-colors hover:bg-primary-foreground hover:text-primary md:left-6"
               aria-label="Previous image"
             >
               <ChevronLeft className="size-5" aria-hidden="true" />
@@ -215,7 +215,7 @@ function Gallery() {
             <button
               type="button"
               onClick={() => step(1)}
-              className="absolute right-3 top-1/2 inline-flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-primary-foreground/30 text-primary-foreground transition-colors hover:bg-primary-foreground hover:text-primary md:right-6"
+              className="absolute right-3 top-1/2 inline-flex size-11 -translate-y-1/2 cursor-pointer rounded-full items-center justify-center border border-primary-foreground/30 text-primary-foreground transition-colors hover:bg-primary-foreground hover:text-primary md:right-6"
               aria-label="Next image"
             >
               <ChevronRight className="size-5" aria-hidden="true" />

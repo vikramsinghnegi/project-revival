@@ -1,7 +1,7 @@
 import { useCms, usePhoto } from "@/hooks/use-cms";
 import { safeImage, safeLink } from "@/lib/cms";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, Menu } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -146,17 +146,21 @@ export function Header() {
         <div className="flex shrink-0 items-center gap-3">
           <a
             href={safeLink(cms.header.url) || "/contact"}
-            className={`${btn.primary} hidden px-6 py-3.5 sm:inline-flex`}
+            className={`${btn.primary} px-6 py-3.5 max-md:hidden`}
           >
             {cms.header.button}
           </a>
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
-              className="inline-flex size-11 cursor-pointer items-center justify-center border border-border text-primary transition-colors hover:bg-secondary lg:hidden"
+              className="group inline-flex size-12 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground ring-1 ring-gold/70 ring-offset-[3px] ring-offset-background transition-colors duration-300 hover:bg-forest-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
               aria-label="Open menu"
             >
-              <Menu className="size-5" aria-hidden="true" />
+              <span className="flex w-5 flex-col items-end gap-[5px]" aria-hidden="true">
+                <span className="h-[1.5px] w-5 rounded-full bg-current transition-all duration-300 group-hover:w-3" />
+                <span className="h-[1.5px] w-3 rounded-full bg-gold transition-all duration-300 group-hover:w-5" />
+                <span className="h-[1.5px] w-4 rounded-full bg-current transition-all duration-300 group-hover:w-5" />
+              </span>
             </SheetTrigger>
             <SheetContent
               side="right"
