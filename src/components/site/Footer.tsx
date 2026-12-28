@@ -164,9 +164,6 @@ export function Footer() {
                     {p.title}
                   </a>
                 ))}
-              <Link to="/admin" className="transition-colors hover:text-gold">
-                Admin
-              </Link>
             </div>
           </div>
         </div>
