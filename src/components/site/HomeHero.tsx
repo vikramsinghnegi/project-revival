@@ -1,3 +1,4 @@
+import { imageSrcSet } from "@/lib/image-url";
 import { useEffect, useState } from "react";
 import { useCms, usePhoto } from "@/hooks/use-cms";
 import { safeImage, safeLink } from "@/lib/cms";
@@ -12,7 +13,7 @@ export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
   const cms = useCms();
   const c = cms.hero;
   const original = usePhoto()(IMAGES.villasSunrise);
-  const slides = c.slides.filter((s) => safeImage(s));
+  const slides = c.slides.map(safeImage).filter(Boolean);
   const [slide, setSlide] = useState(0);
   useEffect(() => {
     if (videoUrl || slides.length < 2) return;
@@ -23,8 +24,11 @@ export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
     return () => clearInterval(t);
   }, [videoUrl, slides.length, c.seconds]);
   const image =
-    (!videoUrl && slides.length ? slides[slide % slides.length] : safeImage(c.image)) ||
-    original.src;
+    (!videoUrl && slides.length
+      ? slides[slide % slides.length]
+      : c.image === IMAGES.villasSunrise.src
+        ? original.src
+        : safeImage(c.image)) || original.src;
   const hero = { ...original, src: image, srcSm: image === original.src ? original.srcSm : image };
   const mobileImage = safeImage(c.mobile);
   return (
@@ -33,7 +37,7 @@ export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
         {mobileImage && <source media="(max-width: 767px)" srcSet={mobileImage} />}
         <img
           src={hero.src}
-          srcSet={`${hero.srcSm} 960w, ${hero.src} 1672w`}
+          srcSet={imageSrcSet(hero.src, hero.srcSm)}
           sizes="100vw"
           alt={hero.alt}
           width={1672}

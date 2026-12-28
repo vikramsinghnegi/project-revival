@@ -1,3 +1,4 @@
+import { MediaImageField } from "./MediaImageField";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, EyeOff, Pencil, Plus, Trash2, Copy, ArrowUp, ArrowDown } from "lucide-react";
@@ -94,6 +95,7 @@ function ProjectEditor({
   const media = useQuery({ queryKey: ["admin-cms"], queryFn: readAdminCms, retry: false });
   const [form, setForm] = useState<ProjectForm>(row ? toForm(row) : EMPTY);
   const [errors, setErrors] = useState<ProjectFormErrors>({});
+  const [uploading, setUploading] = useState(false);
 
   function set<K extends keyof ProjectForm>(key: K, value: ProjectForm[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -149,6 +151,7 @@ function ProjectEditor({
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (uploading) return;
     const built = buildProjectRow(form);
     if (!built.ok) {
       setErrors(built.errors);
@@ -216,36 +219,14 @@ function ProjectEditor({
           </Help>
         </div>
         <div>
-          <Label htmlFor="p-image" className={labelCls}>
-            Image link (optional)
-          </Label>
-          <Input
-            id="p-image"
-            type="url"
-            inputMode="url"
-            placeholder="https://…/image.jpg"
+          <MediaImageField
+            label="Project image (optional)"
             value={form.imageUrl}
-            maxLength={500}
-            onChange={(e) => set("imageUrl", e.target.value)}
-            aria-invalid={Boolean(errors.imageUrl)}
-            aria-describedby="p-image-help"
-            className={cn(fieldCls, "h-12")}
+            onChange={(x) => set("imageUrl", x)}
+            media={media.data?.current.media ?? []}
+            folder="Projects"
+            onBusy={setUploading}
           />
-          <select
-            className="mt-2 w-full border border-border p-2"
-            aria-label="Choose project image from media library"
-            value=""
-            onChange={(e) => set("imageUrl", e.target.value)}
-          >
-            <option value="">Select uploaded image</option>
-            {media.data?.current.media
-              .filter((m) => m.type.startsWith("image"))
-              .map((m) => (
-                <option key={m.id} value={m.url}>
-                  {m.name}
-                </option>
-              ))}
-          </select>
           <Help id="p-image-help" error={errors.imageUrl}>
             Shown with the label "Artist impression • Proposed development".
           </Help>
@@ -335,7 +316,7 @@ function ProjectEditor({
       </div>
 
       <div className="mt-8 flex flex-wrap gap-4">
-        <button type="submit" disabled={save.isPending} className={btn.primary}>
+        <button type="submit" disabled={save.isPending || uploading} className={btn.primary}>
           {save.isPending ? "Saving…" : row ? "Save project" : "Add project"}
         </button>
         <button type="button" onClick={onDone} className={btn.outline}>

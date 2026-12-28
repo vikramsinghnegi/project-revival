@@ -41,6 +41,7 @@ import {
   newProjectExtra,
   safeLink,
   safeImage,
+  invalidCmsImages,
   type Cms,
   type Block,
   type GalleryItem,
@@ -60,9 +61,10 @@ import {
 } from "@/lib/home-faq";
 import { IMAGES, GALLERY_THEMES, LOGO_URL, EMBLEM_URL } from "@/lib/images";
 import { BrandLogo, logoHeight } from "@/components/site/BrandLogo";
-import { db, ensure, readAdminCms, saveCms, uploadMedia } from "@/lib/cms-admin";
+import { db, ensure, readAdminCms, saveCms, uploadMedia, registerMedia } from "@/lib/cms-admin";
 import { cmsQuery } from "@/lib/cms.functions";
 import { socialUrl, socialPlatforms } from "@/lib/footer-contact";
+import { MediaImageField, usePendingMediaUpload } from "./MediaImageField";
 import "./cms-admin.css";
 
 const entries = [
@@ -138,12 +140,13 @@ function Button({
   primary?: boolean;
   disabled?: boolean;
 }) {
+  const uploading = usePendingMediaUpload();
   return (
     <button
       type="button"
       className={primary ? "aa-button aa-primary" : "aa-button"}
       onClick={onClick}
-      disabled={disabled}
+      disabled={disabled || uploading}
     >
       {children}
     </button>
@@ -171,6 +174,12 @@ function useEditor<K extends keyof Cms>(key: K, source: Cms, refresh: () => Prom
   const serialized = JSON.stringify(source[key]);
   useEffect(() => setValue(JSON.parse(serialized) as Cms[K]), [serialized, key]);
   const save = async (publish: boolean) => {
+    if (publish && invalidCmsImages(key, value)) {
+      toast.error(
+        "Check image URLs before publishing. Use a direct HTTPS link or a site image path.",
+      );
+      return;
+    }
     setBusy(true);
     try {
       await saveCms(key, value, publish);
@@ -185,13 +194,14 @@ function useEditor<K extends keyof Cms>(key: K, source: Cms, refresh: () => Prom
   return { value, setValue, save, busy };
 }
 function Actions({ save, busy }: { save: (p: boolean) => void; busy: boolean }) {
+  const uploading = usePendingMediaUpload();
   return (
     <div className="aa-actions">
-      <Button disabled={busy} onClick={() => save(false)}>
+      <Button disabled={busy || uploading} onClick={() => save(false)}>
         <Save size={15} /> Save draft
       </Button>
-      <Button disabled={busy} primary onClick={() => save(true)}>
-        {busy ? "Saving…" : "Publish changes"}
+      <Button disabled={busy || uploading} primary onClick={() => save(true)}>
+        {uploading ? "Uploading image…" : busy ? "Saving…" : "Publish changes"}
       </Button>
     </div>
   );
@@ -209,6 +219,8 @@ function AssetField({
   media: Media[];
   kind?: string;
 }) {
+  if (kind === "image")
+    return <MediaImageField label={label} value={value ?? ""} onChange={onChange} media={media} />;
   return (
     <div>
       <Field label={label + " (HTTPS URL)"} value={value} onChange={onChange} />
@@ -226,7 +238,6 @@ function AssetField({
             </option>
           ))}
       </select>
-      {kind === "image" && safeLink(value) && <img className="aa-thumb" src={value} alt={label} />}
     </div>
   );
 }
@@ -235,6 +246,7 @@ function BrandEditor({ source, refresh }: { source: Cms; refresh: () => Promise<
   const brand = { ...initialCms.brand, ...e.value };
   const [uploading, setUploading] = useState("");
   const [newMedia, setNewMedia] = useState<Media[]>([]);
+  const [imageErrors, setImageErrors] = useState<Record<string, string>>({});
   const patch = (change: Partial<Cms["brand"]>) => e.setValue((old) => ({ ...old, ...change }));
   const assets = [
     ...source.media,
@@ -261,8 +273,7 @@ function BrandEditor({ source, refresh }: { source: Cms; refresh: () => Promise<
         URL.revokeObjectURL(url);
       }
       const item = await uploadMedia(file, "Brand");
-      const latest = await readAdminCms();
-      await saveCms("media", [...latest.current.media, item], false);
+      await registerMedia(item);
       setNewMedia((old) => [...old, item]);
       patch({ [key]: item.url });
       toast.success("Logo uploaded. Publish changes to update the website.");
@@ -317,6 +328,20 @@ function BrandEditor({ source, refresh }: { source: Cms; refresh: () => Promise<
                 />
               </label>
               <Field label="Image URL" value={brand[key]} onChange={(x) => patch({ [key]: x })} />
+              {safeImage(brand[key]) && imageErrors[key] !== brand[key] && (
+                <img
+                  className="sr-only"
+                  key={brand[key]}
+                  src={safeImage(brand[key])}
+                  alt=""
+                  onError={() => setImageErrors((old) => ({ ...old, [key]: brand[key] }))}
+                />
+              )}
+              {imageErrors[key] === brand[key] && (
+                <p className="aa-image-error">
+                  This URL could not load. Upload the image or restore the original.
+                </p>
+              )}
               <select
                 aria-label={"Select " + label + " from library"}
                 value=""
@@ -557,14 +582,26 @@ function CopyEditor({
 }) {
   const e = useEditor("copy", source, refresh);
   const [search, setSearch] = useState("");
+  const [selectedPage, setSelectedPage] = useState("about");
   const fields = COPY_FIELDS.filter(
-    (f) => f.page === page && f.text.toLowerCase().includes(search.toLowerCase()),
+    (f) =>
+      f.page === (page === "built-in" ? selectedPage : page) &&
+      f.text.toLowerCase().includes(search.toLowerCase()),
   );
   return (
     <Panel
       title="Original page content"
       desc="Edit the existing text without changing the page layout. Original values are retained until published."
     >
+      {page === "built-in" && (
+        <label className="aa-field">
+          Existing page
+          <select value={selectedPage} onChange={(e) => setSelectedPage(e.target.value)}>
+            <option value="about">About us</option>
+            <option value="contact">Contact us</option>
+          </select>
+        </label>
+      )}
       <Field label="Find text" value={search} onChange={setSearch} />
       <div className="aa-grid">
         {fields.map((f) => (
@@ -851,7 +888,57 @@ export function HomeBlocks({ source, refresh }: { source: Cms; refresh: () => Pr
     </>
   );
 }
+function HomeBuilder({
+  source,
+  refresh,
+  settings,
+}: {
+  source: Cms;
+  refresh: () => Promise<unknown>;
+  settings: ReactNode;
+}) {
+  const tabs = [
+    "Hero & media",
+    "Page text",
+    "Website photos",
+    "Section layout",
+    "FAQ & extra sections",
+  ] as const;
+  const [active, setActive] = useState<(typeof tabs)[number]>(tabs[0]);
+  return (
+    <div className="aa-builder">
+      <div className="aa-builder-tabs" role="group" aria-label="Homepage editor sections">
+        {tabs.map((t) => (
+          <button key={t} type="button" aria-pressed={active === t} onClick={() => setActive(t)}>
+            {t}
+          </button>
+        ))}
+      </div>
+      <p className="aa-muted">
+        Edit each group, preview its images and publish that group when ready. Switching groups
+        keeps your unsaved edits.
+      </p>
+      <div className="aa-builder-group" hidden={active !== tabs[0]}>
+        <HeroEditor source={source} refresh={refresh} />
+        {settings}
+      </div>
+      <div className="aa-builder-group" hidden={active !== tabs[1]}>
+        <CopyEditor source={source} refresh={refresh} page="index" />
+      </div>
+      <div className="aa-builder-group" hidden={active !== tabs[2]}>
+        <PhotosEditor source={source} refresh={refresh} />
+      </div>
+      <div className="aa-builder-group" hidden={active !== tabs[3]}>
+        <SectionOrder source={source} refresh={refresh} />
+      </div>
+      <div className="aa-builder-group" hidden={active !== tabs[4]}>
+        <HomeBlocks source={source} refresh={refresh} />
+      </div>
+    </div>
+  );
+}
 function HeroEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+  const uploading = usePendingMediaUpload();
   const e = useEditor("hero", source, refresh);
   const v = e.value;
   const patch = (x: Partial<Cms["hero"]>) => e.setValue({ ...v, ...x });
@@ -885,14 +972,55 @@ function HeroEditor({ source, refresh }: { source: Cms; refresh: () => Promise<u
             "secondaryUrl",
           ] as const
         ).map((k) => (
-          <Field key={k} label={k} value={v[k]} onChange={(x) => patch({ [k]: x })} />
+          <Field
+            key={k}
+            label={
+              (
+                {
+                  headline: "Main headline",
+                  accent: "Accent headline",
+                  eyebrow: "Small heading",
+                  text: "Description",
+                  button: "Primary button label",
+                  buttonUrl: "Primary button link",
+                  secondary: "Secondary button label",
+                  secondaryUrl: "Secondary button link",
+                } as Record<string, string>
+              )[k] || k
+            }
+            value={v[k]}
+            onChange={(x) => patch({ [k]: x })}
+          />
         ))}
-        <Field
-          label="Slide URLs (one per line)"
-          type="textarea"
-          value={v.slides.join("\n")}
-          onChange={(x) => patch({ slides: x.split("\n") })}
-        />
+        <div className="aa-wide aa-list">
+          <h3 className="aa-editor-heading">Slideshow images</h3>
+          <p className="aa-muted">
+            In photo mode, slides take priority over the main hero image. Remove all slides to use a
+            single image.
+          </p>
+          {v.slides.map((slide, i) => (
+            <div key={i} className="aa-card">
+              <MediaImageField
+                label={"Slide " + (i + 1)}
+                value={slide}
+                media={source.media}
+                onChange={(x) =>
+                  e.setValue((prev) => ({
+                    ...prev,
+                    slides: prev.slides.map((old, j) => (j === i ? x : old)),
+                  }))
+                }
+              />
+              <Button
+                disabled={uploading}
+                onClick={() => patch({ slides: v.slides.filter((_, j) => j !== i) })}
+              >
+                Remove slide
+              </Button>
+            </div>
+          ))}
+          <Button onClick={() => patch({ slides: [...v.slides, ""] })}>Add slide</Button>
+        </div>
         <Field
           label="Slide duration (seconds)"
           type="number"
@@ -1013,13 +1141,11 @@ function MediaEditor({ source, refresh }: { source: Cms; refresh: () => Promise<
   async function upload(files: FileList | null) {
     if (!files) return;
     setBusy(true);
-    let media = [...source.media];
     try {
       for (let i = 0; i < files.length; i++) {
         setProgress("Uploading " + (i + 1) + " of " + files.length);
         const item = await uploadMedia(files[i]!, folder);
-        media = [...media, item];
-        await saveCms("media", media, false);
+        await registerMedia(item);
       }
       await refresh();
       toast.success("Uploaded to cloud library");
@@ -1116,7 +1242,7 @@ function MediaEditor({ source, refresh }: { source: Cms; refresh: () => Promise<
     </Panel>
   );
 }
-function PagesEditor({
+export function PagesEditor({
   source,
   refresh,
   legal = false,
@@ -1126,13 +1252,19 @@ function PagesEditor({
   legal?: boolean;
 }) {
   const e = useEditor("pages", source, refresh);
-  const legalSlugs = ["privacy", "terms-and-conditions", "disclaimer", "cookie-policy", "project-disclosures"];
-  const [selected, setSelected] = useState<string>("");
-  const p = e.value.find((x) => x.slug === selected);
+  const legalSlugs = [
+    "privacy",
+    "terms-and-conditions",
+    "disclaimer",
+    "cookie-policy",
+    "project-disclosures",
+  ];
+  const [selected, setSelected] = useState<number | null>(null);
+  const uploading = usePendingMediaUpload();
+  const p = selected === null ? undefined : e.value[selected];
   const update = (patch: Partial<Page>) => {
     if (!p) return;
-    e.setValue(e.value.map((x) => (x.slug === p.slug ? { ...x, ...patch } : x)));
-    if (patch.slug !== undefined) setSelected(patch.slug);
+    e.setValue((pages) => pages.map((x, i) => (i === selected ? { ...x, ...patch } : x)));
   };
   const add = () => {
     const slug = legal
@@ -1152,7 +1284,7 @@ function PagesEditor({
         seoDescription: "",
       },
     ]);
-    setSelected(slug);
+    setSelected(e.value.length);
   };
   const valid =
     e.value.every(
@@ -1161,34 +1293,56 @@ function PagesEditor({
   return (
     <Panel
       title={legal ? "Legal pages" : "Custom pages"}
-      desc="Custom pages use /pages/slug. Existing routes remain unchanged."
+      desc="Create or edit pages here. Save draft keeps changes private; Publish changes applies the entire page list. Existing built-in routes stay unchanged."
     >
       <div className="aa-controls">
-        <select value={selected} onChange={(x) => setSelected(x.target.value)}>
+        <select
+          disabled={uploading}
+          aria-label="Choose page"
+          value={selected ?? ""}
+          onChange={(x) => setSelected(x.target.value === "" ? null : Number(x.target.value))}
+        >
           <option value="">Choose page</option>
-          {e.value.map((x) => (
-            <option key={x.slug} value={x.slug}>
-              {x.title || x.slug}
+          {e.value.map((x, i) => (
+            <option key={i} value={i}>
+              {x.title || x.slug || "Untitled page"} —{" "}
+              {x.published ? "Published on next publish" : "Unpublished"}
             </option>
           ))}
         </select>
-        <Button onClick={add}>
+        <Button disabled={uploading} onClick={add}>
           <Plus size={15} /> Add page
         </Button>
       </div>
       {p && (
         <>
+          <div className="aa-page-address">
+            <span>
+              Website address: <code>/pages/{p.slug || "your-page"}</code>
+            </span>
+            {p.published && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug) && (
+              <a href={"/pages/" + p.slug} target="_blank" rel="noreferrer">
+                Open website page <ExternalLink size={13} />
+              </a>
+            )}
+          </div>
           <div className="aa-grid">
             <Field label="Title" value={p.title} onChange={(x) => update({ title: x })} />
-            <Field label="URL slug" value={p.slug} onChange={(x) => update({ slug: x })} />
+            <Field
+              label="URL slug"
+              value={p.slug}
+              onChange={(x) => update({ slug: x.toLowerCase().replace(/\s+/g, "-") })}
+            />
             <Field
               label="Description"
+              type="textarea"
               value={p.description}
               onChange={(x) => update({ description: x })}
             />
             <Field label="SEO title" value={p.seoTitle} onChange={(x) => update({ seoTitle: x })} />
             <Field
               label="SEO description"
+              type="textarea"
               value={p.seoDescription}
               onChange={(x) => update({ seoDescription: x })}
             />
@@ -1203,12 +1357,18 @@ function PagesEditor({
               onChange={(x) => update({ navigation: x })}
             />
           </div>
-          <BlockEditor items={p.blocks} set={(x) => update({ blocks: x })} media={source.media} />
+          <h3 className="aa-editor-heading">Page content sections</h3>
+          <BlockEditor
+            key={selected}
+            items={p.blocks}
+            set={(x) => update({ blocks: x })}
+            media={source.media}
+          />
           <Button
             onClick={() => {
               if (confirm("Delete page?")) {
-                e.setValue(e.value.filter((x) => x.slug !== selected));
-                setSelected("");
+                e.setValue(e.value.filter((_, i) => i !== selected));
+                setSelected(null);
               }
             }}
           >
@@ -1343,6 +1503,7 @@ function ProjectExtras({
   projects: { slug: string; name: string }[];
 }) {
   const e = useEditor("projects", source, refresh);
+  const uploading = usePendingMediaUpload();
   const [slug, setSlug] = useState("dharkot-ridge");
   const v = e.value[slug] ?? newProjectExtra();
   const patch = (x: Partial<typeof v>) => e.setValue({ ...e.value, [slug]: { ...v, ...x } });
@@ -1351,7 +1512,7 @@ function ProjectExtras({
       title="Extended project content"
       desc="The existing project editor above remains available. Add extra project details, brochure, media and sections here."
     >
-      <select value={slug} onChange={(x) => setSlug(x.target.value)}>
+      <select disabled={uploading} value={slug} onChange={(x) => setSlug(x.target.value)}>
         <option value="dharkot-ridge">Dharkot Ridge</option>
         {projects.map((p) => (
           <option key={p.slug} value={p.slug}>
@@ -1793,19 +1954,12 @@ export function CmsDashboard({
               </Panel>
             </>
           )}
-          {tab === "Homepage Builder" && (
-            <>
-              {legacySettings}
-              {!unavailable && (
-                <>
-                  <HeroEditor source={source} refresh={refresh} />
-                  <SectionOrder source={source} refresh={refresh} />
-                  <CopyEditor source={source} refresh={refresh} page="index" />
-                  <HomeBlocks source={source} refresh={refresh} />
-                </>
-              )}
-            </>
-          )}
+          {tab === "Homepage Builder" &&
+            (unavailable ? (
+              legacySettings
+            ) : (
+              <HomeBuilder source={source} refresh={refresh} settings={legacySettings} />
+            ))}
           {tab === "Projects" && (
             <>
               {legacyProjects}
@@ -1830,8 +1984,7 @@ export function CmsDashboard({
               {tab === "Pages" && (
                 <>
                   <PagesEditor source={source} refresh={refresh} />
-                  <CopyEditor source={source} refresh={refresh} page="about" />
-                  <CopyEditor source={source} refresh={refresh} page="contact" />
+                  <CopyEditor source={source} refresh={refresh} page="built-in" />
                 </>
               )}
               {tab === "Gallery" && (
@@ -1898,7 +2051,9 @@ export function CmsDashboard({
                 )}
               {tab === "SEO" &&
                 editor("seo", "Global SEO", [
-                  ...fields("title", "description", "image", "canonical"),
+                  ...fields("title", "description"),
+                  { key: "image", label: "Social preview image", type: "image" },
+                  ...fields("canonical"),
                   boolean("noindex", "Discourage indexing"),
                 ])}
               {tab === "Legal Pages" && (

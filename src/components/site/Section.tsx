@@ -1,3 +1,4 @@
+import { imageSrcSet } from "@/lib/image-url";
 import { usePhoto, useCopy } from "@/hooks/use-cms";
 import type { ReactNode } from "react";
 
@@ -51,7 +52,7 @@ export function PageHero({
         <>
           <img
             src={image.src}
-            srcSet={`${image.srcSm} 960w, ${image.src} 1672w`}
+            srcSet={imageSrcSet(image.src, image.srcSm)}
             sizes="100vw"
             alt={image.alt}
             width={1672}

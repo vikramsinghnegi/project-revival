@@ -1,3 +1,4 @@
+import { imageSrcSet } from "@/lib/image-url";
 import { usePhoto } from "@/hooks/use-cms";
 import { ARTIST_LABEL } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,7 @@ export function Photo({
     <figure className={cn("group/photo relative overflow-hidden bg-secondary", className)}>
       <img
         src={image.src}
-        srcSet={`${image.srcSm} 960w, ${image.src} 1672w`}
+        srcSet={imageSrcSet(image.src, image.srcSm)}
         sizes={sizes}
         alt={image.alt}
         width={1672}

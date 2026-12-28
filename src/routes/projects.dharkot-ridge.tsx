@@ -1,5 +1,6 @@
+import { imageSrcSet } from "@/lib/image-url";
 import { cmsQuery } from "@/lib/cms.functions";
-import { useCms, useCopy } from "@/hooks/use-cms";
+import { useCms, useCopy, usePhoto } from "@/hooks/use-cms";
 import { orderedSections, ProjectContent } from "@/components/site/CmsBlocks";
 import { CmsText } from "@/components/site/CmsText";
 import { createFileRoute, notFound } from "@tanstack/react-router";
@@ -146,6 +147,7 @@ const checklist = [
 function DharkotRidge() {
   const cms = useCms();
   const copy = useCopy();
+  const mapImage = usePhoto()(CONNECTIVITY_MAP);
   if (!cms.dharkot.visible)
     return <div className="container-site py-32 text-center">Project currently unavailable.</div>;
   return (
@@ -432,10 +434,10 @@ function DharkotRidge() {
                 <Reveal delay={120} className="space-y-5">
                   <figure className="relative overflow-hidden bg-primary">
                     <img
-                      src={CONNECTIVITY_MAP.src}
-                      srcSet={`${CONNECTIVITY_MAP.srcSm} 960w, ${CONNECTIVITY_MAP.src} 1920w`}
+                      src={mapImage.src}
+                      srcSet={imageSrcSet(mapImage.src, mapImage.srcSm, 1920)}
                       sizes="(min-width: 1024px) 55vw, 100vw"
-                      alt={CONNECTIVITY_MAP.alt}
+                      alt={mapImage.alt}
                       width={1920}
                       height={1080}
                       loading="lazy"

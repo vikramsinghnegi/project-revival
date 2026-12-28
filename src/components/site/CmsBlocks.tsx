@@ -60,16 +60,23 @@ export function ProjectContent({ slug }: { slug: string }) {
   const c = useCms(),
     p = c.projects[slug];
   if (!p) return null;
-  const imgs = c.gallery.filter((g) => g.visible && g.project === slug && g.src);
+  const imgs = c.gallery.filter((g) => g.visible && g.project === slug && safeImage(g.src));
   return (
     <>
       <CmsBlocks blocks={p.sections} />
       {(p.video || p.brochure || p.map || p.logo) && (
         <section className="section-y bg-secondary">
           <div className="container-site grid gap-5">
-            {safeImage(p.logo) && <img src={p.logo} alt="Project logo" className="max-w-44" />}
+            {safeImage(p.logo) && (
+              <img src={safeImage(p.logo)} alt="Project logo" className="max-w-44" />
+            )}
             {safeImage(p.video) && (
-              <video controls src={p.video} preload="metadata" className="w-full max-w-4xl" />
+              <video
+                controls
+                src={safeImage(p.video)}
+                preload="metadata"
+                className="w-full max-w-4xl"
+              />
             )}
             <div className="flex gap-4 flex-wrap">
               {safeLink(p.brochure) && (
@@ -97,7 +104,7 @@ export function ProjectContent({ slug }: { slug: string }) {
                   <img
                     loading="lazy"
                     className="aspect-video w-full object-cover"
-                    src={g.src}
+                    src={safeImage(g.src)}
                     alt={g.alt}
                   />
                   <figcaption>{g.title} — Conceptual rendering</figcaption>

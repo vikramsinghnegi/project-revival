@@ -1,5 +1,6 @@
+import { imageSrcSet, imageUrl } from "@/lib/image-url";
 import { cmsQuery } from "@/lib/cms.functions";
-import { useCms } from "@/hooks/use-cms";
+import { useCms, usePhoto } from "@/hooks/use-cms";
 import { orderedSections, CmsBlocks } from "@/components/site/CmsBlocks";
 import { CmsText } from "@/components/site/CmsText";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -48,7 +49,9 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      ...(loaderData?.image ? [{ property: "og:image", content: loaderData.image }] : []),
+      ...(imageUrl(loaderData?.image)
+        ? [{ property: "og:image", content: imageUrl(loaderData?.image) }]
+        : []),
       ...(loaderData?.noindex ? [{ name: "robots", content: "noindex" }] : []),
     ],
   }),
@@ -160,6 +163,7 @@ function UpcomingCard({
 
 function Index() {
   const cms = useCms();
+  const twilight = usePhoto()(IMAGES.twilight);
   const { data: settings } = useSuspenseQuery(siteSettingsQuery);
   const upcoming = useProjects().filter((p) => cms.projects[p.slug]?.featured !== false);
   return (
@@ -351,10 +355,10 @@ function Index() {
         philosophy: (
           <section className="relative isolate overflow-hidden bg-forest-deep">
             <img
-              src={IMAGES.twilight.src}
-              srcSet={`${IMAGES.twilight.srcSm} 960w, ${IMAGES.twilight.src} 1672w`}
+              src={twilight.src}
+              srcSet={imageSrcSet(twilight.src, twilight.srcSm)}
               sizes="100vw"
-              alt={IMAGES.twilight.alt}
+              alt={twilight.alt}
               width={1672}
               height={941}
               loading="lazy"

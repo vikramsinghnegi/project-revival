@@ -1,4 +1,5 @@
-import { useCms } from "@/hooks/use-cms";
+import { imageSrcSet, imageUrl } from "@/lib/image-url";
+import { useCms, usePhoto } from "@/hooks/use-cms";
 import { CmsText } from "@/components/site/CmsText";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -48,7 +49,12 @@ const chip =
 
 function Gallery() {
   const { theme } = Route.useSearch();
-  const gallery = useCms().gallery.filter((g) => g.visible && g.src);
+  const resolve = usePhoto();
+  const gallery = useCms()
+    .gallery.filter((g) => g.visible && imageUrl(g.src))
+    .map((g) =>
+      resolve({ ...g, src: imageUrl(g.src), srcSm: imageUrl(g.srcSm) || imageUrl(g.src) }),
+    );
   const items = theme ? gallery.filter((g) => g.theme === theme) : gallery;
   const [open, setOpen] = useState<number | null>(null);
   const current = open === null ? undefined : items[open];
@@ -127,8 +133,8 @@ function Gallery() {
                   aria-label={`View larger: ${img.title}`}
                 >
                   <img
-                    src={img.srcSm}
-                    srcSet={`${img.srcSm} 960w, ${img.src} 1672w`}
+                    src={img.src}
+                    srcSet={imageSrcSet(img.src, img.srcSm)}
                     sizes={
                       i % 7 === 0
                         ? "(min-width: 1024px) 66vw, 100vw"

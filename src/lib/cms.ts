@@ -1,3 +1,4 @@
+import { imageUrl } from "./image-url";
 import { GALLERY, IMAGES, LOGO_URL, EMBLEM_URL, GALLERY_THEMES } from "./images";
 import { SITE, COMPANY, DISCLAIMER } from "./site";
 export type LinkItem = { label: string; url: string; enabled: boolean };
@@ -244,12 +245,7 @@ export function safeLink(value: string): string {
   } catch {}
   return "";
 }
-export function safeImage(value: string): string {
-  try {
-    if (new URL(value).protocol === "https:") return value;
-  } catch {}
-  return "";
-}
+export const safeImage = imageUrl;
 export function mergeCms(rows: { key: string; data: unknown }[]): Cms {
   const out = { ...initialCms };
   for (const row of rows) {
@@ -263,4 +259,48 @@ export function mergeCms(rows: { key: string; data: unknown }[]): Cms {
       Object.assign(out, { [key]: { ...fallback, ...data } });
   }
   return out;
+}
+
+/** Validate image URL syntax on publish, while leaving draft text and unrelated records intact. */
+export function invalidCmsImages<K extends keyof Cms>(key: K, data: Cms[K]): boolean {
+  const value = data as Cms[keyof Cms];
+  const blockImages = (blocks: Block[]) => blocks.map((b) => b.image);
+  let urls: unknown[] = [];
+  switch (key) {
+    case "hero": {
+      const h = value as Hero;
+      urls = [h.image, h.mobile, ...(h.slides ?? [])];
+      break;
+    }
+    case "photos":
+      urls = Object.values(value);
+      break;
+    case "homeBlocks":
+      urls = blockImages(value as Block[]);
+      break;
+    case "pages":
+      urls = (value as Page[]).flatMap((p) => blockImages(p.blocks ?? []));
+      break;
+    case "gallery":
+      urls = (value as GalleryItem[]).flatMap((g) => [g.src, g.srcSm]);
+      break;
+    case "popups":
+      urls = (value as Popup[]).map((p) => p.image);
+      break;
+    case "projects":
+      urls = Object.values(value as Cms["projects"]).flatMap((p) => [
+        p.logo,
+        ...blockImages(p.sections ?? []),
+      ]);
+      break;
+    case "seo":
+      urls = [(value as Cms["seo"]).image];
+      break;
+    case "brand": {
+      const b = value as Cms["brand"];
+      urls = [b.logo, b.emblem, b.favicon];
+      break;
+    }
+  }
+  return urls.some((url) => typeof url === "string" && url.trim() && !safeImage(url));
 }

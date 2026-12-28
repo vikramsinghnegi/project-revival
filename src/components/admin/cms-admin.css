@@ -343,3 +343,125 @@
   border-radius: 5px;
   overflow: hidden;
 }
+
+/* Shared image picker, compact editor groups and readable page editor. */
+.aa-image-field {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e1dccf;
+  border-radius: 8px;
+  background: #faf9f4;
+}
+.aa-image-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.aa-image-tools select {
+  flex: 1 1 145px;
+  width: auto;
+  font-size: 12px;
+}
+.aa-image-tools input[hidden] {
+  display: none;
+}
+.aa-image-preview {
+  width: 100%;
+  height: 136px;
+  object-fit: contain;
+  background: #eeece4;
+  border-radius: 6px;
+}
+.aa-image-empty {
+  display: flex;
+  min-height: 68px;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  color: #637267;
+  font-size: 12px;
+  background: #eeece4;
+  border: 1px dashed #d0c9b9;
+  border-radius: 6px;
+}
+.aa-image-error {
+  color: #9b3027;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.aa-builder,
+.aa-builder-group {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.aa-builder-group[hidden] {
+  display: none;
+}
+.aa-builder-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #e1dccf;
+  background: #fffefa;
+  border-radius: 10px;
+}
+.aa-builder-tabs button {
+  flex: 1 1 auto;
+  padding: 10px 12px;
+  color: #294638;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+  text-align: center;
+  cursor: pointer;
+}
+.aa-builder-tabs button[aria-pressed="true"] {
+  background: #173629;
+  color: #fffefa;
+}
+.aa-builder-tabs button:focus-visible {
+  outline: 2px solid #b6a071;
+  outline-offset: 2px;
+}
+.aa-builder-group > .mt-12 {
+  margin-top: 0;
+}
+.aa-builder-group .aa-grid {
+  align-items: start;
+}
+.aa-page-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  background: #f2f0e7;
+  border-radius: 6px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.aa-page-address a {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.aa-editor-heading {
+  font-size: 17px;
+  font-weight: 600;
+  color: #173629;
+}
+.aa-wide {
+  grid-column: 1 / -1;
+}
+.aa-card .aa-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}

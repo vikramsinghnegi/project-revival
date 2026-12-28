@@ -15,7 +15,16 @@ export async function readAdminCms() {
   ensure(draft.error);
   const current = { ...initialCms };
   for (const row of [...(live.data ?? []), ...(draft.data ?? [])])
-    if (Object.hasOwn(initialCms, row.key)) Object.assign(current, { [row.key]: row.data });
+    if (Object.hasOwn(initialCms, row.key)) {
+      const key = row.key as keyof Cms;
+      const fallback = current[key];
+      if (Array.isArray(fallback)) {
+        if (Array.isArray(row.data)) Object.assign(current, { [key]: row.data });
+      } else if (row.data && typeof row.data === "object" && !Array.isArray(row.data)) {
+        // A draft replaces the live record, but missing fields use built-in defaults.
+        Object.assign(current, { [key]: { ...initialCms[key], ...row.data } });
+      }
+    }
   return {
     current: current as Cms,
     liveKeys: new Set((live.data ?? []).map((r) => r.key)),
@@ -55,4 +64,16 @@ export async function uploadMedia(file: File, folder: string): Promise<Media> {
     folder,
     created: new Date().toISOString(),
   };
+}
+
+// Serialize inventory writes within this browser session and read the latest cloud
+// inventory first, so separate image pickers do not drop previously uploaded files.
+let inventoryQueue: Promise<unknown> = Promise.resolve();
+export function registerMedia(item: Media): Promise<void> {
+  const operation = inventoryQueue.then(async () => {
+    const latest = await readAdminCms();
+    await saveCms("media", [...latest.current.media.filter((m) => m.id !== item.id), item], false);
+  });
+  inventoryQueue = operation.catch(() => undefined);
+  return operation;
 }

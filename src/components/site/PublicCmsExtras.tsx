@@ -108,7 +108,11 @@ export function PublicCmsExtras() {
             <DialogTitle className="text-4xl">{current.title}</DialogTitle>
             <DialogDescription>{current.text}</DialogDescription>
             {safeImage(current.image) && (
-              <img src={current.image} alt={current.title} className="w-full object-cover" />
+              <img
+                src={safeImage(current.image)}
+                alt={current.title}
+                className="max-h-[40vh] w-full rounded-md object-contain"
+              />
             )}
             {safeLink(current.link) && current.button && (
               <a href={current.link} className={btn.primary}>
