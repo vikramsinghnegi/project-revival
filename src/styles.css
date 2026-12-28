@@ -497,3 +497,12 @@ html[data-aarvana-motion] .reveal-hidden:focus-within {
 @media (prefers-reduced-motion: reduce) {
   .aarvana-faq-answer[data-state] { animation: none; }
 }
+
+/* Home hero: local readability enhancement instead of darkening the whole image. */
+.aarvana-home-hero .aarvana-hero-copy :is(h1, p) {
+  text-shadow: 0 2px 12px color-mix(in oklab, var(--forest-deep) 85%, transparent),
+    0 1px 3px color-mix(in oklab, var(--forest-deep) 85%, transparent);
+}
+.aarvana-home-hero .aarvana-hero-copy a {
+  overflow-wrap: anywhere;
+}
