@@ -25,7 +25,8 @@ export type Block = {
   link: string;
   button: string;
   visible: boolean;
-  kind?: "home-faq" | "home-upcoming" | "regional-developments";
+  kind?: "art-living" | "home-faq" | "home-upcoming" | "regional-developments";
+  rows?: { image: string }[];
   developments?: RegionalDevelopment[];
   homeLimit?: number;
   navigation?: boolean;
@@ -293,6 +294,7 @@ export function invalidCmsImages<K extends keyof Cms>(key: K, data: Cms[K]): boo
     case "homeBlocks":
       urls = (value as Block[]).flatMap((b) => [
         b.image,
+        ...(b.kind === "art-living" && Array.isArray(b.rows) ? b.rows.map(r=>r.image) : []),
         ...(b.developments ?? []).map((d) => d.image),
       ]);
       break;

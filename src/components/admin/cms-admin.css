@@ -632,3 +632,15 @@
 @media(max-width:540px){
   .aa-journal-visibility .aa-button { flex: 1 1 9rem; white-space: normal; }
 }
+
+.aa-living-card { border:1px solid #dddcd1; border-radius:12px; background:#fffefb; min-width:0; }
+.aa-living-card summary {cursor:pointer; display:grid; grid-template-columns:auto clamp(56px,10vw,86px) minmax(0,1fr) auto; align-items:center; gap:clamp(6px,1vw,15px); padding:12px; color:#173c30; }
+.aa-living-card summary::-webkit-details-marker {display:none}
+.aa-living-card summary img,.aa-living-empty {width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:7px; background:#f2f1e8; display:grid; place-items:center; font-size:11px}
+.aa-living-card strong {overflow-wrap:anywhere}
+.aa-living-card small {display:block; color:#596e60; font-weight:400}
+.aa-living-card[open] summary svg {transform:rotate(180deg)}
+.aa-living-fields,.aa-living-inputs {min-width:0; display:grid; gap:12px; align-content:start}
+.aa-living-fields {border:0; border-top:1px solid #e7e5dc; padding:14px; grid-template-columns:minmax(0,1fr)}
+.aa-living-fields .aa-row {flex-wrap:wrap}
+.aa-living-fields .aa-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}

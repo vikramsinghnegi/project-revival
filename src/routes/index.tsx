@@ -1,3 +1,5 @@
+import { ArtLiving } from "@/components/site/ArtLiving";
+import { getLiving, livingOrder } from "@/lib/art-living";
 import { imageDisclosure } from "@/lib/image-disclosure";
 import { ARTIST_LABEL } from "@/lib/site";
 import { imageSrcSet, imageUrl } from "@/lib/image-url";
@@ -144,6 +146,7 @@ function Index() {
   const { featured, upcoming } = splitHomeProjects(useProjects(), cms.projects);
   const upcomingSettings = getUpcomingSettings(cms.homeBlocks);
   const regional = getRegionalSettings(cms.homeBlocks);
+  const order = livingOrder(withHomeGrowthOrder(withHomeFaqOrder(cms.homeOrder)));
   const philosophyDisclosure = imageDisclosure(
     cms.brand,
     twilight.src,
@@ -151,7 +154,7 @@ function Index() {
   );
   return (
     <div className="aarvana-home-content">
-      {orderedSections(withHomeGrowthOrder(withHomeFaqOrder(cms.homeOrder)), cms.homeHidden, {
+      {orderedSections(order, cms.homeHidden, {
         hero: <HomeHero videoUrl={resolveHeroVideo(settings)} />,
         about: (
           <section id="about" className="section-y scroll-mt-20">
@@ -198,6 +201,7 @@ function Index() {
             </div>
           </section>
         ),
+        living: <ArtLiving brand={cms.brand} value={getLiving(cms.homeBlocks)} />,
         projects:
           (cms.dharkot.visible && cms.dharkot.featured) || featured.length > 0 ? (
             <section id="projects" className="section-y scroll-mt-20 bg-secondary">

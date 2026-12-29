@@ -101,7 +101,12 @@ export function replaceGrowthBlock(
   return blocks.map((b) => (b.kind === settings.kind ? settings : b));
 }
 export function isReservedHomeBlock(b: Block) {
-  return b.kind === "home-faq" || b.kind === "home-upcoming" || b.kind === "regional-developments";
+  return (
+    b.kind === "art-living" ||
+    b.kind === "home-faq" ||
+    b.kind === "home-upcoming" ||
+    b.kind === "regional-developments"
+  );
 }
 export function replaceRegularHomeBlocks(blocks: Block[], regular: Block[]): Block[] {
   return [...blocks.filter(isReservedHomeBlock), ...regular.filter((b) => !isReservedHomeBlock(b))];

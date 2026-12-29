@@ -1,3 +1,11 @@
+import {
+  getLiving,
+  editLiving,
+  livingOrder,
+  livingError,
+  type Living,
+  type LivingRow,
+} from "@/lib/art-living";
 import { JournalManager } from "./JournalManager";
 import { isJournal, journalError } from "@/lib/journal";
 import { ProjectWorkspaceEditor } from "./ProjectWorkspaceEditor";
@@ -843,7 +851,9 @@ function SectionOrder({
   const order = useEditor(project ? "dharkotOrder" : "homeOrder", source, refresh);
   const hidden = useEditor(project ? "dharkotHidden" : "homeHidden", source, refresh);
   const [drag, setDrag] = useState<number | null>(null);
-  const sectionOrder = project ? order.value : withHomeGrowthOrder(withHomeFaqOrder(order.value));
+  const sectionOrder = project
+    ? order.value
+    : livingOrder(withHomeGrowthOrder(withHomeFaqOrder(order.value)));
   return (
     <Panel
       title="Section ordering and visibility"
@@ -868,6 +878,7 @@ function SectionOrder({
           <strong>
             {(
               {
+                living: "The Art of Living",
                 faq: "FAQ",
                 upcoming: "Upcoming Projects",
                 regional: "Regional Developments",
@@ -1291,7 +1302,7 @@ export function HomeBlocks({
 }: {
   source: Cms;
   refresh: () => Promise<unknown>;
-  mode?: "faq" | "growth" | "hidden";
+  mode?: "faq" | "growth" | "living" | "hidden";
 }) {
   // FAQ and other homepage blocks share the existing, authorized homeBlocks CMS record.
   // Use a single editor state so saving either panel never overwrites the other.
@@ -1303,6 +1314,10 @@ export function HomeBlocks({
     },
     refresh,
   );
+  const living = getLiving(e.value);
+  const changeLiving = (fn: (v: Living) => Living) =>
+    e.setValue((blocks) => editLiving(blocks, fn));
+  const patchLiving = (patch: Partial<Living>) => changeLiving((v) => ({ ...v, ...patch }));
   const faq = getHomeFaq(e.value);
   const upcoming = getUpcomingSettings(e.value);
   const regional = getRegionalSettings(e.value);
@@ -1313,7 +1328,9 @@ export function HomeBlocks({
       faqItems: faq.faqItems.map((item, n) => (n === i ? { ...item, ...patch } : item)),
     });
   const save = (publish: boolean) => {
-    const error = publish ? validateHomeFaq(faq) || validateGrowth(upcoming, regional) : "";
+    const error = publish
+      ? validateHomeFaq(faq) || validateGrowth(upcoming, regional) || livingError(living)
+      : "";
     if (error) {
       toast.error(error);
       return;
@@ -1430,6 +1447,167 @@ export function HomeBlocks({
           <Actions save={save} busy={e.busy} />
         </Panel>
       </div>
+      <div className="aa-growth-group" hidden={mode !== "living"}>
+        <Panel
+          title="The Art of Living"
+          desc="Open a row to change its photo. Publishing also saves the homepage FAQ, growth settings and extra sections."
+        >
+          <Toggle
+            label="Show The Art of Living"
+            value={living.visible}
+            onChange={(visible) => patchLiving({ visible })}
+          />
+          {source.homeHidden.includes("living") && (
+            <p className="aa-error">
+              This section is hidden in Section layout. Enable it there to show it on the homepage.
+            </p>
+          )}
+          <details className="aa-compact-settings">
+            <summary>
+              Heading and footer text <ChevronDown size={16} />
+            </summary>
+            <div className="aa-grid">
+              {(
+                [
+                  ["text", "Section label"],
+                  ["title", "Heading"],
+                  ["accent", "Italic heading"],
+                  ["button", "Bottom line"],
+                  ["signature", "Brand name"],
+                ] as const
+              ).map(([key, label]) => (
+                <Field
+                  key={key}
+                  label={label}
+                  value={living[key]}
+                  onChange={(v) => patchLiving({ [key]: v })}
+                />
+              ))}
+            </div>
+          </details>
+          <p className="aa-muted">
+            One photo per title · Landscape 4:3 recommended. Hide unfinished rows before publishing.
+          </p>
+          {living.rows.map((row, i) => {
+            const n = String(i + 1).padStart(2, "0");
+            const update = (patch: Partial<LivingRow>) =>
+              changeLiving((v) => ({
+                ...v,
+                rows: v.rows.map((r) => (r.id === row.id ? { ...r, ...patch } : r)),
+              }));
+            return (
+              <details key={row.id} className="aa-living-card">
+                <summary>
+                  <span>{n}</span>
+                  {safeImage(row.image) ? (
+                    <img src={safeImage(row.image)} alt="" loading="lazy" />
+                  ) : (
+                    <span className="aa-living-empty">+ Photo</span>
+                  )}
+                  <strong>
+                    {row.title || "Untitled row"}
+                    <small>
+                      {!row.visible ? "Hidden" : !row.image ? "Needs image" : "Visible"}
+                    </small>
+                  </strong>
+                  <ChevronDown size={17} />
+                </summary>
+                <fieldset disabled={e.busy} className="aa-living-fields">
+                  <div className="aa-grid">
+                    <div className="aa-living-inputs">
+                      <Toggle
+                        label={"Show row " + n}
+                        value={row.visible}
+                        onChange={(visible) => update({ visible })}
+                      />
+                      <Field
+                        label={"Title " + n}
+                        value={row.title}
+                        onChange={(title) => update({ title })}
+                      />
+                      <Field
+                        label={"Image alt text " + n}
+                        value={row.alt}
+                        onChange={(alt) => update({ alt })}
+                      />
+                      <Field
+                        label={"Optional link " + n}
+                        value={row.link}
+                        onChange={(link) => update({ link })}
+                      />
+                    </div>
+                    <MediaImageField
+                      label={"Row " + n + " image"}
+                      value={row.image}
+                      media={source.media}
+                      folder="The Art of Living"
+                      onChange={(image) =>
+                        update({ image, ...(image !== row.image ? { alt: "" } : {}) })
+                      }
+                    />
+                  </div>
+                  <div className="aa-row">
+                    <Button
+                      disabled={i === 0}
+                      onClick={() => patchLiving({ rows: move(living.rows, i, -1) })}
+                    >
+                      <ArrowUp size={15} /> Move up
+                    </Button>
+                    <Button
+                      disabled={i === living.rows.length - 1}
+                      onClick={() => patchLiving({ rows: move(living.rows, i, 1) })}
+                    >
+                      <ArrowDown size={15} /> Move down
+                    </Button>
+                    <Button
+                      onClick={() =>
+                        patchLiving({
+                          rows: [
+                            ...living.rows.slice(0, i + 1),
+                            { ...row, id: crypto.randomUUID(), visible: false },
+                            ...living.rows.slice(i + 1),
+                          ],
+                        })
+                      }
+                    >
+                      <Copy size={15} /> Duplicate
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        if (confirm("Remove this row? The photo stays in the media library."))
+                          patchLiving({ rows: living.rows.filter((r) => r.id !== row.id) });
+                      }}
+                    >
+                      <Trash2 size={15} /> Delete
+                    </Button>
+                  </div>
+                </fieldset>
+              </details>
+            );
+          })}
+          <Button
+            onClick={() =>
+              patchLiving({
+                rows: [
+                  ...living.rows,
+                  {
+                    id: crypto.randomUUID(),
+                    title: "",
+                    link: "",
+                    image: "",
+                    alt: "",
+                    visible: true,
+                  },
+                ],
+              })
+            }
+          >
+            <Plus size={15} /> Add row
+          </Button>
+          {livingError(living) && <p className="aa-error">{livingError(living)}</p>}
+          <Actions save={save} busy={e.busy} />
+        </Panel>
+      </div>
       <div className="aa-growth-group" hidden={mode !== "growth"}>
         <GrowthEditor
           upcoming={upcoming}
@@ -1463,6 +1641,7 @@ function HomeBuilder({
     "Section layout",
     "FAQ & extra sections",
     "Growth & projects",
+    "The Art of Living",
   ] as const;
   const [active, setActive] = useState<(typeof tabs)[number]>(startGrowth ? tabs[5] : tabs[0]);
   useEffect(() => {
@@ -1497,7 +1676,15 @@ function HomeBuilder({
       <HomeBlocks
         source={source}
         refresh={refresh}
-        mode={active === tabs[4] ? "faq" : active === tabs[5] ? "growth" : "hidden"}
+        mode={
+          active === tabs[4]
+            ? "faq"
+            : active === tabs[5]
+              ? "growth"
+              : active === tabs[6]
+                ? "living"
+                : "hidden"
+        }
       />
     </div>
   );
