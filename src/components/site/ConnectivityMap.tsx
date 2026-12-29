@@ -1,376 +1,401 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, Play, Pause, RotateCcw } from "lucide-react";
 import { useCopy } from "@/hooks/use-cms";
-import {
-  GraduationCap,
-  House,
-  Landmark,
-  Plane,
-  RotateCcw,
-  Signpost,
-  type LucideIcon,
-} from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-
 import { DHARKOT_DISTANCES, type DistanceId } from "@/lib/site";
-import { cn } from "@/lib/utils";
+import "./connectivity-route.css";
 
-const W = 1200;
-const H = 750;
-const HUB = { x: 590, y: 390 };
-const CARD_H = 78;
-
-interface Geometry {
-  icon: LucideIcon;
-  /** Where the road ends and the pin stands. */
-  pin: { x: number; y: number };
-  /** Top-left corner and width of the label card. */
-  card: { x: number; y: number; w: number };
-  /** Road from the project to the place. */
-  d: string;
+const last = 9,
+  ridge = 8;
+const clamp = (n: number, max = last) => Math.max(0, Math.min(max, n));
+const pad = (i: number) => String(i + 1).padStart(2, "0");
+function stopsFor(copy: ReturnType<typeof useCopy>) {
+  const place = (id: DistanceId, name?: string) => {
+    const d = DHARKOT_DISTANCES.find((item) => item.id === id)!;
+    return [
+      copy("dharkot.place." + id, name ?? d.place),
+      copy("dharkot.distance." + id, d.distance),
+    ] as const;
+  };
+  return [
+    place("airport", "Jolly Grant Airport"),
+    place("thano"),
+    ["Choice Hotels*", "Reported hotel"],
+    ["Lemon Tree*", "Reported resort"],
+    place("lekhak"),
+    place("institute"),
+    ["Le Méridien Dehradun Resort & Spa*", "Location unverified"],
+    place("mandir"),
+    ["Dharkot Ridge", "Proposed villa community"],
+    ["ITC Villa Community*", "Reported villa project"],
+  ] as const;
 }
-
-// Illustrative only: laid out after the supplied connectivity graphic, not to scale.
-const GEOMETRY: Record<DistanceId, Geometry> = {
-  airport: {
-    icon: Plane,
-    pin: { x: 789, y: 108 },
-    card: { x: 627, y: 14, w: 330 },
-    d: "M590 390 C 520 330, 515 235, 600 200 C 680 168, 775 180, 789 108",
-  },
-  thano: {
-    icon: Signpost,
-    pin: { x: 1037, y: 235 },
-    card: { x: 902, y: 150, w: 276 },
-    d: "M590 390 C 660 360, 690 285, 760 272 C 840 256, 930 285, 1037 235",
-  },
-  institute: {
-    icon: GraduationCap,
-    pin: { x: 1037, y: 458 },
-    card: { x: 880, y: 372, w: 300 },
-    d: "M590 390 C 660 415, 740 400, 800 425 C 870 455, 930 505, 1037 458",
-  },
-  lekhak: {
-    icon: House,
-    pin: { x: 854, y: 630 },
-    card: { x: 740, y: 650, w: 250 },
-    d: "M590 390 C 590 480, 590 560, 680 580 C 760 598, 830 590, 854 630",
-  },
-  mandir: {
-    icon: Landmark,
-    pin: { x: 189, y: 508 },
-    card: { x: 14, y: 528, w: 350 },
-    d: "M590 390 C 520 440, 470 500, 370 496 C 300 493, 240 470, 189 508",
-  },
-};
-
-const TREES = [
-  [300, 250],
-  [335, 275],
-  [270, 285],
-  [395, 600],
-  [430, 625],
-  [1100, 560],
-  [1065, 585],
-  [900, 100],
-] as const;
-
-type Phase = "idle" | "armed" | "play";
-
-/**
- * Animated version of the supplied connectivity graphic. Roads draw outwards from the project as the
- * map scrolls into view; visitors who prefer reduced motion see the finished map.
- */
-export function ConnectivityMap({ className }: { className?: string }) {
+function routeFocus(button: HTMLButtonElement, index: number) {
+  button.parentElement
+    ?.querySelectorAll<HTMLButtonElement>(".dr-stop")
+    [index]?.focus({ preventScroll: true });
+}
+const y = (i: number) => 155 + i * 150;
+const x = (i: number) => (i % 2 ? 258 : 402);
+const road =
+  "M330 5 C330 80 402 80 402 155" +
+  Array.from(
+    { length: last },
+    (_, i) => ` C${x(i)} ${y(i + 1) - 68} ${x(i + 1)} ${y(i + 1) - 82} ${x(i + 1)} ${y(i + 1)}`,
+  ).join("") +
+  " C258 1585 330 1590 330 1695";
+const contours = Array.from(
+  { length: 14 },
+  (_, i) =>
+    `M-140 ${60 + i * 37} C200 ${-160 + i * 36} 285 ${510 + i * 18} 610 ${210 + i * 35} S1050 ${-50 + i * 42} 1460 ${100 + i * 37}`,
+);
+type Controls = { jump: (n: number) => void; toggle: () => void; replay: () => void };
+export function ConnectivityMap({ locationLink }: { locationLink?: ReactNode }) {
   const copy = useCopy();
-  const distances = DHARKOT_DISTANCES.map((d) => ({
-    ...d,
-    place: copy("dharkot.place." + d.id, d.place),
-    distance: copy("dharkot.distance." + d.id, d.distance),
-  }));
-  const ref = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [run, setRun] = useState(0);
-  const [canAnimate, setCanAnimate] = useState(false);
-
+  const stops = stopsFor(copy);
+  const root = useRef<HTMLElement>(null),
+    panel = useRef<HTMLDivElement>(null),
+    map = useRef<HTMLDivElement>(null),
+    strip = useRef<HTMLDivElement>(null);
+  const path = useRef<SVGPathElement>(null),
+    reveal = useRef<SVGPathElement>(null),
+    light = useRef<SVGGElement>(null);
+  const controls = useRef<Controls | null>(null);
+  const [active, setActive] = useState(0),
+    [playing, setPlaying] = useState(false);
+  const uid = "road" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setCanAnimate(true);
-    // Already on screen at load: leave the finished map in place rather than hiding it.
-    if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
-    setPhase("armed");
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setPhase("play");
-          io.disconnect();
+    const section = root.current!,
+      frame = panel.current!,
+      viewport = map.current!,
+      route = strip.current!,
+      measure = path.current!;
+    if (!measure.getTotalLength) return;
+    const length = measure.getTotalLength();
+    const stops = Array.from({ length: last + 1 }, (_, i) => {
+      let lo = 0,
+        hi = length;
+      for (let k = 0; k < 18; k++) {
+        const m = (lo + hi) / 2;
+        if (measure.getPointAtLength(m).y < y(i)) lo = m;
+        else hi = m;
+      }
+      return (lo + hi) / 2;
+    });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let current = 0,
+      target = 0,
+      running = false,
+      raf = 0,
+      previous = 0,
+      hold = 0,
+      started = false,
+      inView = false;
+    let scale = 1,
+      h = 0,
+      travel = 0,
+      from = 0,
+      anchor = 0,
+      anchorStop = 0,
+      old = -1;
+    function draw() {
+      const i = Math.min(last - 1, Math.floor(current));
+      const dist = stops[i]! + (stops[i + 1]! - stops[i]!) * (current - i);
+      const p = measure.getPointAtLength(dist);
+      reveal.current!.setAttribute("stroke-dashoffset", String(1 - dist / length));
+      light.current!.setAttribute("transform", `translate(${p.x} ${p.y})`);
+      const shift = clamp(p.y * scale - h * 0.51, Math.max(0, 1700 * scale - h));
+      route.style.transform = `translateY(${-shift}px)`;
+      frame.style.setProperty("--route-fill", (current + 1) * 10 + "%");
+      const n = Math.round(current);
+      if (n !== old) {
+        old = n;
+        setActive(n);
+      }
+    }
+    function tick(now: number) {
+      raf = 0;
+      const dt = previous ? Math.min(now - previous, 100) : 0;
+      previous = now;
+      if (running && now >= hold) {
+        const next = target + dt / 1500;
+        if (target < ridge && next >= ridge) {
+          target = ridge;
+          hold = now + 2500;
+        } else target = clamp(next);
+        if (target >= last) {
+          anchor = from;
+          anchorStop = last;
+          play(false);
         }
+      }
+      current = reduce.matches ? target : current + (target - current) * (1 - Math.exp(-dt / 105));
+      if (Math.abs(current - target) < 0.001) current = target;
+      draw();
+      if (running || current !== target) raf = requestAnimationFrame(tick);
+    }
+    function queue() {
+      if (!raf) {
+        previous = 0;
+        raf = requestAnimationFrame(tick);
+      }
+    }
+    function play(on: boolean) {
+      running = on;
+      setPlaying(on);
+      if (on) queue();
+    }
+    function jump(n: number) {
+      started = true;
+      play(false);
+      hold = 0;
+      target = clamp(n);
+      anchor = from;
+      anchorStop = target;
+      queue();
+    }
+    function replay() {
+      jump(0);
+      current = 0;
+      hold = performance.now() + 650;
+      play(true);
+    }
+    controls.current = {
+      jump,
+      replay,
+      toggle: () => {
+        started = true;
+        if (!running && target >= last) replay();
+        else play(!running);
       },
-      { rootMargin: "100000px 0px -8% 0px" },
+    };
+    // Native page scrolling drives the pinned panel. Re-anchor after a seek so scrolling
+    // continues from the selected stop without intercepting wheel or touch events.
+    function progress() {
+      const box = section.getBoundingClientRect();
+      return clamp((parseFloat(getComputedStyle(frame).top) || 0) - box.top, travel);
+    }
+    function resize() {
+      frame.style.setProperty("--panel-h", frame.offsetHeight + "px");
+      scale = route.clientWidth / 660;
+      h = viewport.clientHeight;
+      travel = Math.max(0, section.offsetHeight - frame.offsetHeight);
+      from = progress();
+      anchor = from;
+      if (!started && from > 0 && travel) {
+        started = true;
+        current = target = (last * from) / travel;
+      }
+      anchorStop = target;
+      draw();
+    }
+    function scroll() {
+      if (!travel) return;
+      const pos = progress();
+      if (pos === from) return;
+      if (running) {
+        anchor = from;
+        anchorStop = target;
+        play(false);
+      }
+      started = true;
+      from = pos;
+      target =
+        pos <= 0
+          ? 0
+          : pos >= travel
+            ? last
+            : pos < anchor
+              ? (anchorStop * pos) / anchor
+              : anchorStop + ((last - anchorStop) * (pos - anchor)) / (travel - anchor);
+      target = clamp(target);
+      queue();
+    }
+    function motion() {
+      if (reduce.matches) play(false);
+      resize();
+    }
+    resize();
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = !!entry?.isIntersecting;
+        if (!inView) {
+          play(false);
+          return;
+        }
+        if (!started && !reduce.matches && entry!.intersectionRatio >= 0.62) replay();
+      },
+      { threshold: [0, 0.62] },
     );
-    io.observe(el);
-    return () => io.disconnect();
+    observer.observe(frame);
+    const sizes = new ResizeObserver(resize);
+    sizes.observe(frame);
+    sizes.observe(viewport);
+    window.addEventListener("scroll", scroll, { passive: true });
+    reduce.addEventListener("change", motion);
+    return () => {
+      controls.current = null;
+      observer.disconnect();
+      sizes.disconnect();
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", scroll);
+      reduce.removeEventListener("change", motion);
+    };
   }, []);
-
   return (
-    <figure className={className}>
-      <div
-        ref={ref}
-        data-testid="connectivity-map"
-        data-phase={phase}
-        className={cn(
-          "relative overflow-hidden border border-primary-foreground/10 bg-primary",
-          phase === "armed" && "map-armed",
-          phase === "play" && "map-play",
-        )}
-      >
+    <section
+      ref={root}
+      id="connectivity"
+      className="dr-route"
+      aria-label="Dharkot Ridge connectivity"
+    >
+      <div className="dr-panel" ref={panel} data-testid="connectivity-map">
         <svg
-          key={run}
-          viewBox={`0 0 ${W} ${H}`}
+          className="dr-contours"
+          viewBox="0 0 1400 800"
           preserveAspectRatio="xMidYMid slice"
           aria-hidden="true"
-          className="block aspect-[5/4] w-full md:aspect-[1200/750]"
         >
-          <defs>
-            <radialGradient
-              id="map-glow"
-              cx={HUB.x}
-              cy={HUB.y}
-              r="520"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop
-                offset="0"
-                className="[stop-color:var(--color-forest-soft)]"
-                stopOpacity="0.9"
-              />
-              <stop offset="1" className="[stop-color:var(--color-forest-deep)]" stopOpacity="1" />
-            </radialGradient>
-          </defs>
-          <rect width={W} height={H} fill="url(#map-glow)" />
-
-          {/* Contour lines */}
-          <g
-            fill="none"
-            className="stroke-primary-foreground"
-            strokeOpacity="0.06"
-            strokeWidth="1.2"
-          >
-            {[90, 150, 215, 285, 360, 440, 525, 615, 710].map((r, i) => (
-              <ellipse
-                key={r}
-                cx={HUB.x + i * 9}
-                cy={HUB.y - i * 5}
-                rx={r * 1.25}
-                ry={r * 0.82}
-                transform={`rotate(${-14 + i * 3} ${HUB.x} ${HUB.y})`}
-              />
-            ))}
-            {[70, 120, 175, 235].map((r) => (
-              <ellipse
-                key={`w${r}`}
-                cx={170}
-                cy={170}
-                rx={r * 1.3}
-                ry={r}
-                transform="rotate(24 170 170)"
-              />
-            ))}
-          </g>
-
-          {/* Pines */}
-          <g className="fill-primary-foreground" fillOpacity="0.1">
-            {TREES.map(([x, y]) => (
-              <path
-                key={`${x}-${y}`}
-                d={`M${x} ${y - 26} l11 16 h-6 l9 13 h-10 v8 h-8 v-8 h-10 l9 -13 h-6 z`}
-              />
-            ))}
-          </g>
-
-          {distances.map((dest, i) => {
-            const g = GEOMETRY[dest.id];
-            const Icon = g.icon;
-            const maskId = `map-road-${dest.id}`;
-            return (
-              <g
-                key={dest.id}
-                className="map-dest"
-                style={{ "--map-delay": `${i * 0.32}s` } as CSSProperties}
-              >
-                <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
-                  <path
-                    d={g.d}
-                    pathLength={1}
-                    fill="none"
-                    stroke="white"
-                    strokeWidth="26"
-                    strokeLinecap="round"
-                    className="map-road"
-                  />
-                </mask>
-                <g mask={`url(#${maskId})`} fill="none" strokeLinecap="round">
-                  <path d={g.d} className="stroke-forest-deep" strokeWidth="15" />
-                  <path d={g.d} className="stroke-stone" strokeOpacity="0.75" strokeWidth="9" />
-                  <path
-                    d={g.d}
-                    className="map-centre stroke-gold"
-                    strokeWidth="2"
-                    strokeDasharray="11 9"
-                  />
-                </g>
-
-                {/* Label card (larger screens; the list below the map covers phones) */}
-                <g transform={`translate(${g.card.x} ${g.card.y})`} className="max-md:hidden">
-                  <g className="map-pop">
-                    <rect
-                      width={g.card.w}
-                      height={CARD_H}
-                      rx="6"
-                      className="fill-forest-deep stroke-primary-foreground"
-                      fillOpacity="0.88"
-                      strokeOpacity="0.28"
-                    />
-                    <circle
-                      cx="39"
-                      cy={CARD_H / 2}
-                      r="20"
-                      className="fill-primary-foreground"
-                      fillOpacity="0.08"
-                    />
-                    <Icon
-                      x={27}
-                      y={CARD_H / 2 - 12}
-                      width={24}
-                      height={24}
-                      strokeWidth={1.5}
-                      className="text-gold"
-                    />
-                    <text
-                      x="72"
-                      y="33"
-                      className="fill-primary-foreground font-sans"
-                      fontSize="18"
-                      fontWeight="600"
-                    >
-                      {dest.place}
-                    </text>
-                    <text
-                      x="72"
-                      y="60"
-                      className="fill-gold font-sans"
-                      fontSize="21"
-                      fontWeight="700"
-                    >
-                      {dest.distance}
-                    </text>
-                  </g>
-                </g>
-
-                {/* Pin */}
-                <g transform={`translate(${g.pin.x} ${g.pin.y})`}>
-                  <g className="map-pop">
-                    <g className="map-pin">
-                      <path
-                        d="M0 0 C -4 -8 -13 -14 -13 -25 A 13 13 0 1 1 13 -25 C 13 -14 4 -8 0 0 Z"
-                        className="fill-gold stroke-forest-deep"
-                        strokeWidth="1.5"
-                      />
-                      <circle cy="-25" r="4.5" className="fill-forest-deep max-md:hidden" />
-                      <text
-                        y="-20.5"
-                        textAnchor="middle"
-                        className="fill-forest-deep font-sans md:hidden"
-                        fontSize="13"
-                        fontWeight="700"
-                      >
-                        {i + 1}
-                      </text>
-                    </g>
-                  </g>
-                </g>
-              </g>
-            );
-          })}
-
-          {/* Project location */}
-          <g transform={`translate(${HUB.x} ${HUB.y})`}>
-            <circle r="58" fill="none" className="map-hub-ring stroke-gold" strokeWidth="2" />
-            <circle r="58" className="fill-forest-deep stroke-gold" strokeWidth="1.5" />
-            <circle r="47" className="fill-forest-soft" />
-            <path
-              d="M-30 12 L-10 -14 L2 2 L14 -18 L34 12"
-              fill="none"
-              className="stroke-gold"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-            <path
-              d="M-12 22 v-11 l12 -10 l12 10 v11 z"
-              className="fill-forest-soft stroke-gold"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            <g transform="translate(0 100)">
-              <rect x="-122" y="-32" width="244" height="64" rx="6" className="fill-gold" />
-              <text
-                y="-3"
-                textAnchor="middle"
-                className="fill-forest-deep font-serif"
-                fontSize="27"
-                fontWeight="600"
-              >
-                Dharkot Ridge
-              </text>
-              <text
-                y="19"
-                textAnchor="middle"
-                className="fill-forest-deep font-sans"
-                fontSize="11"
-                fontWeight="600"
-                letterSpacing="3"
-              >
-                PROJECT LOCATION
-              </text>
-            </g>
-          </g>
+          {contours.map((d) => (
+            <path key={d} d={d} />
+          ))}
         </svg>
-
-        {canAnimate ? (
-          <button
-            type="button"
-            onClick={() => {
-              setRun((n) => n + 1);
-              setPhase("play");
-            }}
-            className="absolute left-3 top-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-forest-deep/70 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/85 backdrop-blur-sm transition-colors hover:text-gold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
-          >
-            <RotateCcw className="size-3.5" aria-hidden="true" />
-            Replay
-          </button>
-        ) : null}
-      </div>
-
-      {/* The same distances as text: the key on phones, and for screen readers everywhere. */}
-      <ol className="mt-6 grid gap-x-8 sm:grid-cols-2 md:sr-only">
-        {distances.map((dest, i) => (
-          <li
-            key={dest.id}
-            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-4 border-b border-primary-foreground/15 py-3"
-          >
-            <span className="inline-flex size-6 items-center justify-center self-center bg-gold text-xs font-bold text-forest-deep">
-              {i + 1}
+        <div className="dr-layout">
+          <div className="dr-copy">
+            <p className="dr-kicker">
+              {copy("index.17", "Dharkot Ridge · Accessibility & connectivity")}
+            </p>
+            <h2>
+              {copy("index.18", "Rooted in Dharkot.")}
+              <br />
+              <em>{copy("index.19", "Connected to Dehradun.")}</em>
+            </h2>
+            <p className="dr-desc">
+              {copy(
+                "index.20",
+                "Arrange a site visit to explore the approach road, terrain and neighbourhood.",
+              )}
+            </p>
+            <button
+              type="button"
+              className="dr-explore"
+              onClick={() => controls.current?.jump(ridge)}
+            >
+              {copy("index.21", "Explore the location")}
+              <ArrowRight size={19} />
+            </button>
+            <div className="dr-progress">
+              <input
+                type="range"
+                min="1"
+                max="10"
+                step="1"
+                value={active + 1}
+                aria-label="Route progress"
+                aria-valuetext={stops[active]!.join(", ")}
+                onChange={(e) => controls.current?.jump(Number(e.target.value) - 1)}
+              />
+              <div className="dr-count">
+                <span>{pad(active)} / 10</span>
+                <small>↓ Scroll to explore</small>
+              </div>
+              <div className="dr-controls">
+                <button type="button" onClick={() => controls.current?.toggle()}>
+                  {playing ? <Pause size={16} /> : <Play size={16} />}
+                  {playing ? "Pause" : "Play"}
+                </button>
+                <button type="button" onClick={() => controls.current?.replay()}>
+                  <RotateCcw size={16} /> Replay
+                </button>
+                {locationLink}
+              </div>
+            </div>
+          </div>
+          <div ref={map} className="dr-map">
+            <div className="dr-strip" ref={strip}>
+              <svg viewBox="0 0 660 1700" aria-hidden="true">
+                <defs>
+                  <radialGradient id={uid + "glow"}>
+                    <stop stopColor="#ffd979" stopOpacity=".8" />
+                    <stop offset="1" stopColor="#ffd979" stopOpacity="0" />
+                  </radialGradient>
+                  <mask
+                    id={uid + "mask"}
+                    maskUnits="userSpaceOnUse"
+                    x="0"
+                    y="0"
+                    width="660"
+                    height="1700"
+                  >
+                    <path
+                      ref={reveal}
+                      d={road}
+                      stroke="white"
+                      strokeWidth="28"
+                      fill="none"
+                      pathLength="1"
+                      strokeDasharray="1 1"
+                      strokeDashoffset="1"
+                    />
+                  </mask>
+                </defs>
+                <g fill="none">
+                  <path ref={path} d={road} stroke="#546e59" strokeWidth="20" />
+                  <path d={road} stroke="#102e23" strokeWidth="17" />
+                  <path d={road} stroke="#738875" strokeDasharray="7 8" />
+                  <g mask={`url(#${uid}mask)`}>
+                    <path d={road} stroke="#d5b878" strokeWidth="20" />
+                    <path d={road} stroke="#12382a" strokeWidth="17" />
+                    <path d={road} stroke="#fff0c8" strokeWidth="1.5" strokeDasharray="7 8" />
+                  </g>
+                </g>
+                <g ref={light} transform="translate(402 155)" className="dr-light">
+                  <circle r="23" fill={`url(#${uid}glow)`} />
+                  <circle r="5" fill="#ffdb81" />
+                  <circle r="2.8" fill="white" />
+                </g>
+              </svg>
+              {stops.map(([name, detail], i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={
+                    "dr-stop " + (i % 2 ? "dr-west" : "dr-east") + (i === ridge ? " dr-home" : "")
+                  }
+                  style={{ top: y(i) / 17 + "%" }}
+                  aria-current={active === i ? "step" : undefined}
+                  tabIndex={active === i ? 0 : -1}
+                  onKeyDown={(event) => {
+                    const step = ["ArrowDown", "ArrowRight"].includes(event.key)
+                      ? 1
+                      : ["ArrowUp", "ArrowLeft"].includes(event.key)
+                        ? -1
+                        : 0;
+                    if (!step) return;
+                    event.preventDefault();
+                    const next = clamp(i + step);
+                    controls.current?.jump(next);
+                    routeFocus(event.currentTarget, next);
+                  }}
+                  onClick={() => controls.current?.jump(i)}
+                >
+                  <span className="dr-num">{pad(i)}</span>
+                  <span className="dr-label">
+                    {name}
+                    <small>{detail}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="dr-foot">
+            <span>
+              Developer estimates · Illustrative route only · Not for navigation.
+              <br />* Reported projects. Sites and brand affiliations unconfirmed.
             </span>
-            <span className="min-w-0 text-primary-foreground/85">{dest.place}</span>
-            <span className="font-serif text-2xl text-gold">approx. {dest.distance}</span>
-          </li>
-        ))}
-      </ol>
-
-      <figcaption className="mt-5 text-xs text-primary-foreground/60">
-        Developer estimates • Illustrative connectivity diagram • Not to scale or for navigation
-      </figcaption>
-    </figure>
+            <span>Aarvana Estates</span>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

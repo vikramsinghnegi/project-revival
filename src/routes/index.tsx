@@ -283,53 +283,9 @@ function Index() {
             </section>
           ) : null,
         regional: <RegionalDevelopments settings={regional} slug={regionalPageSlug(cms.pages)} />,
-        connectivity: (
-          <section
-            id="connectivity"
-            className="section-y scroll-mt-20 bg-forest-deep text-primary-foreground"
-          >
-            <div className="container-site">
-              <Reveal className="grid gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end lg:gap-20">
-                <div>
-                  <Eyebrow light>
-                    <CmsText
-                      id="index.17"
-                      fallback={"Dharkot Ridge • Accessibility & connectivity"}
-                    />
-                  </Eyebrow>
-                  <h2 className="mt-7 text-4xl text-primary-foreground sm:text-5xl lg:text-6xl">
-                    <CmsText id="index.18" fallback={"Rooted in Dharkot."} />{" "}
-                    <span className="italic text-gold">
-                      <CmsText id="index.19" fallback={"Connected to Dehradun."} />
-                    </span>
-                  </h2>
-                </div>
-                <div>
-                  <p className="text-primary-foreground/80">
-                    <CmsText
-                      id="index.20"
-                      fallback={
-                        "Experience the surroundings for yourself. Arrange a site visit with the project team to understand the approach road, terrain and neighbourhood."
-                      }
-                    />
-                  </p>
-                  <Link
-                    to="/projects/dharkot-ridge"
-                    hash="location"
-                    className="eyebrow group mt-7 inline-flex items-center gap-3 border-b border-gold pb-2 text-primary-foreground transition-colors hover:text-gold"
-                  >
-                    <CmsText id="index.21" fallback={"Explore the location"} />
-                    <ArrowRight
-                      className="size-4 transition-transform group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </div>
-              </Reveal>
-              <ConnectivityMap className="mt-12 lg:mt-16" />
-            </div>
-          </section>
-        ),
+        connectivity: <ConnectivityMap locationLink={
+          <Link to="/projects/dharkot-ridge" hash="location">View location details</Link>
+        } />,
         philosophy: (
           <section className="relative isolate overflow-hidden bg-forest-deep">
             <img
