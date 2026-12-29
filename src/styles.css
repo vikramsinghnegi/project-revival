@@ -1157,3 +1157,15 @@ html[data-aarvana-opening="exiting"] .aarvana-opening {
 @media(max-width:950px){.aa-journal-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.aa-journal-reading{grid-template-columns:minmax(0,1fr);}.aa-journal-aside{position:static;}}
 @media(max-width:560px){.aa-journal-grid{grid-template-columns:minmax(0,1fr);}.aa-journal-search{width:100%;}.aa-journal-search input{flex:1;}.aa-journal-cover{border-radius:.75rem;}.aa-journal-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.4rem;}.aa-journal-filters a{flex-shrink:0;}.aa-journal-cover h1{font-size:2.3rem;}}
 @media(prefers-reduced-motion:reduce){.aa-journal-card-img img{transition:none;}.aa-journal-card:hover .aa-journal-card-img img{transform:none;}}
+
+/* Smooth scrolling (Lenis): the library drives the page position itself. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+html.lenis.lenis-stopped {
+  overflow: clip;
+}

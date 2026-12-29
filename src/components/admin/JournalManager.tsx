@@ -192,22 +192,35 @@ export function JournalManager({
         indices.includes(i) && p.journal?.kind === "article" ? { ...p, published: publish } : p,
       ),
     );
-  async function save(publish: boolean) {
+  // One step: mark the chosen articles and put them live straight away.
+  const publishNow = (indices: number[]) => {
+    const next = records.map((p, i) =>
+      indices.includes(i) && p.journal?.kind === "article" ? { ...p, published: true } : p,
+    );
+    void save(true, next, indices.length);
+  };
+  async function save(publish: boolean, next: Page[] = records, count?: number) {
     if (locked) return;
+    const total = next.filter((p) => p.journal?.kind === "article" && p.published).length;
     if (
       publish &&
       !confirm(
-        "Publish all marked articles and the shared Pages CMS record? Existing custom/legal page drafts marked published are included. Unpublished articles stay private.",
+        (count ? "Publish " + count + " selected article" + (count === 1 ? "" : "s") + " now? " : "") +
+          total +
+          " article" +
+          (total === 1 ? "" : "s") +
+          " will be live on the website. Other pages marked published are included. Drafts stay private.",
       )
     )
       return;
+    if (next !== records) setRecords(next);
     setBusy(true);
     try {
       const latest = await readAdminCms();
       if (JSON.stringify(latest.current.pages.filter(isJournal)) !== snapshot)
         throw new Error("Journal changed in another session. Reload admin before saving.");
       const today = new Date().toISOString().slice(0, 10);
-      const journal = records.map((p) =>
+      const journal = next.map((p) =>
         p.journal?.kind === "article" && p.published && publish && !p.journal.date
           ? { ...p, journal: { ...p.journal, date: today } }
           : p,
@@ -217,7 +230,11 @@ export function JournalManager({
       if (error) throw new Error(error);
       await saveCms("pages", combined, publish);
       await refresh();
-      toast.success(publish ? "Journal published" : "Journal draft saved");
+      toast.success(
+        publish
+          ? total + " article" + (total === 1 ? "" : "s") + " live on the website"
+          : "Journal draft saved",
+      );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not save journal");
     } finally {
@@ -384,8 +401,16 @@ export function JournalManager({
           </label>
         </div>
         <div className="aa-controls aa-journal-bulk">
-          <Btn click={() => setMarked(shown.map((x) => x.i))}>Select page</Btn>
+          <Btn click={() => setMarked(matches.map((x) => x.i))}>
+            Select all ({matches.length})
+          </Btn>
+          <Btn click={() => setMarked((old) => [...new Set([...old, ...shown.map((x) => x.i)])])}>
+            Select page
+          </Btn>
           <Btn click={() => setMarked([])}>Clear selection</Btn>
+          <Btn primary disabled={!marked.length} click={() => publishNow(marked)}>
+            Publish selected now
+          </Btn>
           <Btn disabled={!marked.length} click={() => setPublication(marked, true)}>
             Mark selected for publish
           </Btn>
@@ -652,8 +677,9 @@ export function JournalManager({
       <div className="aa-journal-save">
         <div>
           <p className="aa-muted">
-            Save draft keeps edits private. Publish applies all marked journal articles and the
-            shared custom/legal Pages record. Review other pending page drafts first.
+            Save draft keeps edits private. "Publish selected now" puts the ticked articles live in
+            one step. "Publish changes" applies every article marked for publication, together
+            with the shared custom/legal pages.
           </p>
           {uploading && <p>Wait for image upload to finish.</p>}
         </div>

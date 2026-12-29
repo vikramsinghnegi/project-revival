@@ -7,3 +7,5 @@
 - [x] Animated connectivity map on the home page
 - [x] Admin panel: add, edit, hide and delete upcoming projects (Aurelia Villa – Thanno is the first)
 - [x] More details from the brief's sources: Dharkot Ridge questions and answers, company LLPIN and registered office
+- [x] Smooth scrolling across the site
+- [x] Fix blog management in the admin panel: "publish all" must publish every selected post, in every section

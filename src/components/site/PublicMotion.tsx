@@ -1,9 +1,12 @@
 import { useEffect, useRef } from "react";
+import type Lenis from "lenis";
 
 const interactive =
   "a[href], button, [role='button'], [role='menuitem'], summary";
 const nativePointer =
   "input, textarea, select, [contenteditable='true'], iframe";
+const nativeScroll =
+  "input, textarea, select, [contenteditable], iframe, [role='dialog'], [role='listbox'], [role='menu'], [role='slider']";
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 export function scrollProgress(top: number, height: number, viewport: number) {
@@ -39,9 +42,8 @@ export function PublicMotion({ pathname }: { pathname: string }) {
     let targetY = 0;
     let visible = false;
     let previousTime = 0;
-    let wheelTarget = 0;
-    let lastWheel = -Infinity;
-    let wheelDirection = 0;
+    let smooth: Lenis | null = null;
+    let disposed = false;
 
     const updateProgress = () => {
       progressFrame = 0;
@@ -116,61 +118,35 @@ export function PublicMotion({ pathname }: { pathname: string }) {
       if (!cursorFrame) cursorFrame = window.requestAnimationFrame(tick);
     };
 
-    const wheel = (e: WheelEvent) => {
-      if (
-        reduced.matches ||
-        !desktop.matches ||
-        e.defaultPrevented ||
-        !e.cancelable ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.shiftKey ||
-        e.altKey ||
-        e.deltaX !== 0 ||
-        !(e.target instanceof Element) ||
-        e.target.closest(
-          "input, textarea, select, [contenteditable], iframe, [role='dialog'], [role='listbox'], [role='menu'], [role='slider']",
-        )
-      )
-        return;
-      const mode = e.deltaMode;
-      const distance = discreteWheelDistance(mode, e.deltaY);
-      if (
-        !distance ||
-        document.querySelector(
-          "dialog[open], [role='dialog'][data-state='open']",
-        )
-      )
-        return;
-      if (
-        [html, document.body].some((el) =>
-          ["hidden", "clip"].includes(getComputedStyle(el).overflowY),
-        )
-      )
-        return;
-      for (
-        let el: Element | null = e.target;
-        el && el !== document.body && el !== html;
-        el = el.parentElement
-      ) {
-        if (/^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowY))
-          return;
-      }
-      const scroll = document.scrollingElement ?? html;
-      const limit = Math.max(0, scroll.scrollHeight - scroll.clientHeight);
-      const time = performance.now();
-      const direction = Math.sign(distance);
-      const start =
-        time - lastWheel < 160 && direction === wheelDirection
-          ? wheelTarget
-          : scroll.scrollTop;
-      const next = Math.max(0, Math.min(limit, start + distance));
-      if (next === scroll.scrollTop) return;
-      e.preventDefault();
-      wheelTarget = next;
-      lastWheel = time;
-      wheelDirection = direction;
-      window.scrollTo({ top: next, behavior: "smooth" });
+    // Eased, inertial page scrolling for mouse and trackpad. Touch screens keep their native
+    // momentum; open dialogs, form controls and nested scrollers scroll natively.
+    const startSmooth = async () => {
+      if (smooth || reduced.matches || !desktop.matches) return;
+      const { default: Lenis } = await import("lenis");
+      if (disposed || smooth || reduced.matches || !desktop.matches) return;
+      smooth = new Lenis({
+        autoRaf: true,
+        anchors: true,
+        allowNestedScroll: true,
+        lerp: 0.09,
+        wheelMultiplier: 1,
+        prevent: (node) => Boolean(node.closest(nativeScroll)),
+        virtualScroll: ({ event }) =>
+          !(
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey ||
+            document.querySelector("dialog[open], [role='dialog'][data-state='open']") ||
+            [html, document.body].some((el) =>
+              ["hidden", "clip"].includes(getComputedStyle(el).overflowY),
+            )
+          ),
+      });
+    };
+    const stopSmooth = () => {
+      smooth?.destroy();
+      smooth = null;
     };
 
     const leave = (e: PointerEvent) => {
@@ -178,7 +154,10 @@ export function PublicMotion({ pathname }: { pathname: string }) {
     };
     const preferences = () => {
       html.toggleAttribute("data-aarvana-motion", !reduced.matches);
-      if (reduced.matches || !desktop.matches) hideCursor();
+      if (reduced.matches || !desktop.matches) {
+        hideCursor();
+        stopSmooth();
+      } else void startSmooth();
       queueProgress();
     };
 
@@ -190,7 +169,6 @@ export function PublicMotion({ pathname }: { pathname: string }) {
         : new ResizeObserver(queueProgress);
     resize?.observe(document.body);
     window.addEventListener("scroll", queueProgress, { passive: true });
-    window.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("resize", queueProgress, { passive: true });
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerout", leave, { passive: true });
@@ -201,12 +179,13 @@ export function PublicMotion({ pathname }: { pathname: string }) {
     desktop.addEventListener("change", preferences);
 
     return () => {
+      disposed = true;
+      stopSmooth();
       html.removeAttribute("data-aarvana-motion");
       hideCursor();
       if (progressFrame) window.cancelAnimationFrame(progressFrame);
       resize?.disconnect();
       window.removeEventListener("scroll", queueProgress);
-      window.removeEventListener("wheel", wheel);
       window.removeEventListener("resize", queueProgress);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerout", leave);

@@ -157,4 +157,33 @@ describe("journal content and publication", () => {
     expect((pages as Page[]).find((p) => p.slug === "privacy")).toEqual(ordinary);
     expect(journalArticles(pages as Page[]).filter((p) => !p.published)).toHaveLength(99);
   });
+  it("publishes every article in one step after Select all, across all pages and categories", async () => {
+    const source = { ...initialCms, pages: [ordinary] };
+    readAdminCms.mockResolvedValue({ current: source });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<JournalManager source={source} refresh={async () => undefined} />);
+    fireEvent.click(screen.getByRole("button", { name: "Select all (100)" }));
+    expect(screen.getByText("100 selected")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Publish selected now" }));
+    await waitFor(() => expect(saveCms).toHaveBeenCalled());
+    const [key, pages, publish] = saveCms.mock.calls[0]!;
+    expect(key).toBe("pages");
+    expect(publish).toBe(true);
+    expect(publishedJournal(pages as Page[])).toHaveLength(100);
+    expect(journalArticles(pages as Page[]).every((p) => p.journal?.date)).toBe(true);
+    expect((pages as Page[]).find((p) => p.slug === "privacy")).toEqual(ordinary);
+  });
+  it("selects only the chosen category with Select all and publishes just those", async () => {
+    const source = { ...initialCms, pages: [ordinary] };
+    readAdminCms.mockResolvedValue({ current: source });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<JournalManager source={source} refresh={async () => undefined} />);
+    fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Villa Living" } });
+    fireEvent.click(screen.getByRole("button", { name: "Select all (10)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Publish selected now" }));
+    await waitFor(() => expect(saveCms).toHaveBeenCalled());
+    const pages = saveCms.mock.calls[0]![1] as Page[];
+    expect(publishedJournal(pages)).toHaveLength(10);
+    expect(publishedJournal(pages).every((p) => p.journal?.category === "Villa Living")).toBe(true);
+  });
 });
