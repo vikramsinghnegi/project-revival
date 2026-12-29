@@ -1,4 +1,8 @@
+import { imageSrcSet } from "@/lib/image-url";
+import { useCms, usePhoto } from "@/hooks/use-cms";
 import { ARTIST_LABEL } from "@/lib/site";
+import { imageDisclosure } from "@/lib/image-disclosure";
+import { ProgressiveImage } from "./ProgressiveImage";
 import { cn } from "@/lib/utils";
 
 interface PhotoSource {
@@ -7,7 +11,17 @@ interface PhotoSource {
   alt: string;
 }
 
-export function ArtistLabel({ className, text = ARTIST_LABEL }: { className?: string; text?: string }) {
+export function ArtistLabel({
+  className,
+  text = ARTIST_LABEL,
+  imageSrc,
+}: {
+  className?: string;
+  text?: string;
+  imageSrc?: string | undefined;
+}) {
+  const disclosure = imageDisclosure(useCms().brand, imageSrc, text);
+  if (!disclosure) return null;
   return (
     <span
       className={cn(
@@ -15,7 +29,7 @@ export function ArtistLabel({ className, text = ARTIST_LABEL }: { className?: st
         className,
       )}
     >
-      {text}
+      {disclosure}
     </span>
   );
 }
@@ -39,11 +53,17 @@ export function Photo({
   labelText?: string;
   zoom?: boolean;
 }) {
+  image = usePhoto()(image);
   return (
-    <figure className={cn("group/photo relative overflow-hidden bg-secondary", className)}>
-      <img
+    <figure
+      className={cn(
+        "aarvana-image-frame group/photo relative overflow-hidden bg-secondary",
+        className,
+      )}
+    >
+      <ProgressiveImage
         src={image.src}
-        srcSet={`${image.srcSm} 960w, ${image.src} 1672w`}
+        srcSet={imageSrcSet(image.src, image.srcSm)}
         sizes={sizes}
         alt={image.alt}
         width={1672}
@@ -58,7 +78,9 @@ export function Photo({
           imgClassName,
         )}
       />
-      {label ? <ArtistLabel {...(labelText ? { text: labelText } : {})} /> : null}
+      {label ? (
+        <ArtistLabel imageSrc={image.src} {...(labelText ? { text: labelText } : {})} />
+      ) : null}
     </figure>
   );
 }

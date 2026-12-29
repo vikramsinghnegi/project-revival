@@ -14,6 +14,118 @@ export type Database = {
   }
   public: {
     Tables: {
+      aarvana_activity: {
+        Row: {
+          action: string
+          actor: string | null
+          created_at: string
+          id: string
+          module: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor?: string | null
+          created_at?: string
+          id?: string
+          module: string
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          created_at?: string
+          id?: string
+          module?: string
+        }
+        Relationships: []
+      }
+      aarvana_cms_drafts: {
+        Row: {
+          data: NonNullable<Json>
+          key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          key: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      aarvana_cms_live: {
+        Row: {
+          data: NonNullable<Json>
+          key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          key: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      aarvana_enquiries: {
+        Row: {
+          consent: boolean
+          created_at: string
+          email: string
+          id: string
+          message: string
+          mobile: string
+          name: string
+          notes: string
+          preferred_date: string
+          preferred_time: string
+          project: string
+          source: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          consent: boolean
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          mobile: string
+          name: string
+          notes?: string
+          preferred_date?: string
+          preferred_time?: string
+          project: string
+          source?: string
+          status?: string
+        }
+        Update: {
+          consent?: boolean
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          mobile?: string
+          name?: string
+          notes?: string
+          preferred_date?: string
+          preferred_time?: string
+          project?: string
+          source?: string
+          status?: string
+        }
+        Relationships: []
+      }
       admin_emails: {
         Row: {
           created_at: string
@@ -131,6 +243,31 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aarvana_admin_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          email: string
+        }[]
+      }
+      aarvana_allow_admin: { Args: { p_email: string }; Returns: undefined }
+      aarvana_media_unreferenced: { Args: { p_path: string }; Returns: boolean }
+      aarvana_read_cms: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          data: Json
+          key: string
+        }[]
+      }
+      aarvana_reorder_projects: {
+        Args: { p_ids: string[] }
+        Returns: undefined
+      }
+      aarvana_save_cms: {
+        Args: { p_data: Json; p_key: string; p_publish: boolean }
+        Returns: undefined
+      }
+      aarvana_submit_enquiry: { Args: { p: Json }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

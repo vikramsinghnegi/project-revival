@@ -1,4 +1,13 @@
-import { GraduationCap, House, Landmark, Plane, RotateCcw, Signpost, type LucideIcon } from "lucide-react";
+import { useCopy } from "@/hooks/use-cms";
+import {
+  GraduationCap,
+  House,
+  Landmark,
+  Plane,
+  RotateCcw,
+  Signpost,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { DHARKOT_DISTANCES, type DistanceId } from "@/lib/site";
@@ -71,6 +80,12 @@ type Phase = "idle" | "armed" | "play";
  * map scrolls into view; visitors who prefer reduced motion see the finished map.
  */
 export function ConnectivityMap({ className }: { className?: string }) {
+  const copy = useCopy();
+  const distances = DHARKOT_DISTANCES.map((d) => ({
+    ...d,
+    place: copy("dharkot.place." + d.id, d.place),
+    distance: copy("dharkot.distance." + d.id, d.distance),
+  }));
   const ref = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [run, setRun] = useState(0);
@@ -117,55 +132,136 @@ export function ConnectivityMap({ className }: { className?: string }) {
           className="block aspect-[5/4] w-full md:aspect-[1200/750]"
         >
           <defs>
-            <radialGradient id="map-glow" cx={HUB.x} cy={HUB.y} r="520" gradientUnits="userSpaceOnUse">
-              <stop offset="0" className="[stop-color:var(--color-forest-soft)]" stopOpacity="0.9" />
+            <radialGradient
+              id="map-glow"
+              cx={HUB.x}
+              cy={HUB.y}
+              r="520"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop
+                offset="0"
+                className="[stop-color:var(--color-forest-soft)]"
+                stopOpacity="0.9"
+              />
               <stop offset="1" className="[stop-color:var(--color-forest-deep)]" stopOpacity="1" />
             </radialGradient>
           </defs>
           <rect width={W} height={H} fill="url(#map-glow)" />
 
           {/* Contour lines */}
-          <g fill="none" className="stroke-primary-foreground" strokeOpacity="0.06" strokeWidth="1.2">
+          <g
+            fill="none"
+            className="stroke-primary-foreground"
+            strokeOpacity="0.06"
+            strokeWidth="1.2"
+          >
             {[90, 150, 215, 285, 360, 440, 525, 615, 710].map((r, i) => (
-              <ellipse key={r} cx={HUB.x + i * 9} cy={HUB.y - i * 5} rx={r * 1.25} ry={r * 0.82} transform={`rotate(${-14 + i * 3} ${HUB.x} ${HUB.y})`} />
+              <ellipse
+                key={r}
+                cx={HUB.x + i * 9}
+                cy={HUB.y - i * 5}
+                rx={r * 1.25}
+                ry={r * 0.82}
+                transform={`rotate(${-14 + i * 3} ${HUB.x} ${HUB.y})`}
+              />
             ))}
             {[70, 120, 175, 235].map((r) => (
-              <ellipse key={`w${r}`} cx={170} cy={170} rx={r * 1.3} ry={r} transform="rotate(24 170 170)" />
+              <ellipse
+                key={`w${r}`}
+                cx={170}
+                cy={170}
+                rx={r * 1.3}
+                ry={r}
+                transform="rotate(24 170 170)"
+              />
             ))}
           </g>
 
           {/* Pines */}
           <g className="fill-primary-foreground" fillOpacity="0.1">
             {TREES.map(([x, y]) => (
-              <path key={`${x}-${y}`} d={`M${x} ${y - 26} l11 16 h-6 l9 13 h-10 v8 h-8 v-8 h-10 l9 -13 h-6 z`} />
+              <path
+                key={`${x}-${y}`}
+                d={`M${x} ${y - 26} l11 16 h-6 l9 13 h-10 v8 h-8 v-8 h-10 l9 -13 h-6 z`}
+              />
             ))}
           </g>
 
-          {DHARKOT_DISTANCES.map((dest, i) => {
+          {distances.map((dest, i) => {
             const g = GEOMETRY[dest.id];
             const Icon = g.icon;
             const maskId = `map-road-${dest.id}`;
             return (
-              <g key={dest.id} className="map-dest" style={{ "--map-delay": `${i * 0.32}s` } as CSSProperties}>
+              <g
+                key={dest.id}
+                className="map-dest"
+                style={{ "--map-delay": `${i * 0.32}s` } as CSSProperties}
+              >
                 <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
-                  <path d={g.d} pathLength={1} fill="none" stroke="white" strokeWidth="26" strokeLinecap="round" className="map-road" />
+                  <path
+                    d={g.d}
+                    pathLength={1}
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="26"
+                    strokeLinecap="round"
+                    className="map-road"
+                  />
                 </mask>
                 <g mask={`url(#${maskId})`} fill="none" strokeLinecap="round">
                   <path d={g.d} className="stroke-forest-deep" strokeWidth="15" />
                   <path d={g.d} className="stroke-stone" strokeOpacity="0.75" strokeWidth="9" />
-                  <path d={g.d} className="map-centre stroke-gold" strokeWidth="2" strokeDasharray="11 9" />
+                  <path
+                    d={g.d}
+                    className="map-centre stroke-gold"
+                    strokeWidth="2"
+                    strokeDasharray="11 9"
+                  />
                 </g>
 
                 {/* Label card (larger screens; the list below the map covers phones) */}
                 <g transform={`translate(${g.card.x} ${g.card.y})`} className="max-md:hidden">
                   <g className="map-pop">
-                    <rect width={g.card.w} height={CARD_H} rx="6" className="fill-forest-deep stroke-primary-foreground" fillOpacity="0.88" strokeOpacity="0.28" />
-                    <circle cx="39" cy={CARD_H / 2} r="20" className="fill-primary-foreground" fillOpacity="0.08" />
-                    <Icon x={27} y={CARD_H / 2 - 12} width={24} height={24} strokeWidth={1.5} className="text-gold" />
-                    <text x="72" y="33" className="fill-primary-foreground font-sans" fontSize="18" fontWeight="600">
+                    <rect
+                      width={g.card.w}
+                      height={CARD_H}
+                      rx="6"
+                      className="fill-forest-deep stroke-primary-foreground"
+                      fillOpacity="0.88"
+                      strokeOpacity="0.28"
+                    />
+                    <circle
+                      cx="39"
+                      cy={CARD_H / 2}
+                      r="20"
+                      className="fill-primary-foreground"
+                      fillOpacity="0.08"
+                    />
+                    <Icon
+                      x={27}
+                      y={CARD_H / 2 - 12}
+                      width={24}
+                      height={24}
+                      strokeWidth={1.5}
+                      className="text-gold"
+                    />
+                    <text
+                      x="72"
+                      y="33"
+                      className="fill-primary-foreground font-sans"
+                      fontSize="18"
+                      fontWeight="600"
+                    >
                       {dest.place}
                     </text>
-                    <text x="72" y="60" className="fill-gold font-sans" fontSize="21" fontWeight="700">
+                    <text
+                      x="72"
+                      y="60"
+                      className="fill-gold font-sans"
+                      fontSize="21"
+                      fontWeight="700"
+                    >
                       {dest.distance}
                     </text>
                   </g>
@@ -175,9 +271,19 @@ export function ConnectivityMap({ className }: { className?: string }) {
                 <g transform={`translate(${g.pin.x} ${g.pin.y})`}>
                   <g className="map-pop">
                     <g className="map-pin">
-                      <path d="M0 0 C -4 -8 -13 -14 -13 -25 A 13 13 0 1 1 13 -25 C 13 -14 4 -8 0 0 Z" className="fill-gold stroke-forest-deep" strokeWidth="1.5" />
+                      <path
+                        d="M0 0 C -4 -8 -13 -14 -13 -25 A 13 13 0 1 1 13 -25 C 13 -14 4 -8 0 0 Z"
+                        className="fill-gold stroke-forest-deep"
+                        strokeWidth="1.5"
+                      />
                       <circle cy="-25" r="4.5" className="fill-forest-deep max-md:hidden" />
-                      <text y="-20.5" textAnchor="middle" className="fill-forest-deep font-sans md:hidden" fontSize="13" fontWeight="700">
+                      <text
+                        y="-20.5"
+                        textAnchor="middle"
+                        className="fill-forest-deep font-sans md:hidden"
+                        fontSize="13"
+                        fontWeight="700"
+                      >
                         {i + 1}
                       </text>
                     </g>
@@ -192,14 +298,39 @@ export function ConnectivityMap({ className }: { className?: string }) {
             <circle r="58" fill="none" className="map-hub-ring stroke-gold" strokeWidth="2" />
             <circle r="58" className="fill-forest-deep stroke-gold" strokeWidth="1.5" />
             <circle r="47" className="fill-forest-soft" />
-            <path d="M-30 12 L-10 -14 L2 2 L14 -18 L34 12" fill="none" className="stroke-gold" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
-            <path d="M-12 22 v-11 l12 -10 l12 10 v11 z" className="fill-forest-soft stroke-gold" strokeWidth="2.2" strokeLinejoin="round" />
+            <path
+              d="M-30 12 L-10 -14 L2 2 L14 -18 L34 12"
+              fill="none"
+              className="stroke-gold"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <path
+              d="M-12 22 v-11 l12 -10 l12 10 v11 z"
+              className="fill-forest-soft stroke-gold"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
             <g transform="translate(0 100)">
               <rect x="-122" y="-32" width="244" height="64" rx="6" className="fill-gold" />
-              <text y="-3" textAnchor="middle" className="fill-forest-deep font-serif" fontSize="27" fontWeight="600">
+              <text
+                y="-3"
+                textAnchor="middle"
+                className="fill-forest-deep font-serif"
+                fontSize="27"
+                fontWeight="600"
+              >
                 Dharkot Ridge
               </text>
-              <text y="19" textAnchor="middle" className="fill-forest-deep font-sans" fontSize="11" fontWeight="600" letterSpacing="3">
+              <text
+                y="19"
+                textAnchor="middle"
+                className="fill-forest-deep font-sans"
+                fontSize="11"
+                fontWeight="600"
+                letterSpacing="3"
+              >
                 PROJECT LOCATION
               </text>
             </g>
@@ -213,7 +344,7 @@ export function ConnectivityMap({ className }: { className?: string }) {
               setRun((n) => n + 1);
               setPhase("play");
             }}
-            className="absolute left-3 top-3 inline-flex cursor-pointer items-center gap-2 bg-forest-deep/70 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/85 backdrop-blur-sm transition-colors hover:text-gold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
+            className="absolute left-3 top-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-forest-deep/70 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/85 backdrop-blur-sm transition-colors hover:text-gold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             Replay
@@ -223,9 +354,14 @@ export function ConnectivityMap({ className }: { className?: string }) {
 
       {/* The same distances as text: the key on phones, and for screen readers everywhere. */}
       <ol className="mt-6 grid gap-x-8 sm:grid-cols-2 md:sr-only">
-        {DHARKOT_DISTANCES.map((dest, i) => (
-          <li key={dest.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-4 border-b border-primary-foreground/15 py-3">
-            <span className="inline-flex size-6 items-center justify-center self-center bg-gold text-xs font-bold text-forest-deep">{i + 1}</span>
+        {distances.map((dest, i) => (
+          <li
+            key={dest.id}
+            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-4 border-b border-primary-foreground/15 py-3"
+          >
+            <span className="inline-flex size-6 items-center justify-center self-center bg-gold text-xs font-bold text-forest-deep">
+              {i + 1}
+            </span>
             <span className="min-w-0 text-primary-foreground/85">{dest.place}</span>
             <span className="font-serif text-2xl text-gold">approx. {dest.distance}</span>
           </li>

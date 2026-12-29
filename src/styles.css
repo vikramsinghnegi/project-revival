@@ -320,3 +320,852 @@
     transform: scale(1.9);
   }
 }
+
+/* Public presentation only. Native touch, anchor and history scrolling stay intact. */
+.aarvana-motion {
+  pointer-events: none;
+}
+.aarvana-scroll-progress,
+.aarvana-scroll-ruler,
+.aarvana-cursor {
+  pointer-events: none;
+  position: fixed;
+  display: none;
+}
+html[data-aarvana-motion] .aarvana-scroll-progress {
+  display: block;
+  z-index: 61;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold-ink), var(--gold));
+  transform: scaleX(var(--aarvana-progress, 0));
+  transform-origin: left;
+}
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  html[data-aarvana-motion] .aarvana-scroll-ruler {
+    display: block;
+    z-index: 40;
+    right: 10px;
+    top: 30%;
+    width: 12px;
+    height: 40%;
+    max-height: 320px;
+    opacity: 0.8;
+    background: repeating-linear-gradient(to bottom, var(--gold) 0 1px, transparent 1px 9px);
+    mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+  }
+  .aarvana-scroll-ruler > span {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100%;
+    background: repeating-linear-gradient(to bottom, var(--gold-ink) 0 1px, transparent 1px 9px);
+    clip-path: inset(0 0 calc((1 - var(--aarvana-progress, 0)) * 100%) 0);
+  }
+  .aarvana-scroll-ruler::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--aarvana-progress, 0) * 100%);
+    right: 0;
+    width: 17px;
+    height: 2px;
+    background: var(--gold);
+    box-shadow: 0 0 6px var(--gold-ink);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-aarvana-motion] .aarvana-cursor {
+    display: block;
+    z-index: 62;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+  html[data-aarvana-motion] .aarvana-cursor[data-visible] {
+    opacity: 1;
+  }
+  .aarvana-cursor > span {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--gold);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--forest-deep) 23%, transparent);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 220ms ease, height 220ms ease, background-color 220ms ease;
+  }
+  .aarvana-cursor[data-interactive] > span {
+    width: 48px;
+    height: 48px;
+    background-color: color-mix(in oklab, var(--gold) 15%, transparent);
+  }
+  html[data-aarvana-motion] .aarvana-project-card {
+    transition: box-shadow 450ms ease, translate 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html[data-aarvana-motion] .aarvana-project-card:hover,
+  html[data-aarvana-motion] .aarvana-project-card:focus-visible {
+    translate: 0 -4px;
+    box-shadow: 0 18px 40px -22px var(--forest-deep), 0 0 0 1px var(--gold);
+  }
+}
+html[data-aarvana-motion] .reveal-anim {
+  transition-duration: 850ms;
+}
+html[data-aarvana-motion] .reveal-hidden {
+  transform: translateY(22px);
+}
+/* Focused content must be immediately readable, including keyboard navigation. */
+html[data-aarvana-motion] .reveal-hidden:focus-within {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aarvana-hero-copy > h1,
+  .aarvana-hero-copy > p,
+  .aarvana-hero-copy > div {
+    animation: aarvana-editorial-in 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .aarvana-hero-copy > h1 { animation-delay: 80ms; }
+  .aarvana-hero-copy > p:nth-of-type(2) { animation-delay: 160ms; }
+  .aarvana-hero-copy > div { animation-delay: 230ms; }
+  html[data-aarvana-motion] .aarvana-revealed > h2,
+  html[data-aarvana-motion] .aarvana-revealed > div > h2 {
+    animation: aarvana-editorial-in 780ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-aarvana-motion] .aarvana-revealed > figure,
+  html[data-aarvana-motion] .aarvana-revealed > a > figure {
+    animation: aarvana-image-reveal 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes aarvana-image-reveal {
+  from { clip-path: inset(5% 0 5% 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes aarvana-editorial-in {
+  from { translate: 0 12px; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+/* Progressive enhancement: no JS scroll loop, no fallback that hides the image. */
+@supports (animation-timeline: view()) and (view-timeline-name: --aarvana-photo) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    html[data-aarvana-motion] .aarvana-parallax {
+      view-timeline-name: --aarvana-photo;
+      view-timeline-axis: block;
+    }
+    html[data-aarvana-motion] .aarvana-parallax > img {
+      animation: aarvana-image-drift linear both;
+      animation-timeline: --aarvana-photo;
+      animation-range: entry 0% exit 100%;
+      scale: 1.09;
+    }
+  }
+}
+@keyframes aarvana-image-drift {
+  from { translate: 0 -3%; }
+  to { translate: 0 3%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.aarvana-motion) { scroll-behavior: auto; }
+  .aarvana-motion { display: none; }
+  .reveal-hidden { opacity: 1; transform: none; }
+  .reveal-anim { transition: none; }
+}
+
+/* Compact contact layout and FAQ: keep long CMS content readable without fixing heights. */
+.aarvana-contact-layout :where(h2, p, li, label) {
+  overflow-wrap: anywhere;
+}
+.aarvana-faq-answer[data-state="open"] {
+  animation: aarvana-faq-open 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.aarvana-faq-answer[data-state="closed"] {
+  animation: aarvana-faq-close 240ms ease both;
+}
+@keyframes aarvana-faq-open {
+  from { height: 0; opacity: 0; }
+  to { height: var(--radix-accordion-content-height); opacity: 1; }
+}
+@keyframes aarvana-faq-close {
+  from { height: var(--radix-accordion-content-height); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aarvana-faq-answer[data-state] { animation: none; }
+}
+
+/* Home hero: local readability enhancement instead of darkening the whole image. */
+.aarvana-home-hero .aarvana-hero-copy :is(h1, p) {
+  text-shadow: 0 2px 12px color-mix(in oklab, var(--forest-deep) 85%, transparent),
+    0 1px 3px color-mix(in oklab, var(--forest-deep) 85%, transparent);
+}
+.aarvana-home-hero .aarvana-hero-copy a {
+  overflow-wrap: anywhere;
+}
+
+/* Text-only opening sequence. No image, webfont or network dependency. */
+.aarvana-opening {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  isolation: isolate;
+  overflow: hidden;
+  background: oklch(0.241 0.043 166);
+  color: oklch(0.824 0.065 85);
+  font-family: Arial, Helvetica, sans-serif;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+}
+html[data-aarvana-opening] .aarvana-opening {
+  display: grid;
+  place-items: center;
+  /* Independent fail-open: even if the JS timer fails, the site becomes usable. */
+  animation: aarvana-opening-failsafe 400ms ease 5600ms both;
+}
+/* The visible counter controls the normal exit; the delayed rule above is only a fail-safe. */
+html[data-aarvana-opening="exiting"] .aarvana-opening {
+  animation: aarvana-opening-exit 400ms ease both;
+}
+.aarvana-opening-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.4vh, 13px);
+  max-width: 100%;
+  padding-inline: 24px;
+  text-align: center;
+  transform: translateY(calc(-1 * clamp(14px, 5vh, 42px)));
+}
+.aarvana-opening-name {
+  display: block;
+  font-size: clamp(23px, 3.35vw, 42px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.27em;
+  padding-inline-start: 0.27em;
+  white-space: nowrap;
+}
+.aarvana-opening-subtitle {
+  font-size: clamp(9px, 1.22vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.43em;
+  padding-inline-start: 0.43em;
+  line-height: 1.3;
+}
+.aarvana-opening-bottom {
+  position: absolute;
+  inset-inline-start: max(clamp(20px, 3.5vw, 64px), env(safe-area-inset-left, 0px));
+  inset-inline-end: max(clamp(20px, 3.5vw, 64px), env(safe-area-inset-right, 0px));
+  bottom: max(clamp(24px, 4.5vh, 54px), calc(env(safe-area-inset-bottom, 0px) + 16px));
+}
+.aarvana-opening-status {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: clamp(14px, 3.5vh, 31px);
+}
+.aarvana-opening-label {
+  font-size: clamp(10px, 1.1vw, 14px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.aarvana-opening-percent {
+  font-size: clamp(25px, 3.4vw, 48px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  counter-reset: aarvana-opening-percent var(--aarvana-opening-number, 1);
+}
+.aarvana-opening-percent::after {
+  content: counter(aarvana-opening-percent) "%";
+}
+.aarvana-opening-track {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  background: oklch(0.824 0.065 85 / 0.22);
+}
+.aarvana-opening-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, oklch(0.643 0.081 82), oklch(0.859 0.081 88));
+  transform: scaleX(var(--aarvana-opening-progress, 0.01));
+  transform-origin: left center;
+}
+@keyframes aarvana-opening-exit {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+/* A distinct animation name restarts the 400ms normal fade instead of jumping
+   to the end of the already-running delayed safety animation. */
+@keyframes aarvana-opening-failsafe {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  .aarvana-opening-brand { transform: translateY(-20px); }
+  .aarvana-opening-bottom { bottom: max(13px, env(safe-area-inset-bottom, 0px)); }
+  .aarvana-opening-status { margin-bottom: 9px; }
+  .aarvana-opening-percent { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-aarvana-opening] .aarvana-opening { display: none; animation: none; }
+}
+
+/* Public editorial system — scoped to the website, not the admin dashboard. */
+.aarvana-site-footer :where(.container-site, .grid) > *,
+.aarvana-public-page :where(.container-site, .grid) > * {
+  min-width: 0;
+}
+.aarvana-site-footer :where(p, li, a, span),
+.aarvana-public-page :where(h1, h2, h3, p, li, dd, a) {
+  overflow-wrap: anywhere;
+}
+.aarvana-public-page :where(img, video, iframe) {
+  max-width: 100%;
+}
+.aarvana-public-page :where(a, button).eyebrow {
+  text-align: center;
+}
+.aarvana-public-page .gold-rule {
+  flex-shrink: 0;
+}
+.aarvana-about-grid {
+  display: grid;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5.5rem);
+}
+.aarvana-about-heading {
+  margin-top: 1.25rem;
+  font-size: clamp(2.4rem, 4.5vw, 4.1rem);
+  line-height: 1.1;
+}
+.aarvana-about-art {
+  position: relative;
+  padding: 0 0 clamp(1.8rem, 4vw, 3rem) clamp(1.2rem, 4vw, 3rem);
+}
+.aarvana-about-main {
+  aspect-ratio: 5 / 4;
+  border-radius: 1.25rem;
+}
+.aarvana-about-inset {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 43%;
+  aspect-ratio: 4 / 3;
+  border: 5px solid var(--background);
+  border-radius: 0.85rem;
+}
+.aarvana-about-inset > span {
+  font-size: 0.47rem;
+  letter-spacing: 0.03em;
+  inset-inline: 0.25rem;
+  bottom: 0.25rem;
+  text-align: center;
+}
+@media (min-width: 900px) {
+  .aarvana-about-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
+.aarvana-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: clamp(1rem, 2.2vw, 2rem);
+}
+.aarvana-luxury-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px oklch(20% 0.03 158 / 0.07);
+  text-decoration: none;
+}
+.aarvana-card-image {
+  aspect-ratio: 5 / 3;
+  position: relative;
+  overflow: hidden;
+}
+.aarvana-card-disclosure {
+  position: absolute;
+  bottom: 0.65rem;
+  right: 0.65rem;
+  left: auto;
+  max-width: calc(100% - 1.3rem);
+  padding: 0.28rem 0.55rem;
+  background: oklch(19% 0.035 157 / 0.88);
+  color: var(--primary-foreground);
+  font-size: 0.6rem;
+  line-height: 1.4;
+}
+.aarvana-card-no-image {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 1rem;
+  text-align: center;
+  background: radial-gradient(ellipse at top left, var(--forest-soft), var(--primary));
+  color: var(--primary-foreground);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+}
+.aarvana-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(1.1rem, 2vw, 1.75rem);
+}
+.aarvana-card-copy h3 {
+  font-size: clamp(1.75rem, 2.5vw, 2.5rem);
+  line-height: 1.12;
+}
+.aarvana-card-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  color: var(--primary);
+}
+.aarvana-luxury-card:focus-visible,
+.aarvana-gallery-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.aarvana-page-hero {
+  min-height: clamp(22rem, 60svh, 44rem);
+}
+.aarvana-page-hero-content {
+  padding-block: clamp(5rem, 12svh, 8rem) clamp(2.5rem, 7svh, 5rem);
+}
+.aarvana-page-hero-title {
+  font-size: clamp(2.45rem, 6vw, 5rem);
+  line-height: 1.06;
+}
+.aarvana-image-frame {
+  background-color: var(--secondary);
+}
+@keyframes aarvana-image-in {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  img[data-image-state="loaded"][data-image-reveal="true"] {
+    animation: aarvana-image-in 0.55s ease-out both;
+  }
+}
+.aarvana-masonry {
+  margin-top: 2rem;
+  columns: 1;
+  column-gap: 1rem;
+}
+.aarvana-masonry > li {
+  display: inline-block;
+  width: 100%;
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+@media (min-width: 640px) {
+  .aarvana-masonry {
+    columns: 2;
+  }
+}
+@media (min-width: 1024px) {
+  .aarvana-masonry {
+    columns: 3;
+    column-gap: 1.25rem;
+  }
+}
+.aarvana-gallery-card {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--card);
+  cursor: zoom-in;
+}
+.aarvana-gallery-image {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.aarvana-gallery-expand {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: oklch(19% 0.035 157 / 0.8);
+  color: var(--primary-foreground);
+  border-radius: 50%;
+}
+.aarvana-gallery-caption {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.8rem 1rem 1rem;
+  overflow-wrap: anywhere;
+}
+.aarvana-image-unavailable {
+  display: none;
+}
+.aarvana-gallery-image:has(img[data-image-state="error"]) .aarvana-image-unavailable,
+.aarvana-lightbox-image:has(img[data-image-state="error"]) .aarvana-image-unavailable {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  padding: 1rem;
+  text-align: center;
+}
+.aarvana-gallery-image:has(img[data-image-state="error"]) img,
+.aarvana-lightbox-image:has(img[data-image-state="error"]) img {
+  visibility: hidden;
+}
+.aarvana-lightbox {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(0.6rem, 2vw, 1.5rem);
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  height: 100dvh;
+  background: var(--forest-deep);
+}
+.aarvana-lightbox-top,
+.aarvana-lightbox-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.aarvana-lightbox-top > :first-child {
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  min-width: 0;
+  max-height: 18dvh;
+  overflow-y: auto;
+}
+.aarvana-lightbox-image {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  touch-action: pan-y;
+}
+.aarvana-lightbox-control {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid oklch(90% 0.02 90 / 0.45);
+  color: var(--primary-foreground);
+  cursor: pointer;
+}
+.aarvana-lightbox-control:hover,
+.aarvana-lightbox-control:focus-visible {
+  background: var(--primary-foreground);
+  color: var(--primary);
+}
+.aarvana-lightbox-control:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.aarvana-header-row {
+  min-height: 4.5rem;
+  padding-block: 0.6rem;
+}
+.aarvana-header-brand {
+  max-width: 18rem;
+  flex-shrink: 1;
+}
+.aarvana-header-brand > img {
+  flex-shrink: 1;
+}
+.aarvana-mobile-menu {
+  height: 100dvh;
+  overscroll-behavior: contain;
+}
+.aarvana-mobile-menu-body {
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.aarvana-mobile-projects summary {
+  cursor: pointer;
+  list-style: none;
+}
+.aarvana-mobile-projects summary::-webkit-details-marker {
+  display: none;
+}
+.aarvana-mobile-projects[open] summary svg {
+  transform: rotate(180deg);
+}
+.aarvana-mobile-projects > div > a {
+  font-size: 1.2rem;
+}
+.aarvana-not-found {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.aarvana-not-found-inner {
+  min-height: 58svh;
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+  padding-block: clamp(3rem, 8vw, 7rem);
+}
+.aarvana-not-found-code {
+  font-family: var(--font-serif);
+  font-size: clamp(7rem, 18vw, 17rem);
+  line-height: 0.9;
+  color: var(--gold);
+}
+.aarvana-not-found-copy h1 {
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  line-height: 1.1;
+  color: var(--primary-foreground);
+}
+@media (min-width: 768px) {
+  .aarvana-not-found-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  .aarvana-not-found-copy {
+    border-left: 1px solid var(--gold);
+    padding-left: 2rem;
+  }
+}
+@media (max-width: 639px) {
+  .aarvana-public-page .container-site,
+  .aarvana-header-row {
+    padding-inline: 1rem;
+  }
+  .aarvana-public-page .section-y {
+    padding-block: 3rem;
+  }
+  .aarvana-public-page .eyebrow {
+    letter-spacing: 0.16em;
+  }
+  .aarvana-header-row {
+    gap: 0.65rem;
+  }
+  .aarvana-header-brand {
+    max-width: calc(100% - 3.6rem);
+  }
+  .aarvana-about-main {
+    aspect-ratio: 5 / 4;
+  }
+}
+
+.aarvana-project-grid > :only-child { width: 100%; max-width: 48rem; justify-self: center; }
+.aarvana-header-row nav a[aria-current="page"], .aarvana-mobile-menu nav a[aria-current="page"] { color: var(--gold-ink); }
+
+/* Regional developments: original images, uncluttered premium cards, mobile swipe. */
+.aarvana-region { background: var(--secondary); }
+.aarvana-region-heading { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:1rem 2rem; }
+.aarvana-development-grid { display:grid; grid-auto-flow:column; grid-auto-columns:min(86%, 22rem); gap:1rem; overflow-x:auto; padding: .25rem .15rem 1rem; margin-top:2rem; scroll-snap-type:x mandatory; scrollbar-width:thin; }
+.aarvana-development-grid-full { grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:minmax(0,1fr); overflow:visible; }
+.aarvana-development-card { display:flex; flex-direction:column; min-width:0; overflow:hidden; background:var(--card); border:1px solid var(--border); border-radius:1rem; scroll-snap-align:start; scroll-margin-top:6rem; box-shadow:0 8px 24px oklch(20% .03 160 / .06); }
+.aarvana-development-image { position:relative; aspect-ratio: 16/10; overflow:hidden; background:var(--primary); }
+.aarvana-development-placeholder { height:100%; display:flex; flex-direction:column; gap:.65rem; align-items:center; justify-content:center; color:var(--gold); padding:1rem; text-align:center; }
+.aarvana-development-status { position:absolute; left:.75rem; bottom:.75rem; max-width:calc(100% - 1.5rem); background:var(--background); color:var(--primary); border-radius:100px; padding:.4rem .7rem; font-size:.7rem; font-weight:600; overflow-wrap:anywhere; }
+.aarvana-development-copy { display:flex; flex-direction:column; flex:1; gap:.8rem; padding:clamp(1rem,2vw,1.5rem); overflow-wrap:anywhere; }
+.aarvana-development-copy h3 { font-size:clamp(1.65rem,2.4vw,2.3rem); line-height:1.12; color:var(--primary); }
+.aarvana-development-location { display:flex; gap:.45rem; align-items:flex-start; font-size:.8rem; color:var(--gold-ink); }
+.aarvana-development-location svg { flex-shrink:0; margin-top:.15rem; }
+.aarvana-development-link { display:flex; align-items:center; justify-content:space-between; gap:.7rem; margin-top:auto; padding-top:.9rem; border-top:1px solid var(--border); font-size:.8rem; font-weight:600; color:var(--primary); }
+.aarvana-development-link svg { flex-shrink:0; }
+@media(min-width:640px){ .aarvana-development-grid { grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible; } }
+@media(min-width:1024px){ .aarvana-development-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.35rem; } }
+
+/* Regional listing: use the available width; keep full descriptions on demand. */
+.aarvana-region.aarvana-region-page { padding-block:clamp(2.5rem,5vw,4.5rem); }
+.aarvana-region-page-heading { text-align:center; max-width:48rem; margin:0 auto 1.5rem; }
+.aarvana-region-page-heading h1 { font-size:clamp(2.25rem,4.5vw,3.75rem); }
+.aarvana-region-page .aarvana-development-grid-full {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));
+  align-items:start;
+  gap:clamp(.85rem,2vw,1.4rem);
+  margin-top:0;
+  padding:.2rem .1rem .5rem;
+}
+.aarvana-region-page .aarvana-development-grid-full:has(> :only-child) { max-width:44rem; margin-inline:auto; }
+.aarvana-region-page .aarvana-development-image { height:clamp(10rem,18vw,14rem); aspect-ratio:auto; }
+.aarvana-region-page .aarvana-development-copy { gap:.65rem; padding:clamp(1rem,2vw,1.4rem); }
+.aarvana-region-page .aarvana-development-copy h3 { font-size:clamp(1.65rem,2.3vw,2.1rem); }
+.aarvana-region-page .aarvana-development-copy > p { overflow-wrap:anywhere; }
+.aarvana-development-details { border-top:1px solid var(--border); padding-top:.35rem; }
+.aarvana-development-details summary {
+  display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+  cursor:pointer; list-style:none; color:var(--primary); font-size:.85rem;
+  font-weight:600; min-height:2.5rem;
+}
+.aarvana-development-details summary::-webkit-details-marker { display:none; }
+.aarvana-development-details summary:focus-visible { outline:2px solid var(--gold-ink); outline-offset:3px; border-radius:3px; }
+.aarvana-development-details .aarvana-details-open,
+.aarvana-development-details[open] .aarvana-details-closed { display:none; }
+.aarvana-development-details[open] .aarvana-details-open { display:inline; }
+.aarvana-development-details[open] summary svg { transform:rotate(180deg); }
+.aarvana-development-details > p { margin:.45rem 0 .6rem; }
+
+/* Compact home rhythm, without changing other routes or the hero height. */
+.aarvana-home-content .section-y { padding-block:clamp(2.25rem,4vw,4.25rem); }
+.aarvana-home-content .aarvana-home-lifestyle { padding-bottom:clamp(1rem,2vw,1.75rem); }
+.aarvana-home-content #faq { padding-block:clamp(1.75rem,3vw,3.5rem); }
+.aarvana-home-content .aarvana-home-lifestyle > .container-site > p:last-child { margin-top:1.25rem; }
+.aarvana-footer-closing { min-height:0; }
+.aarvana-site-footer > [data-testid="footer-wordmark"] {
+  font-size:clamp(3rem,17.5vw,19rem);
+  line-height:.9;
+  transform:translateY(16%);
+}
+.aarvana-footer-closing a { overflow-wrap:anywhere; }
+
+/* Individual project details — compact, accessible, no empty panels. */
+.aarvana-villa-workspace-section { padding-block:clamp(2.25rem,4.5vw,4rem); background:var(--secondary); scroll-margin-top:6rem; }
+.aarvana-villa-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.3rem; }
+.aarvana-villa-heading h2 { color:var(--primary); font-size:clamp(2rem,4vw,3.4rem); margin-top:.35rem; line-height:1.12; }
+.aarvana-villa-heading img { max-width:min(9rem,35%); max-height:5rem; object-fit:contain; }
+.aarvana-villa-tablist { height:auto; display:flex; flex-wrap:wrap; justify-content:flex-start; gap:.4rem; margin-bottom:.7rem; padding:.4rem; background:var(--background); border:1px solid var(--border); border-radius:1rem; }
+.aarvana-villa-tab { min-height:2.65rem; padding:.5rem .85rem; border-radius:999px; color:var(--primary); font-size:.84rem; white-space:nowrap; }
+.aarvana-villa-tab[data-state=active] { background:var(--primary); color:var(--primary-foreground); }
+.aarvana-villa-tabpanel { min-width:0; padding:clamp(1rem,3vw,2rem); background:var(--card); border-radius:1rem; border:1px solid var(--border); }
+.aarvana-villa-panel-heading { font-size:clamp(1.6rem,2.5vw,2.1rem); color:var(--primary); margin-bottom:1rem; }
+.aarvana-villa-description { white-space:pre-line; overflow-wrap:anywhere; color:var(--muted-foreground); font-size:.95rem; line-height:1.75; }
+.aarvana-villa-details { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.6rem; margin:.5rem 0; }
+.aarvana-villa-details > div { padding:.85rem; min-width:0; background:var(--background); border:1px solid var(--border); border-radius:.65rem; }
+.aarvana-villa-details dt { font-size:.75rem; color:var(--muted-foreground); }
+.aarvana-villa-details dd { font-weight:600; color:var(--primary); margin-top:.25rem; overflow-wrap:anywhere; }
+.aarvana-villa-spec-groups { display:grid; gap:1.1rem; }
+.aarvana-villa-spec-groups h3 { font-size:1.35rem; margin-bottom:.4rem; color:var(--primary); }
+.aarvana-villa-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.8rem; align-items:start; }
+.aarvana-villa-card { min-width:0; overflow:hidden; border:1px solid var(--border); background:var(--background); border-radius:.85rem; }
+.aarvana-villa-card > div { padding:1rem; display:grid; gap:.45rem; min-width:0; }
+.aarvana-villa-card h3 { font-size:1.5rem; color:var(--primary); overflow-wrap:anywhere; }
+.aarvana-villa-card .aarvana-villa-details { grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); }
+.aarvana-villa-card .aarvana-villa-details > div { padding:.55rem; }
+.aarvana-villa-visual { display:block; height:clamp(10rem,20vw,15rem); background:var(--secondary); }
+.aarvana-villa-visual img { object-fit:contain; }
+.aarvana-villa-text-link { display:inline-flex; align-items:center; gap:.4rem; color:var(--primary); font-weight:600; font-size:.85rem; width:fit-content; text-decoration:underline; text-underline-offset:.25rem; }
+.aarvana-villa-meta { font-size:.8rem; color:var(--gold-ink); }
+.aarvana-villa-badge { width:fit-content; color:var(--primary); background:var(--secondary); border:1px solid var(--border); border-radius:999px; padding:.3rem .6rem; font-size:.75rem; font-weight:600; }
+.aarvana-villa-inline,.aarvana-villa-master { display:grid; gap:1rem; justify-items:start; }
+.aarvana-villa-inline > .aarvana-villa-cards { width:100%; }
+.aarvana-villa-video { width:100%; max-width:56rem; max-height:28rem; background:var(--primary); border-radius:.7rem; }
+.aarvana-villa-map-wrap { display:grid; gap:.6rem; max-width:100%; justify-items:center; width:100%; }
+.aarvana-villa-map-image { display:inline-block; position:relative; max-width:100%; }
+.aarvana-villa-map-image img { display:block; width:auto; max-width:100%; height:auto; max-height:32rem; }
+.aarvana-villa-pin { position:absolute; transform:translate(-50%,-50%); width:2rem; height:2rem; display:grid; place-items:center; border-radius:999px; background:var(--primary); color:var(--primary-foreground); border:2px solid var(--background); font-weight:600; }
+.aarvana-villa-pin[aria-pressed=true] { background:var(--gold); color:var(--primary); }
+.aarvana-villa-marker-list { display:flex; flex-wrap:wrap; gap:.5rem; }
+.aarvana-villa-marker-list button { min-height:2.5rem; padding:.5rem .75rem; border:1px solid var(--border); border-radius:999px; color:var(--primary); }
+.aarvana-villa-marker-list button[aria-pressed=true] { background:var(--primary); color:var(--primary-foreground); }
+.aarvana-villa-master > .aarvana-villa-card { padding:1rem; width:100%; }
+.aarvana-villa-card progress { width:100%; accent-color:var(--primary); }
+.aarvana-villa-faqs details { border-bottom:1px solid var(--border); padding:.8rem 0; }
+.aarvana-villa-faqs summary { cursor:pointer; font-weight:600; color:var(--primary); padding:.35rem 0; }
+.aarvana-villa-faqs details[open] p { margin:.6rem 0; }
+.aarvana-villa-notice { font-size:.75rem; line-height:1.6; color:var(--muted-foreground); margin-top:1rem; }
+@media(max-width:640px) {
+  .aarvana-villa-tablist { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; justify-content:flex-start; }
+  .aarvana-villa-tab { flex-shrink:0; font-size:.78rem; }
+  .aarvana-villa-tabpanel { padding:1rem; }
+  .aarvana-villa-details { grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+}
+
+/* Aarvana Journal */
+.aa-journal {padding-block:clamp(1.5rem,4vw,4rem);min-width:0;}
+.aa-journal-cover {border-radius:1rem;background:var(--primary);color:var(--primary-foreground);padding:clamp(2.25rem,6vw,5rem) clamp(1rem,4vw,3rem);text-align:center;margin-bottom:1.75rem;}
+.aa-journal-cover .eyebrow {color:var(--gold);font-weight:600;letter-spacing:.22em;}
+.aa-journal-cover h1 {color:var(--primary-foreground);font-size:clamp(2.25rem,5vw,4.3rem);line-height:1.05;margin:.85rem auto;max-width:24ch;}
+.aa-journal-cover>p:last-child {font-size:clamp(.92rem,1.5vw,1.13rem);max-width:62ch;margin:0 auto;opacity:.86;}
+.aa-journal-tools {display:flex;flex-wrap:wrap;align-items:start;justify-content:space-between;gap:1rem;}
+.aa-journal-filters {display:flex;flex:1;min-width:min(100%,22rem);flex-wrap:wrap;gap:.4rem;}
+.aa-journal-filters a {padding:.45rem .8rem;border:1px solid var(--border);border-radius:999px;color:var(--primary);font-size:.8rem;line-height:1.4;}
+.aa-journal-filters a[aria-current=page],.aa-journal-filters a:hover {background:var(--primary);color:var(--primary-foreground);}
+.aa-journal-search {display:flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:999px;padding:.3rem .35rem .3rem .7rem;max-width:100%;color:var(--primary);background:var(--background);}
+.aa-journal-search input {width:9rem;min-width:0;outline:none;font-size:.85rem;background:transparent;}
+.aa-journal-search button {background:var(--primary);color:var(--primary-foreground);border-radius:999px;padding:.5rem .8rem;font-size:.75rem;}
+.aa-journal-results {font-size:.8rem;color:var(--muted-foreground);margin:1rem 0;}
+.aa-journal-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;align-items:stretch;}
+.aa-journal-card {display:flex;flex-direction:column;min-width:0;border:1px solid var(--border);border-radius:.9rem;overflow:hidden;background:var(--card);box-shadow:0 8px 28px rgba(15,39,27,.06);}
+.aa-journal-card-img {display:block;position:relative;aspect-ratio:16/10;background:var(--secondary);overflow:hidden;}
+.aa-journal-card-img img {transition:transform .5s;}
+.aa-journal-card:hover .aa-journal-card-img img {transform:scale(1.035);}
+.aa-journal-card-img>span {position:absolute;bottom:.55rem;right:.55rem;background:#102d23e8;color:#fff;padding:.2rem .4rem;font-size:.62rem;border-radius:.25rem;}
+.aa-journal-image-placeholder {display:grid;place-items:center;height:100%;background:var(--primary);color:var(--gold);font-family:serif;font-size:1.25rem;}
+.aa-journal-card-content {display:flex;flex:1;flex-direction:column;padding:1.15rem;gap:.65rem;}
+.aa-journal-kicker {text-transform:uppercase;color:var(--gold-ink);font-size:.7rem;font-weight:700;letter-spacing:.14em;}
+.aa-journal-card h2 {font-size:clamp(1.45rem,2.25vw,1.9rem);line-height:1.15;color:var(--primary);}
+.aa-journal-card-content>p:not(.aa-journal-kicker) {color:var(--muted-foreground);font-size:.87rem;line-height:1.65;}
+.aa-journal-card-bottom {display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-top:auto;padding-top:.75rem;border-top:1px solid var(--border);font-size:.75rem;}
+.aa-journal-card-bottom span,.aa-journal-card-bottom a,.aa-journal-pagination a,.aa-journal-byline span,.aa-journal-cta,.aa-journal-back {display:inline-flex;align-items:center;gap:.4rem;}
+.aa-journal-card-bottom a,.aa-journal-back {font-weight:700;color:var(--primary);}
+.aa-journal-pagination {display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:2rem;font-size:.85rem;}
+.aa-journal-pagination a,.aa-journal-back {padding:.65rem .9rem;border:1px solid var(--border);border-radius:999px;}
+.aa-journal-empty {text-align:center;padding:3rem 1rem;border:1px solid var(--border);border-radius:1rem;}
+.aa-journal-empty h2 {font-size:2rem;color:var(--primary);}.aa-journal-empty p{margin:.7rem 0;color:var(--muted-foreground);}.aa-journal-empty a{color:var(--primary);text-decoration:underline;}
+.aa-journal-crumb {display:flex;flex-wrap:wrap;gap:.5rem;font-size:.8rem;color:var(--muted-foreground);margin-bottom:1.5rem;}
+.aa-journal-article-header {max-width:51rem;margin:0 auto 1.5rem;text-align:center;}
+.aa-journal-article-header h1 {font-size:clamp(2.2rem,5vw,4.2rem);color:var(--primary);line-height:1.08;margin:.8rem 0;}
+.aa-journal-article-header>p:not(.aa-journal-kicker) {color:var(--muted-foreground);font-size:1.08rem;line-height:1.65;}
+.aa-journal-byline {display:flex;justify-content:center;align-items:center;gap:1rem;flex-wrap:wrap;color:var(--muted-foreground);font-size:.8rem;margin:1rem 0;}
+.aa-journal-hero-image {margin:0 auto 1.8rem;max-width:64rem;}
+.aa-journal-hero-image img {max-height:29rem;aspect-ratio:16/8;border-radius:1rem;}
+.aa-journal figcaption {font-size:.72rem;color:var(--muted-foreground);margin:.5rem 0;}
+.aa-journal-reading {display:grid;grid-template-columns:minmax(0,1fr) minmax(13rem,17rem);gap:clamp(1.5rem,4vw,4rem);max-width:64rem;margin:auto;}
+.aa-journal-prose {min-width:0;color:var(--foreground);font-size:1rem;line-height:1.85;}
+.aa-journal-prose section {margin-bottom:1.7rem;scroll-margin-top:6rem;}
+.aa-journal-prose h2 {font-size:clamp(1.65rem,2.8vw,2.2rem);color:var(--primary);line-height:1.2;margin-bottom:.65rem;}
+.aa-journal-prose p {white-space:pre-line;margin-bottom:1rem;overflow-wrap:anywhere;}
+.aa-journal-prose ul {padding-left:1.4rem;list-style:disc;}
+.aa-journal-prose a {color:var(--primary);text-decoration:underline;overflow-wrap:anywhere;}
+.aa-journal-prose a svg {display:inline;}
+.aa-journal-note {border-top:1px solid var(--border);padding-top:1rem;font-size:.8rem;color:var(--muted-foreground);}
+.aa-journal-aside {display:flex;flex-direction:column;gap:1rem;align-self:start;position:sticky;top:6rem;min-width:0;}
+.aa-journal-aside>nav,.aa-journal-aside>div {padding:1rem;border-radius:.8rem;border:1px solid var(--border);background:var(--card);}
+.aa-journal-aside h2 {font-size:1.4rem;color:var(--primary);margin-bottom:.7rem;}
+.aa-journal-aside nav a {display:block;color:var(--muted-foreground);font-size:.85rem;padding:.35rem 0;}
+.aa-journal-aside p {font-size:.85rem;color:var(--muted-foreground);margin-bottom:.75rem;}
+.aa-journal-cta {padding:.65rem 1rem;border-radius:999px;background:var(--primary);color:var(--primary-foreground);font-size:.82rem;}
+.aa-journal-related {margin:3rem 0 1.5rem;}
+.aa-journal-related>h2 {font-size:2rem;color:var(--primary);margin-bottom:1rem;}
+@media(max-width:950px){.aa-journal-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.aa-journal-reading{grid-template-columns:minmax(0,1fr);}.aa-journal-aside{position:static;}}
+@media(max-width:560px){.aa-journal-grid{grid-template-columns:minmax(0,1fr);}.aa-journal-search{width:100%;}.aa-journal-search input{flex:1;}.aa-journal-cover{border-radius:.75rem;}.aa-journal-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.4rem;}.aa-journal-filters a{flex-shrink:0;}.aa-journal-cover h1{font-size:2.3rem;}}
+@media(prefers-reduced-motion:reduce){.aa-journal-card-img img{transition:none;}.aa-journal-card:hover .aa-journal-card-img img{transform:none;}}
+
+/* Smooth scrolling (Lenis): the library drives the page position itself. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+html.lenis.lenis-stopped {
+  overflow: clip;
+}

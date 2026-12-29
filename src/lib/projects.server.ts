@@ -1,3 +1,4 @@
+import { imageUrl } from "./image-url";
 import { FALLBACK_PROJECTS, toDetails, type UpcomingProject } from "./projects";
 import { createPublicClient } from "./supabase-public.server";
 
@@ -8,7 +9,9 @@ export async function readProjects(): Promise<UpcomingProject[]> {
 
   const { data, error } = await supabasePublic
     .from("projects")
-    .select("slug, name, location, status_label, summary, description, details, highlights, image_url")
+    .select(
+      "slug, name, location, status_label, summary, description, details, highlights, image_url",
+    )
     .eq("is_published", true)
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true })
@@ -27,6 +30,6 @@ export async function readProjects(): Promise<UpcomingProject[]> {
     description: r.description,
     details: toDetails(r.details),
     highlights: r.highlights,
-    imageUrl: r.image_url,
+    imageUrl: imageUrl(r.image_url) || null,
   }));
 }

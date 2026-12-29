@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imageUrl as resolveImage } from "./image-url";
 
 export type ProjectDetail = { label: string; value: string };
 
@@ -88,8 +89,16 @@ function lines(text: string): string[] {
 const MAX_ROWS = 12;
 
 export const projectFormSchema = z.object({
-  name: z.string().trim().min(2, "Enter the project name").max(80, "Name must be under 80 characters"),
-  location: z.string().trim().min(2, "Enter the location").max(80, "Location must be under 80 characters"),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Enter the project name")
+    .max(80, "Name must be under 80 characters"),
+  location: z
+    .string()
+    .trim()
+    .min(2, "Enter the location")
+    .max(80, "Location must be under 80 characters"),
   statusLabel: z.string().trim().max(60, "Status must be under 60 characters"),
   summary: z.string().trim().max(200, "Summary must be under 200 characters"),
   description: z.string().trim().max(3000, "Description must be under 3000 characters"),
@@ -115,7 +124,8 @@ export interface ProjectRowInput {
   is_published: boolean;
 }
 
-export type ProjectFormResult = { ok: true; row: ProjectRowInput } | { ok: false; errors: ProjectFormErrors };
+export type ProjectFormResult =
+  { ok: true; row: ProjectRowInput } | { ok: false; errors: ProjectFormErrors };
 
 /** Turns the admin form into a row to save. The web address comes from the project name. */
 export function buildProjectRow(form: ProjectForm): ProjectFormResult {
@@ -132,7 +142,8 @@ export function buildProjectRow(form: ProjectForm): ProjectFormResult {
 
   const slug = slugify(f.name);
   if (!slug) errors.name = "Use letters or numbers in the project name";
-  else if (RESERVED_SLUGS.some((r) => r === slug)) errors.name = "Dharkot Ridge already has its own page";
+  else if (RESERVED_SLUGS.some((r) => r === slug))
+    errors.name = "Dharkot Ridge already has its own page";
 
   const details: ProjectDetail[] = [];
   for (const line of lines(f.detailsText)) {
@@ -149,16 +160,18 @@ export function buildProjectRow(form: ProjectForm): ProjectFormResult {
     }
     details.push({ label, value });
   }
-  if (!errors.detailsText && details.length > MAX_ROWS) errors.detailsText = `Add up to ${MAX_ROWS} details`;
+  if (!errors.detailsText && details.length > MAX_ROWS)
+    errors.detailsText = `Add up to ${MAX_ROWS} details`;
 
   const highlights = lines(f.highlightsText);
   if (highlights.length > MAX_ROWS) errors.highlightsText = `Add up to ${MAX_ROWS} highlights`;
-  else if (highlights.some((h) => h.length > 140)) errors.highlightsText = "Keep each highlight under 140 characters";
+  else if (highlights.some((h) => h.length > 140))
+    errors.highlightsText = "Keep each highlight under 140 characters";
 
   let imageUrl: string | null = null;
   if (f.imageUrl) {
-    if (/^https:\/\/[^\s"'<>]+$/.test(f.imageUrl)) imageUrl = f.imageUrl;
-    else errors.imageUrl = "Enter a secure link starting with https://";
+    imageUrl = resolveImage(f.imageUrl) || null;
+    if (!imageUrl) errors.imageUrl = "Enter a direct HTTPS image URL or a site image path";
   }
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };

@@ -43,6 +43,6 @@ export function buildWhatsAppMessage(e: Enquiry): string {
   return lines.join("\n");
 }
 
-export function buildWhatsAppUrl(e: Enquiry): string {
-  return `https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(buildWhatsAppMessage(e))}`;
+export function buildWhatsAppUrl(e: Enquiry, number: string = SITE.whatsappNumber): string {
+  return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(buildWhatsAppMessage(e))}`;
 }

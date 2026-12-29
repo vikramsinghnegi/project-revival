@@ -50,6 +50,44 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const url = new URL(request.url);
+      if (url.pathname === "/sitemap.xml") {
+        const [{ readCms }, { readProjects }] = await Promise.all([
+          import("./lib/cms.server"),
+          import("./lib/projects.server"),
+        ]);
+        const [cms, projects] = await Promise.all([readCms(), readProjects()]);
+        const { isJournal, publishedJournal, journalUrl } = await import("./lib/journal");
+        const journal = publishedJournal(cms.pages);
+        const paths = [
+          "/",
+          "/about",
+          "/gallery",
+          "/contact",
+          "/privacy",
+          ...(journal.length ? ["/blog", ...journal.map((p) => journalUrl(p.slug))] : []),
+          ...(cms.dharkot.visible ? ["/projects/dharkot-ridge"] : []),
+          ...projects.map((p) => "/projects/" + encodeURIComponent(p.slug)),
+          ...cms.pages
+            .filter((p) => !isJournal(p) && p.published)
+            .map((p) => "/pages/" + encodeURIComponent(p.slug)),
+        ];
+        const escape = (v: string) =>
+          v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return new Response(
+          '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+            (cms.seo.noindex ? [] : paths)
+              .map((p) => "<url><loc>" + escape(url.origin + p) + "</loc></url>")
+              .join("") +
+            "</urlset>",
+          {
+            headers: {
+              "content-type": "application/xml; charset=utf-8",
+              "cache-control": "no-store",
+            },
+          },
+        );
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

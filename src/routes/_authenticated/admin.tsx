@@ -4,6 +4,7 @@ import { Check, Film, Image as ImageIcon, LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { CmsDashboard } from "@/components/admin/CmsDashboard";
 import { ProjectsManager } from "@/components/admin/ProjectsManager";
 import { Eyebrow } from "@/components/site/Section";
 import { btn } from "@/components/site/styles";
@@ -48,7 +49,10 @@ function AdminPage() {
     queryKey: ["admin-site-settings"],
     enabled: role.data === true,
     queryFn: async () => {
-      const { data, error } = await supabase.from("site_settings").select("hero_mode, hero_video_url").single();
+      const { data, error } = await supabase
+        .from("site_settings")
+        .select("hero_mode, hero_video_url")
+        .single();
       if (error) throw error;
       return data;
     },
@@ -68,7 +72,11 @@ function AdminPage() {
     mutationFn: async (input: { mode: HeroMode; url: string | null }) => {
       const { data, error } = await supabase
         .from("site_settings")
-        .update({ hero_mode: input.mode, hero_video_url: input.url, updated_at: new Date().toISOString() })
+        .update({
+          hero_mode: input.mode,
+          hero_video_url: input.url,
+          updated_at: new Date().toISOString(),
+        })
         .eq("id", true)
         .select("hero_mode")
         .maybeSingle();
@@ -112,29 +120,49 @@ function AdminPage() {
   }
 
   const options = [
-    { value: "photo" as const, icon: ImageIcon, title: "Photo", text: "The still sunrise view of the villas." },
-    { value: "video" as const, icon: Film, title: "Looping video", text: "A silent video that plays on repeat behind the heading." },
+    {
+      value: "photo" as const,
+      icon: ImageIcon,
+      title: "Photo",
+      text: "The still sunrise view of the villas.",
+    },
+    {
+      value: "video" as const,
+      icon: Film,
+      title: "Looping video",
+      text: "A silent video that plays on repeat behind the heading.",
+    },
   ];
 
   return (
-    <section className="min-h-[75svh] bg-secondary py-14 md:py-20">
-      <div className="container-site max-w-4xl">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
-            <Eyebrow>Admin panel</Eyebrow>
-            <h1 className="mt-6 text-4xl sm:text-5xl">Website settings</h1>
-            <p className="mt-3 truncate text-sm text-muted-foreground">Signed in as {user.email ?? "your account"}</p>
+    <section className={role.data === true ? "" : "min-h-[75svh] bg-secondary py-14 md:py-20"}>
+      <div className={role.data === true ? "" : "container-site max-w-4xl"}>
+        {role.data !== true && (
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+              <Eyebrow>Admin panel</Eyebrow>
+              <h1 className="mt-6 text-4xl sm:text-5xl">Website settings</h1>
+              <p className="mt-3 truncate text-sm text-muted-foreground">
+                Signed in as {user.email ?? "your account"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className={`${btn.outline} shrink-0 px-5 py-3`}
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              Sign out
+            </button>
           </div>
-          <button type="button" onClick={() => void signOut()} className={`${btn.outline} shrink-0 px-5 py-3`}>
-            <LogOut className="size-4" aria-hidden="true" />
-            Sign out
-          </button>
-        </div>
+        )}
 
         {role.isPending ? (
           <p className="mt-12 text-muted-foreground">Checking access…</p>
         ) : role.isError ? (
-          <p role="alert" className="mt-12 text-destructive">Could not check your access. Please reload the page.</p>
+          <p role="alert" className="mt-12 text-destructive">
+            Could not check your access. Please reload the page.
+          </p>
         ) : !role.data ? (
           <div className="mt-12 bg-card p-8 shadow-soft md:p-10">
             <h2 className="text-3xl">This account does not have admin access.</h2>
@@ -145,83 +173,126 @@ function AdminPage() {
               Back to the website
             </Link>
           </div>
-        ) : settings.isPending ? (
-          <p className="mt-12 text-muted-foreground">Loading settings…</p>
-        ) : settings.isError ? (
-          <p role="alert" className="mt-12 text-destructive">Could not load the settings. Please reload the page.</p>
         ) : (
-          <div className="mt-12 bg-card p-7 shadow-soft md:p-10">
-            <h2 className="text-3xl">Home page opening</h2>
-            <p className="mt-3 text-sm text-muted-foreground">Choose what visitors see first on the home page.</p>
-
-            <div role="radiogroup" aria-label="Home page opening" className="mt-8 grid gap-4 sm:grid-cols-2">
-              {options.map((o) => {
-                const selected = mode === o.value;
-                return (
-                  <button
-                    key={o.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => setMode(o.value)}
-                    className={cn(
-                      "relative cursor-pointer border p-6 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-                      selected ? "border-primary bg-secondary" : "border-border hover:border-primary",
-                    )}
-                  >
-                    {selected ? (
-                      <span className="absolute right-4 top-4 inline-flex size-6 items-center justify-center bg-primary text-primary-foreground">
-                        <Check className="size-3.5" aria-hidden="true" />
-                      </span>
-                    ) : null}
-                    <o.icon className="size-6 text-gold-ink" strokeWidth={1.25} aria-hidden="true" />
-                    <span className="mt-5 block font-serif text-2xl text-primary">{o.title}</span>
-                    <span className="mt-2 block text-sm text-muted-foreground">{o.text}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-8">
-              <Label htmlFor="video-url" className="eyebrow text-muted-foreground">Video link (MP4)</Label>
-              <Input
-                id="video-url"
-                type="url"
-                inputMode="url"
-                placeholder="https://…/video.mp4"
-                value={videoUrl}
-                maxLength={500}
-                onChange={(e) => {
-                  setVideoUrl(e.target.value);
-                  setUrlError(null);
-                }}
-                aria-invalid={Boolean(urlError)}
-                aria-describedby="video-url-help"
-                className="mt-2 h-12 rounded-sm bg-background text-base"
-              />
-              <p id="video-url-help" className={cn("mt-2 text-xs", urlError ? "text-destructive" : "text-muted-foreground")}>
-                {urlError ?? "Needed for the looping video. The photo always shows first while the video loads."}
-              </p>
-            </div>
-
-            <div className="mt-8 grid gap-6 border-t border-border pt-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-              <div className="flex min-w-0 items-center gap-4">
-                <img src={IMAGES.villasSunrise.srcSm} alt="" width={960} height={540} className="h-16 w-28 shrink-0 object-cover" />
-                <p className="min-w-0 text-sm text-muted-foreground">
-                  Currently live:{" "}
-                  <span className="font-semibold text-primary">
-                    {settings.data.hero_mode === "video" ? "Looping video" : "Photo"}
-                  </span>
+          <CmsDashboard
+            email={user.email ?? ""}
+            signOut={() => void signOut()}
+            legacyProjects={<ProjectsManager />}
+            legacySettings={
+              settings.isPending ? (
+                <p className="mt-12 text-muted-foreground">Loading settings…</p>
+              ) : settings.isError ? (
+                <p role="alert" className="mt-12 text-destructive">
+                  Could not load the settings. Please reload the page.
                 </p>
-              </div>
-              <button type="button" onClick={onSave} disabled={save.isPending} className={btn.primary}>
-                {save.isPending ? "Saving…" : "Save changes"}
-              </button>
-            </div>
-          </div>
-        )}
+              ) : (
+                <div className="mt-12 bg-card p-7 shadow-soft md:p-10">
+                  <h2 className="text-3xl">Home page opening</h2>
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    Choose what visitors see first on the home page.
+                  </p>
 
-        {role.data === true ? <ProjectsManager /> : null}
+                  <div
+                    role="radiogroup"
+                    aria-label="Home page opening"
+                    className="mt-8 grid gap-4 sm:grid-cols-2"
+                  >
+                    {options.map((o) => {
+                      const selected = mode === o.value;
+                      return (
+                        <button
+                          key={o.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          onClick={() => setMode(o.value)}
+                          className={cn(
+                            "relative cursor-pointer border p-6 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                            selected
+                              ? "border-primary bg-secondary"
+                              : "border-border hover:border-primary",
+                          )}
+                        >
+                          {selected ? (
+                            <span className="absolute right-4 top-4 inline-flex size-6 items-center justify-center bg-primary text-primary-foreground">
+                              <Check className="size-3.5" aria-hidden="true" />
+                            </span>
+                          ) : null}
+                          <o.icon
+                            className="size-6 text-gold-ink"
+                            strokeWidth={1.25}
+                            aria-hidden="true"
+                          />
+                          <span className="mt-5 block font-serif text-2xl text-primary">
+                            {o.title}
+                          </span>
+                          <span className="mt-2 block text-sm text-muted-foreground">{o.text}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-8">
+                    <Label htmlFor="video-url" className="eyebrow text-muted-foreground">
+                      Video link (MP4)
+                    </Label>
+                    <Input
+                      id="video-url"
+                      type="url"
+                      inputMode="url"
+                      placeholder="https://…/video.mp4"
+                      value={videoUrl}
+                      maxLength={500}
+                      onChange={(e) => {
+                        setVideoUrl(e.target.value);
+                        setUrlError(null);
+                      }}
+                      aria-invalid={Boolean(urlError)}
+                      aria-describedby="video-url-help"
+                      className="mt-2 h-12 rounded-sm bg-background text-base"
+                    />
+                    <p
+                      id="video-url-help"
+                      className={cn(
+                        "mt-2 text-xs",
+                        urlError ? "text-destructive" : "text-muted-foreground",
+                      )}
+                    >
+                      {urlError ??
+                        "Needed for the looping video. The photo always shows first while the video loads."}
+                    </p>
+                  </div>
+
+                  <div className="mt-8 grid gap-6 border-t border-border pt-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                    <div className="flex min-w-0 items-center gap-4">
+                      <img
+                        src={IMAGES.villasSunrise.srcSm}
+                        alt=""
+                        width={960}
+                        height={540}
+                        className="h-16 w-28 shrink-0 object-cover"
+                      />
+                      <p className="min-w-0 text-sm text-muted-foreground">
+                        Currently live:{" "}
+                        <span className="font-semibold text-primary">
+                          {settings.data.hero_mode === "video" ? "Looping video" : "Photo"}
+                        </span>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onSave}
+                      disabled={save.isPending}
+                      className={btn.primary}
+                    >
+                      {save.isPending ? "Saving…" : "Save changes"}
+                    </button>
+                  </div>
+                </div>
+              )
+            }
+          />
+        )}
       </div>
     </section>
   );

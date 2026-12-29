@@ -22,6 +22,7 @@ export function Reveal({
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof IntersectionObserver === "undefined") return;
     if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
     setState("hidden");
     const io = new IntersectionObserver(
@@ -41,8 +42,17 @@ export function Reveal({
   return (
     <div
       ref={ref}
-      className={cn(state !== "idle" && "reveal-anim", state === "hidden" && "reveal-hidden", className)}
-      style={state === "shown" && delay ? { transitionDelay: `${delay}ms` } : undefined}
+      className={cn(
+        state !== "idle" && "reveal-anim",
+        state === "hidden" && "reveal-hidden",
+        state === "shown" && "aarvana-revealed",
+        className,
+      )}
+      style={
+        state === "shown" && delay
+          ? { transitionDelay: `${Math.min(240, Math.max(0, delay))}ms` }
+          : undefined
+      }
     >
       {children}
     </div>
