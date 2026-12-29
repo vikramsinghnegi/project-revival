@@ -687,7 +687,12 @@ export function JournalManager({
           <Btn click={() => void save(false)} disabled={locked}>
             Save draft
           </Btn>
-          <Btn click={() => void save(true)} primary disabled={locked}>
+          {/* Ticked articles are published too, so "select, then publish" always works. */}
+          <Btn
+            click={() => (marked.length ? publishNow(marked) : void save(true))}
+            primary
+            disabled={locked}
+          >
             Publish changes
           </Btn>
         </div>

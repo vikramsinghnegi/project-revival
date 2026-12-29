@@ -186,4 +186,16 @@ describe("journal content and publication", () => {
     expect(publishedJournal(pages)).toHaveLength(10);
     expect(publishedJournal(pages).every((p) => p.journal?.category === "Villa Living")).toBe(true);
   });
+  it("publishes every ticked article when Publish changes is pressed straight after Select all", async () => {
+    const source = { ...initialCms, pages: [ordinary] };
+    readAdminCms.mockResolvedValue({ current: source });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<JournalManager source={source} refresh={async () => undefined} />);
+    fireEvent.click(screen.getByRole("button", { name: "Select all (100)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Publish changes" }));
+    await waitFor(() => expect(saveCms).toHaveBeenCalled());
+    const [, pages, publish] = saveCms.mock.calls[0]!;
+    expect(publish).toBe(true);
+    expect(publishedJournal(pages as Page[])).toHaveLength(100);
+  });
 });
