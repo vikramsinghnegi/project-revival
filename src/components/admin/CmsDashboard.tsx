@@ -10,7 +10,7 @@ import { JournalManager } from "./JournalManager";
 import { isJournal, journalError } from "@/lib/journal";
 import { ProjectWorkspaceEditor } from "./ProjectWorkspaceEditor";
 import { workspaceInvalidLinks } from "@/lib/project-workspace";
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   LayoutDashboard,
@@ -2276,7 +2276,7 @@ export function ProjectExtras({
         setSlug(requested);
         document
           .getElementById("project-workspace")
-          ?.scrollIntoView({ block: "start", behavior: "smooth" });
+          ?.scrollIntoView({ block: "start", behavior: "auto" });
       }
     }
     window.addEventListener("aarvana-project-workspace", select);
@@ -2630,6 +2630,10 @@ export function CmsDashboard({
   legacyProjects: ReactNode;
 }) {
   const [tab, setTab] = useState<Tab>("Dashboard");
+  const content = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (content.current) content.current.scrollTop = 0;
+  }, [tab]);
   const [collapsed, setCollapsed] = useState(false);
   const client = useQueryClient();
   const cms = useQuery({
@@ -2694,7 +2698,7 @@ export function CmsDashboard({
   });
   const unavailable = cms.isError || cms.isPending;
   return (
-    <div className={"aa-shell" + (collapsed ? " aa-collapsed" : "")}>
+    <div data-lenis-prevent="" className={"aa-shell" + (collapsed ? " aa-collapsed" : "")}>
       <aside className="aa-sidebar">
         <div className="aa-brand">
           <span>AARVANA</span>
@@ -2753,7 +2757,7 @@ export function CmsDashboard({
             </button>
           </div>
         </header>
-        <div className="aa-content">
+        <div className="aa-content" ref={content} role="region" aria-label={tab} tabIndex={0}>
           {unavailable && (
             <div className="aa-warning">
               {cms.isPending

@@ -156,7 +156,7 @@ export function JournalManager({
     requestAnimationFrame(() =>
       document
         .getElementById("journal-editor")
-        ?.scrollIntoView?.({ block: "start", behavior: "smooth" }),
+        ?.scrollIntoView?.({ block: "start", behavior: "auto" }),
     );
   const add = () => {
     setSelected(records.length);

@@ -60,9 +60,10 @@ function AuthPage() {
   }
 
   return (
-    <section className="flex min-h-[75svh] items-center bg-secondary py-20">
+    <section className="flex min-h-dvh items-center bg-secondary py-8">
       <div className="container-site">
         <div className="mx-auto max-w-md bg-card p-8 shadow-soft md:p-12">
+          <a href="/" className="mb-6 inline-block text-sm underline">← Back to website</a>
           <Eyebrow>Owner area</Eyebrow>
           <h1 className="mt-6 text-4xl">Sign in</h1>
           <p className="mt-4 text-sm text-muted-foreground">

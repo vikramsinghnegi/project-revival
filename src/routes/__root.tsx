@@ -3,7 +3,6 @@ import {
   Outlet,
   createRootRouteWithContext,
   useRouter,
-  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -13,14 +12,10 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteNotFound } from "@/components/site/SiteNotFound";
-import { Header } from "@/components/site/Header";
-import { Footer } from "@/components/site/Footer";
+import { SiteLayout } from "@/components/site/SiteLayout";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { cmsQuery } from "@/lib/cms.functions";
-import { PublicCmsExtras } from "@/components/site/PublicCmsExtras";
-import { PublicMotion } from "@/components/site/PublicMotion";
-
 import { projectsQuery } from "@/lib/projects.functions";
 
 function NotFoundComponent() {
@@ -133,9 +128,6 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isAdmin = pathname.startsWith("/admin");
-
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
@@ -154,17 +146,9 @@ function RootComponent() {
       >
         Skip to content
       </a>
-      {!isAdmin && <Header />}
-      {!isAdmin && !pathname.startsWith("/auth") && <PublicMotion pathname={pathname} />}
-      <main id="main" className={isAdmin ? undefined : "aarvana-public-page"}>
+      <SiteLayout>
         <Outlet />
-      </main>
-      {!isAdmin && (
-        <>
-          <Footer />
-          <PublicCmsExtras />
-        </>
-      )}
+      </SiteLayout>
       <Toaster />
     </QueryClientProvider>
   );

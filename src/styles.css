@@ -1116,3 +1116,14 @@ html.lenis.lenis-stopped {
   box-shadow: 0 8px 32px #1639230d;
 }
 .aa-journal-landscape .aa-journal-empty { background: #fffdf8ed; }
+
+/* Public scrolling and document restoration must not move the CMS workspace. */
+html:has(.aarvana-owner-page), .aarvana-owner-page,
+.aarvana-owner-page :is(.aa-content, .aa-sidebar) {
+  scroll-behavior: auto;
+}
+html:has(.aa-shell), body:has(.aa-shell) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.aarvana-owner-page { min-height: 100dvh; }
