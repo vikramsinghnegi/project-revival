@@ -1169,3 +1169,33 @@ html.lenis.lenis-smooth {
 html.lenis.lenis-stopped {
   overflow: clip;
 }
+
+/* Journal-only mountain backdrop, with solid fallbacks for unloaded photography. */
+.aa-journal-landscape {
+  background-color: #f8f6ec;
+  position: relative;
+  isolation: isolate;
+}
+.aa-journal-landscape::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 36rem);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #f6f3e6bf, #f8f6eceb 70%, #f8f6ec), var(--journal-valley) center / cover;
+}
+.aa-journal-landscape .aa-journal-cover {
+  background-position: center 52%;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px #e8ce8c66, 0 12px 28px #0b34231a;
+}
+.aa-journal-landscape .aa-journal-cover .eyebrow { color: #efd69c; }
+.aa-journal-landscape .aa-journal-filters a:not([aria-current]):not(:hover) { background: #fffdf6eb; }
+.aa-journal-landscape .aa-journal-reading {
+  padding: clamp(1rem,3vw,2.5rem);
+  border-radius: 1.2rem;
+  background: #fffdf8;
+  box-shadow: 0 8px 32px #1639230d;
+}
+.aa-journal-landscape .aa-journal-empty { background: #fffdf8ed; }

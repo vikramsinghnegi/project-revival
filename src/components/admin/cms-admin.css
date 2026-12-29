@@ -602,3 +602,33 @@
 .aa-journal-save {border-top:1px solid #dcded2;padding-top:12px;}
 .aa-journal-save>div:first-child {flex:1;min-width:220px;}
 @media(max-width:740px){.aa-journal-admin-filters{grid-template-columns:1fr;}.aa-journal-admin-row{grid-template-columns:auto minmax(0,1fr);}.aa-journal-admin-row>.aa-controls{grid-column:2;}.aa-journal-admin-row .aa-button{min-width:0;}.aa-journal-save>div:first-child{min-width:0;flex-basis:100%;}}
+
+.aa-journal-visibility {
+  display: grid;
+  gap: .7rem;
+  padding: .85rem;
+  border: 1px solid #cedccf;
+  border-radius: 12px;
+  background: #f0f5ee;
+}
+.aa-journal-visibility > div:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: .4rem 1rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: #143d2d;
+  font-size: .88rem;
+}
+.aa-journal-visibility span { color: #465c50; font-size: .8rem; }
+.aa-journal-admin-row > input[type=checkbox] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #154b32;
+}
+.aa-journal-admin-row:has(> input:not(:checked)) { background: #faf9f5; }
+.aa-journal-visibility .aa-controls { flex-wrap: wrap; }
+@media(max-width:540px){
+  .aa-journal-visibility .aa-button { flex: 1 1 9rem; white-space: normal; }
+}

@@ -99,7 +99,6 @@ export function JournalManager({
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const [marked, setMarked] = useState<number[]>([]);
   const [categoryName, setCategoryName] = useState("");
   const [busy, setBusy] = useState(false);
   const uploading = usePendingMediaUpload(),
@@ -108,7 +107,6 @@ export function JournalManager({
   useEffect(() => {
     setRecords(initial(source.pages));
     setSelected(null);
-    setMarked([]);
   }, [snapshot]);
   const settings = journalSettings(records);
   const settingsIndex = records.findIndex((p) => p.journal?.kind === "settings");
@@ -125,12 +123,17 @@ export function JournalManager({
       ...articles.map(({ p }) => p.journal?.category ?? "").filter(Boolean),
     ]),
   ];
-  const matches = articles.filter(
+  const filtered = articles.filter(
     ({ p }) =>
       (!category || p.journal?.category === category) &&
-      (!status || (status === "published") === p.published) &&
       (!q || [p.title, p.slug, p.description].join(" ").toLowerCase().includes(q.toLowerCase())),
   );
+  const matches = filtered.filter(({ p }) => !status || (status === "published") === p.published);
+  const total = articles.filter(({ p }) => p.published).length;
+  const visible = filtered.filter(({ p }) => p.published).length;
+  const scope = (category || "All categories") + (q ? " · Search results" : "");
+  const summary = scope + ": " + visible + "/" + filtered.length + " visible";
+  const overall = "All articles: " + total + "/" + articles.length + " visible";
   const maxPage = Math.max(1, Math.ceil(matches.length / 12)),
     shownPage = Math.min(page, maxPage),
     shown = matches.slice((shownPage - 1) * 12, shownPage * 12);
@@ -184,7 +187,6 @@ export function JournalManager({
     if (!confirm("Delete this article? The live page is removed on publication.")) return;
     setRecords((old) => old.filter((_, index) => index !== i));
     setSelected(null);
-    setMarked([]);
   };
   const setPublication = (indices: number[], publish: boolean) =>
     setRecords((old) =>
@@ -192,35 +194,27 @@ export function JournalManager({
         indices.includes(i) && p.journal?.kind === "article" ? { ...p, published: publish } : p,
       ),
     );
-  // One step: mark the chosen articles and put them live straight away.
-  const publishNow = (indices: number[]) => {
-    const next = records.map((p, i) =>
-      indices.includes(i) && p.journal?.kind === "article" ? { ...p, published: true } : p,
-    );
-    void save(true, next, indices.length);
-  };
-  async function save(publish: boolean, next: Page[] = records, count?: number) {
+  async function save(publish: boolean) {
     if (locked) return;
-    const total = next.filter((p) => p.journal?.kind === "article" && p.published).length;
     if (
       publish &&
       !confirm(
-        (count ? "Publish " + count + " selected article" + (count === 1 ? "" : "s") + " now? " : "") +
-          total +
-          " article" +
-          (total === 1 ? "" : "s") +
-          " will be live on the website. Other pages marked published are included. Drafts stay private.",
+        [
+          "Apply website visibility?",
+          ...(category || q ? [summary] : []),
+          overall,
+          "Unchecked articles will be hidden. All pending changes to the shared custom and legal pages are included.",
+        ].join("\n"),
       )
     )
       return;
-    if (next !== records) setRecords(next);
     setBusy(true);
     try {
       const latest = await readAdminCms();
       if (JSON.stringify(latest.current.pages.filter(isJournal)) !== snapshot)
         throw new Error("Journal changed in another session. Reload admin before saving.");
       const today = new Date().toISOString().slice(0, 10);
-      const journal = next.map((p) =>
+      const journal = records.map((p) =>
         p.journal?.kind === "article" && p.published && publish && !p.journal.date
           ? { ...p, journal: { ...p.journal, date: today } }
           : p,
@@ -230,11 +224,7 @@ export function JournalManager({
       if (error) throw new Error(error);
       await saveCms("pages", combined, publish);
       await refresh();
-      toast.success(
-        publish
-          ? total + " article" + (total === 1 ? "" : "s") + " live on the website"
-          : "Journal draft saved",
-      );
+      toast.success(publish ? "Published. " + overall : "Journal draft saved");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not save journal");
     } finally {
@@ -258,8 +248,8 @@ export function JournalManager({
         <div>
           <h2 className="aa-editor-heading">Blog Management</h2>
           <p className="aa-muted">
-            100 editable starter articles, saved through the existing Pages CMS. Review drafts
-            before publishing. The journal is linked from the footer only.
+            Tick an article to show it, or untick to hide it. Click Publish changes to update the
+            website.
           </p>
         </div>
         <Btn click={add} primary disabled={locked}>
@@ -269,9 +259,9 @@ export function JournalManager({
       <fieldset disabled={locked} className="aa-journal-admin-main">
         <div className="aa-journal-stat-grid">
           {[
-            ["Articles", articles.length],
-            ["Marked for publication", articles.filter(({ p }) => p.published).length],
-            ["Drafts", articles.filter(({ p }) => !p.published).length],
+            ["Total articles", articles.length],
+            ["Visible after publish", total],
+            ["Hidden / drafts", articles.length - total],
             ["Categories", categories.length],
           ].map(([name, count]) => (
             <div key={name}>
@@ -395,45 +385,84 @@ export function JournalManager({
               }}
             >
               <option value="">All articles</option>
-              <option value="published">Marked for publication</option>
-              <option value="draft">Draft</option>
+              <option value="published">Visible after publish</option>
+              <option value="draft">Hidden / draft</option>
             </select>
           </label>
         </div>
-        <div className="aa-controls aa-journal-bulk">
-          <Btn click={() => setMarked(matches.map((x) => x.i))}>
-            Select all ({matches.length})
-          </Btn>
-          <Btn click={() => setMarked((old) => [...new Set([...old, ...shown.map((x) => x.i)])])}>
-            Select page
-          </Btn>
-          <Btn click={() => setMarked([])}>Clear selection</Btn>
-          <Btn primary disabled={!marked.length} click={() => publishNow(marked)}>
-            Publish selected now
-          </Btn>
-          <Btn disabled={!marked.length} click={() => setPublication(marked, true)}>
-            Mark selected for publish
-          </Btn>
-          <Btn disabled={!marked.length} click={() => setPublication(marked, false)}>
-            Unpublish selected
-          </Btn>
-          <span className="aa-muted">{marked.length} selected</span>
+        <div className="aa-journal-visibility">
+          <div aria-live="polite">
+            <strong>{summary}</strong>
+            {(category || q) && <span>{overall}</span>}
+          </div>
+          <div className="aa-controls aa-journal-bulk">
+            <Btn
+              disabled={!matches.some(({ p }) => !p.published)}
+              click={() =>
+                setPublication(
+                  matches.map((x) => x.i),
+                  true,
+                )
+              }
+            >
+              Show all results ({matches.length})
+            </Btn>
+            {matches.length > shown.length && (
+              <Btn
+                disabled={!shown.some(({ p }) => !p.published)}
+                click={() =>
+                  setPublication(
+                    shown.map((x) => x.i),
+                    true,
+                  )
+                }
+              >
+                Show this page
+              </Btn>
+            )}
+            <Btn
+              disabled={!matches.some(({ p }) => p.published)}
+              click={() =>
+                setPublication(
+                  matches.map((x) => x.i),
+                  false,
+                )
+              }
+            >
+              Hide all results ({matches.length})
+            </Btn>
+            {matches.length > shown.length && (
+              <Btn
+                disabled={!shown.some(({ p }) => p.published)}
+                click={() =>
+                  setPublication(
+                    shown.map((x) => x.i),
+                    false,
+                  )
+                }
+              >
+                Hide this page
+              </Btn>
+            )}
+            <Btn primary disabled={locked} click={() => void save(true)}>
+              Publish visibility changes
+            </Btn>
+          </div>
         </div>
         <div className="aa-journal-admin-list">
           {shown.map(({ p, i }) => (
             <div className="aa-journal-admin-row" key={i}>
               <input
                 type="checkbox"
-                aria-label={"Select " + p.title}
-                checked={marked.includes(i)}
-                onChange={(e) =>
-                  setMarked((old) => (e.target.checked ? [...old, i] : old.filter((x) => x !== i)))
-                }
+                aria-label={"Show on website: " + p.title}
+                checked={p.published}
+                onChange={(e) => setPublication([i], e.target.checked)}
               />
               <div>
                 <strong>{p.title || "Untitled article"}</strong>
                 <p className="aa-muted">
-                  {p.journal?.category} · {p.published ? "Marked for publication" : "Draft"} ·{" "}
+                  {p.journal?.category} ·{" "}
+                  {p.published ? "Visible after publish" : "Hidden after publish"} ·{" "}
                   {journalWords(p)} words
                 </p>
               </div>
@@ -543,7 +572,7 @@ export function JournalManager({
                   checked={p.published}
                   onChange={(e) => patch({ published: e.target.checked })}
                 />{" "}
-                Mark for publication
+                Show on website
               </label>
               <label className="aa-toggle">
                 <input
@@ -677,9 +706,8 @@ export function JournalManager({
       <div className="aa-journal-save">
         <div>
           <p className="aa-muted">
-            Save draft keeps edits private. "Publish selected now" puts the ticked articles live in
-            one step. "Publish changes" applies every article marked for publication, together
-            with the shared custom/legal pages.
+            Save draft keeps edits private. Publish changes applies all ticks and unticks across
+            categories, including pending custom and legal page changes.
           </p>
           {uploading && <p>Wait for image upload to finish.</p>}
         </div>
@@ -687,12 +715,7 @@ export function JournalManager({
           <Btn click={() => void save(false)} disabled={locked}>
             Save draft
           </Btn>
-          {/* Ticked articles are published too, so "select, then publish" always works. */}
-          <Btn
-            click={() => (marked.length ? publishNow(marked) : void save(true))}
-            primary
-            disabled={locked}
-          >
+          <Btn click={() => void save(true)} primary disabled={locked}>
             Publish changes
           </Btn>
         </div>

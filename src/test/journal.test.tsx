@@ -144,10 +144,10 @@ describe("journal content and publication", () => {
     render(<JournalManager source={source} refresh={async () => undefined} />);
     fireEvent.click(
       screen.getByRole("checkbox", {
-        name: "Select Why Independent Villa Living Appeals to Families",
+        name: "Show on website: Why Independent Villa Living Appeals to Families",
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Mark selected for publish" }));
+
     fireEvent.click(screen.getByRole("button", { name: "Publish changes" }));
     await waitFor(() => expect(saveCms).toHaveBeenCalled());
     const [key, pages, publish] = saveCms.mock.calls[0]!;
@@ -162,9 +162,9 @@ describe("journal content and publication", () => {
     readAdminCms.mockResolvedValue({ current: source });
     vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<JournalManager source={source} refresh={async () => undefined} />);
-    fireEvent.click(screen.getByRole("button", { name: "Select all (100)" }));
-    expect(screen.getByText("100 selected")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Publish selected now" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show all results (100)" }));
+    expect(screen.getByText("All categories: 100/100 visible")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Publish visibility changes" }));
     await waitFor(() => expect(saveCms).toHaveBeenCalled());
     const [key, pages, publish] = saveCms.mock.calls[0]!;
     expect(key).toBe("pages");
@@ -179,8 +179,8 @@ describe("journal content and publication", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<JournalManager source={source} refresh={async () => undefined} />);
     fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Villa Living" } });
-    fireEvent.click(screen.getByRole("button", { name: "Select all (10)" }));
-    fireEvent.click(screen.getByRole("button", { name: "Publish selected now" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show all results (10)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Publish visibility changes" }));
     await waitFor(() => expect(saveCms).toHaveBeenCalled());
     const pages = saveCms.mock.calls[0]![1] as Page[];
     expect(publishedJournal(pages)).toHaveLength(10);
@@ -191,11 +191,64 @@ describe("journal content and publication", () => {
     readAdminCms.mockResolvedValue({ current: source });
     vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<JournalManager source={source} refresh={async () => undefined} />);
-    fireEvent.click(screen.getByRole("button", { name: "Select all (100)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show all results (100)" }));
     fireEvent.click(screen.getByRole("button", { name: "Publish changes" }));
     await waitFor(() => expect(saveCms).toHaveBeenCalled());
     const [, pages, publish] = saveCms.mock.calls[0]!;
     expect(publish).toBe(true);
     expect(publishedJournal(pages as Page[])).toHaveLength(100);
+  });
+
+  it("unticks one previously published Family Living article without changing the other 99, then restores it", async () => {
+    const pages = starterJournal().map((p) => ({ ...p, published: true }));
+    const source = { ...initialCms, pages: [ordinary, ...pages] };
+    const target = pages.find((p) => p.journal?.category === "Family Living")!;
+    const name = "Show on website: " + target.title;
+    readAdminCms.mockResolvedValue({ current: source });
+    const check = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const { unmount } = render(<JournalManager source={source} refresh={async () => undefined} />);
+    const filter = () =>
+      fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Family Living" } });
+    filter();
+    expect(screen.getByLabelText(name)).toBeChecked();
+    fireEvent.click(screen.getByLabelText(name));
+    expect(screen.getByText("Family Living: 9/10 visible")).toBeInTheDocument();
+    expect(screen.getByText("All articles: 99/100 visible")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Publish changes" }));
+    await waitFor(() => expect(saveCms).toHaveBeenCalledTimes(1));
+    expect(check).toHaveBeenCalledWith(expect.stringContaining("Family Living: 9/10 visible"));
+    const next = saveCms.mock.calls[0]![1] as Page[];
+    expect(publishedJournal(next)).toHaveLength(99);
+    expect(next.find((p) => p.slug === target.slug)?.published).toBe(false);
+    expect(next[0]).toEqual(ordinary);
+    unmount();
+    const saved = { ...initialCms, pages: next };
+    readAdminCms.mockResolvedValue({ current: saved });
+    render(<JournalManager source={saved} refresh={async () => undefined} />);
+    filter();
+    expect(screen.getByLabelText(name)).not.toBeChecked();
+    fireEvent.click(screen.getByLabelText(name));
+    fireEvent.click(screen.getByRole("button", { name: "Publish visibility changes" }));
+    await waitFor(() => expect(saveCms).toHaveBeenCalledTimes(2));
+    expect(publishedJournal(saveCms.mock.calls[1]![1] as Page[])).toHaveLength(100);
+  });
+  it("hides only the filtered category and can save without publishing", async () => {
+    const source = {
+      ...initialCms,
+      pages: starterJournal().map((p) => ({ ...p, published: true })),
+    };
+    readAdminCms.mockResolvedValue({ current: source });
+    render(<JournalManager source={source} refresh={async () => undefined} />);
+    fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Family Living" } });
+    fireEvent.click(screen.getByRole("button", { name: "Hide all results (10)" }));
+    expect(screen.getByText("Family Living: 0/10 visible")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(saveCms).toHaveBeenCalled());
+    const [, pages, publish] = saveCms.mock.calls[0]!;
+    expect(publish).toBe(false);
+    expect(publishedJournal(pages)).toHaveLength(90);
+    expect(publishedJournal(pages).some((p) => p.journal?.category === "Family Living")).toBe(
+      false,
+    );
   });
 });
