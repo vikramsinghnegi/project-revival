@@ -59,7 +59,11 @@ export default {
         const [cms, projects] = await Promise.all([readCms(), readProjects()]);
         const { isJournal, publishedJournal, journalUrl } = await import("./lib/journal");
         const journal = publishedJournal(cms.pages);
-        const paths = [
+        const { getRegionalSettings, regionalPageSlug, visibleDevelopments } =
+          await import("./lib/home-growth");
+        // Match the public /pages/$slug route, independently of menu and homepage placement.
+        const regional = getRegionalSettings(cms.homeBlocks);
+        const paths = new Set([
           "/",
           "/about",
           "/gallery",
@@ -67,16 +71,21 @@ export default {
           "/privacy",
           ...(journal.length ? ["/blog", ...journal.map((p) => journalUrl(p.slug))] : []),
           ...(cms.dharkot.visible ? ["/projects/dharkot-ridge"] : []),
-          ...projects.map((p) => "/projects/" + encodeURIComponent(p.slug)),
+          ...projects
+            .filter((p) => p.slug !== "dharkot-ridge")
+            .map((p) => "/projects/" + encodeURIComponent(p.slug)),
+          ...(visibleDevelopments(regional).length
+            ? ["/pages/" + regionalPageSlug(cms.pages)]
+            : []),
           ...cms.pages
             .filter((p) => !isJournal(p) && p.published)
             .map((p) => "/pages/" + encodeURIComponent(p.slug)),
-        ];
+        ]);
         const escape = (v: string) =>
           v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         return new Response(
           '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-            (cms.seo.noindex ? [] : paths)
+            (cms.seo.noindex ? [] : Array.from(paths))
               .map((p) => "<url><loc>" + escape(url.origin + p) + "</loc></url>")
               .join("") +
             "</urlset>",
