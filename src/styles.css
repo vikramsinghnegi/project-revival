@@ -1250,3 +1250,10 @@ html:has(.aa-shell), body:has(.aa-shell) {
     animation-duration: .45s;
   }
 }
+
+/* Tighten spacing on laptops before moving individual links to More. */
+@media (min-width: 64rem) and (max-width: 79.999rem) {
+  .aarvana-header-row { padding-inline: 1.25rem; gap: .75rem; }
+  .aarvana-header-row nav[aria-label="Primary"] .eyebrow { letter-spacing: .1em; }
+  .aarvana-header-row .aarvana-header-brand { max-width: 9rem; }
+}

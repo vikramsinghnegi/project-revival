@@ -5,7 +5,8 @@ import { useCms, usePhoto } from "@/hooks/use-cms";
 import { safeImage, safeLink } from "@/lib/cms";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { menuEntries, overflowLinks } from "@/lib/header-menu";
 
 import {
   DropdownMenu,
@@ -104,7 +105,7 @@ export function Header() {
   const regional = getRegionalSettings(cms.homeBlocks);
   const regionalPath = "/pages/" + regionalPageSlug(cms.pages);
   const hasRegional = visibleDevelopments(regional).length > 0;
-  const links = contactLast([
+  const links = contactLast(menuEntries([
     ...cms.navigation.filter(l => l.url !== regionalPath || hasRegional),
     ...(regional.navigation &&
     hasRegional &&
@@ -120,9 +121,43 @@ export function Header() {
     ...cms.pages
       .filter((p) => !isJournal(p) && p.published && p.navigation)
       .map((p) => ({ label: p.title, url: "/pages/" + p.slug, enabled: true })),
-  ].filter((l) => l.enabled));
+  ], safeLink));
   const [dropdown, setDropdown] = useState(false);
-  const desktopFits = links.length <= 6 && links.reduce((sum, l) => sum + l.label.length, 0) <= 72;
+  const nav = useRef<HTMLElement>(null);
+  const measure = useRef<HTMLDivElement>(null);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const signature = JSON.stringify(links.map(l => [l.url, l.label]));
+  useLayoutEffect(() => {
+    const row = nav.current, samples = measure.current;
+    if (!row || !samples) return;
+    const update = () => {
+      if (!row.clientWidth) return;
+      const cells = Array.from(samples.children);
+      const more = cells.pop()?.getBoundingClientRect().width ?? 0;
+      const next = overflowLinks(
+        cells.map(el => el.getAttribute("data-url") || ""),
+        cells.map(el => el.getBoundingClientRect().width),
+        row.clientWidth - 2, parseFloat(getComputedStyle(row).columnGap) || 0, more,
+      );
+      setHidden(old => old.length === next.length && old.every((v,i) => v === next[i]) ? old : next);
+    };
+    update();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    observer?.observe(row);
+    observer?.observe(samples);
+    window.addEventListener("resize",update);
+    document.fonts?.addEventListener?.("loadingdone",update);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize",update);
+      document.fonts?.removeEventListener?.("loadingdone",update);
+    };
+  }, [signature]);
+  const extra = links.filter(l => hidden.includes(l.url));
+  const desktop = links.filter(l => !hidden.includes(l.url));
+  const moreAt = desktop.findIndex(l => /^\/contact\/?(?:[?#]|$)/i.test(l.url));
+  const row: (typeof links[number] | null)[] = [...desktop];
+  if (extra.length) row.splice(moreAt < 0 ? row.length : moreAt, 0, null);
 
   return (
     <header
@@ -141,10 +176,36 @@ export function Header() {
         <Brand />
 
         <nav
-          className={desktopFits ? "hidden items-center gap-5 xl:flex 2xl:gap-7" : "hidden"}
+          ref={nav}
+          className="relative hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-x-3 lg:flex xl:gap-x-5 2xl:gap-x-7"
           aria-label="Primary"
         >
-          {links.map((l, i) =>
+          <div aria-hidden="true" className="pointer-events-none invisible absolute inset-0 overflow-hidden">
+            <div ref={measure} className="flex w-max">
+              {links.map(l => <span key={l.url} data-url={l.url} className="eyebrow inline-flex items-center gap-1.5">
+                {l.label}{l.url === "@projects" && <ChevronDown className="size-3.5" />}
+              </span>)}
+              <span className="eyebrow inline-flex items-center gap-1.5">More<ChevronDown className="size-3.5" /></span>
+            </div>
+          </div>
+          {row.map((l, i) =>
+            !l ? (
+              <DropdownMenu key="more" modal={false}>
+                <DropdownMenuTrigger className={navLink + " inline-flex cursor-pointer items-center gap-1.5"}>
+                  More <ChevronDown className="size-3.5" aria-hidden="true" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" sideOffset={12} className="w-64 p-2">
+                  {extra.map(item => (
+                    <DropdownMenuItem key={item.url} asChild>
+                      <a href={safeLink(item.url)} className="cursor-pointer px-4 py-3 break-words"
+                        aria-current={item.url === pathname ? "page" : undefined}>
+                        {item.label}
+                      </a>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) :
             l.url === "@projects" ? (
               <DropdownMenu key={i} modal={false} open={dropdown} onOpenChange={setDropdown}>
                 <DropdownMenuTrigger
@@ -205,7 +266,7 @@ export function Header() {
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
-              className={`group inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground ring-1 ring-gold/70 ring-offset-[3px] ring-offset-background transition-colors duration-300 hover:bg-forest-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${desktopFits ? "xl:hidden" : ""}`}
+              className={`group inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground ring-1 ring-gold/70 ring-offset-[3px] ring-offset-background transition-colors duration-300 hover:bg-forest-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring lg:hidden`}
               aria-label="Open menu"
             >
               <span className="flex w-5 flex-col items-end gap-[5px]" aria-hidden="true">
