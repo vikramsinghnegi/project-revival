@@ -1195,15 +1195,20 @@ html:has(.aa-shell), body:has(.aa-shell) {
 }
 .aarvana-scroll-readout span:last-child { color: #f1d79e; font-variant-numeric: tabular-nums; }
 
+/* Home fills the viewport below the measured navigation and announcement bar. */
+.aarvana-public-page .aarvana-home-hero {
+  min-height: calc(100vh - var(--home-header-height, 4.5625rem));
+  min-height: calc(100dvh - var(--home-header-height, 4.5625rem));
+}
 /* Shared cover baseline. Long CMS text, increased font size and stacked actions may expand it. */
 .aarvana-public-page {
-  --cover-height: 21.5rem;
+  --cover-height: 23.75rem;
   --cover-gutter: 2.25rem;
 }
 @media (min-width: 1024px) {
-  .aarvana-public-page { --cover-height: 22.5rem; }
+  .aarvana-public-page { --cover-height: 26.25rem; }
 }
-.aarvana-public-page :is(.aarvana-cover,.aarvana-page-hero,.aarvana-home-hero,.aa-journal-cover,.aa-journal-article-header) {
+.aarvana-public-page :is(.aarvana-cover,.aarvana-page-hero,.aa-journal-cover,.aa-journal-article-header) {
   box-sizing: border-box;
   min-height: var(--cover-height);
   padding-block: var(--cover-gutter);
@@ -1211,24 +1216,24 @@ html:has(.aa-shell), body:has(.aa-shell) {
   flex-direction: column;
   justify-content: center;
 }
-.aarvana-public-page :is(.aarvana-page-hero,.aarvana-home-hero) > .container-site {
+.aarvana-public-page .aarvana-page-hero > .container-site {
   width: 100%;
 }
-.aarvana-public-page :is(.aarvana-page-hero-content,.aarvana-hero-copy) > h1 {
+.aarvana-public-page .aarvana-page-hero-content > h1 {
   font-size: clamp(2.25rem,4.25vw,3.65rem);
   line-height: 1.02;
   margin-top: .8rem;
   max-width: 70rem;
 }
-.aarvana-public-page :is(.aarvana-page-hero-content,.aarvana-hero-copy) > p:not(.eyebrow) {
+.aarvana-public-page .aarvana-page-hero-content > p:not(.eyebrow) {
   margin-top: .65rem;
   line-height: 1.45;
   max-width: 55rem;
 }
-.aarvana-public-page :is(.aarvana-page-hero-content,.aarvana-hero-copy) > div {
+.aarvana-public-page .aarvana-page-hero-content > div {
   margin-top: 1rem;
 }
-.aarvana-public-page :is(.aarvana-page-hero-content,.aarvana-hero-copy) > div > a {
+.aarvana-public-page .aarvana-page-hero-content > div > a {
   padding-block: .8rem;
 }
 .aarvana-public-page .aarvana-region.aarvana-region-page { padding-top: 0; }
@@ -1237,7 +1242,7 @@ html:has(.aa-shell), body:has(.aa-shell) {
 .aarvana-public-page .aa-journal-cover > p:last-child { margin-block: 0; }
 @media (max-width: 767px) {
   .aarvana-public-page { --cover-gutter: 2.75rem; }
-  .aarvana-public-page :is(.aarvana-page-hero-content,.aarvana-hero-copy) > div { gap: .65rem; }
+  .aarvana-public-page .aarvana-page-hero-content > div { gap: .65rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .aarvana-public-page > .aarvana-cover > .fade-up,
