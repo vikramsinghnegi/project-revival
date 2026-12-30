@@ -267,9 +267,9 @@ html[data-aarvana-motion] .aarvana-scroll-progress {
     width: 12px;
     height: 40%;
     max-height: 320px;
-    opacity: 0.8;
+    opacity: 1;
     background: repeating-linear-gradient(to bottom, var(--gold) 0 1px, transparent 1px 9px);
-    mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+    overflow: visible;
   }
   .aarvana-scroll-ruler > span {
     position: absolute;
@@ -950,7 +950,7 @@ html[data-aarvana-opening="exiting"] .aarvana-opening {
 .aarvana-development-details > p { margin:.45rem 0 .6rem; }
 
 /* Compact home rhythm, without changing other routes or the hero height. */
-.aarvana-home-content .section-y { padding-block:clamp(2.25rem,4vw,4.25rem); }
+.aarvana-home-content .section-y { padding-block:clamp(2.5rem,4.5vw,4.75rem); }
 .aarvana-home-content .aarvana-home-lifestyle { padding-bottom:clamp(1rem,2vw,1.75rem); }
 .aarvana-home-content #faq { padding-block:clamp(1.75rem,3vw,3.5rem); }
 .aarvana-home-content .aarvana-home-lifestyle > .container-site > p:last-child { margin-top:1.25rem; }
@@ -1127,3 +1127,68 @@ html:has(.aa-shell), body:has(.aa-shell) {
   overscroll-behavior: none;
 }
 .aarvana-owner-page { min-height: 100dvh; }
+
+/* Reading typography. Keep the existing serif display face and Manrope controls. */
+.aarvana-public-page, .aarvana-site-footer {
+  font-family: "Inter Tight", var(--font-sans);
+}
+.aarvana-public-page :where(p:not(.eyebrow), li, dd) {
+  line-height: 1.68;
+  letter-spacing: .008em;
+}
+.aarvana-public-page :where(button:not(.font-serif), .eyebrow) { font-family: var(--font-sans); }
+.aarvana-header-row nav[aria-label="Primary"] .eyebrow {
+  font-size: calc(.6875rem + .2px);
+  letter-spacing: .225em;
+  white-space: nowrap;
+}
+.aarvana-talk {
+  gap: .4rem;
+  font: 650 .98rem/1.35 var(--font-sans);
+  text-transform: none;
+  letter-spacing: -.015em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.aarvana-talk-window {
+  display: grid;
+  position: relative;
+  overflow: hidden;
+}
+.aarvana-talk-window span:last-child { position: absolute; top: 100%; left: 0; }
+.aarvana-talk svg { flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .aarvana-talk-window span, .aarvana-talk svg {
+    transition: transform .46s cubic-bezier(.22,1,.36,1);
+  }
+  .aarvana-talk:is(:hover,:focus-visible) .aarvana-talk-window span {
+    transform: translateY(-100%);
+  }
+  .aarvana-talk:is(:hover,:focus-visible) svg { transform: translate(3px,-3px); }
+  .aarvana-talk:is(:hover,:focus-visible) {
+    background: var(--gold);
+    color: var(--forest-deep);
+  }
+}
+.aarvana-scroll-readout {
+  position: absolute;
+  top: calc(var(--aarvana-progress, 0) * 100%);
+  right: 23px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .36rem .68rem;
+  color: #fffdf6;
+  background: rgb(9 35 28 / 88%);
+  border: 1px solid rgb(224 197 136 / 32%);
+  border-radius: .4rem;
+  font: 600 .77rem/1.35 var(--font-sans);
+  white-space: nowrap;
+}
+.aarvana-scroll-readout span:first-child {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aarvana-scroll-readout span:last-child { color: #f1d79e; font-variant-numeric: tabular-nums; }

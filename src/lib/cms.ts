@@ -221,7 +221,7 @@ export const initialCms = {
     imageDisclosureText: "",
     imageDisclosures: {} as Record<string, ImageDisclosureOverride>,
   },
-  header: { button: "Enquire Now", url: "/contact", sticky: true },
+  header: { button: "Let’s talk", url: "/contact", sticky: true },
   footer: {
     description: SITE.tagline,
     disclaimer: DISCLAIMER,

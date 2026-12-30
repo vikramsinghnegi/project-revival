@@ -24,10 +24,26 @@ export function discreteWheelDistance(mode: number, delta: number) {
     : 0;
 }
 
+export function sectionName(section: HTMLElement, page: string) {
+  if (section.tagName === "FOOTER") return "Footer";
+  if (section.matches(".aarvana-home-hero, .aarvana-page-hero")) return page;
+  const names: Record<string, string> = {
+    about: "About Aarvana", projects: "Projects", "upcoming-projects": "Upcoming Projects",
+    "art-of-living": "Art of Living", enquire: "Enquiry", visit: "Site Visit",
+    questions: "Before You Visit", connectivity: "Connectivity", location: "Connectivity",
+  };
+  const title = section.dataset["scrollLabel"] || names[section.id] ||
+    section.querySelector(".eyebrow, .living-kicker")?.textContent?.trim() ||
+    section.querySelector("h2, h1, h3")?.textContent?.trim() || page;
+  return title.replace(/\s+/g, " ");
+}
+
 /** Public-only effects. No data fetching or hidden native cursor. */
 export function PublicMotion({ pathname }: { pathname: string }) {
   const progress = useRef<HTMLDivElement>(null);
   const ruler = useRef<HTMLDivElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
+  const percent = useRef<HTMLSpanElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -45,6 +61,11 @@ export function PublicMotion({ pathname }: { pathname: string }) {
     let smooth: Lenis | null = null;
     let disposed = false;
 
+    const page = (pathname.split("/").filter(Boolean).pop() || "Home")
+      .replace(/-/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase());
+    const main = document.querySelector(".aarvana-public-page");
+    let sections: HTMLElement[] = [];
+    let dirty = true;
     const updateProgress = () => {
       progressFrame = 0;
       const scroll = document.scrollingElement ?? html;
@@ -53,6 +74,26 @@ export function PublicMotion({ pathname }: { pathname: string }) {
         scroll.scrollHeight,
         scroll.clientHeight,
       );
+      if (desktop.matches && !reduced.matches && window.innerWidth >= 1280 && label.current && percent.current) {
+        if (dirty) {
+          sections = Array.from(document.querySelectorAll<HTMLElement>(
+            ".aarvana-public-page section, .aarvana-public-page [data-scroll-label], .aarvana-site-footer",
+          )).filter(el => !el.closest("[hidden], [aria-hidden=true], [role=dialog]"));
+          dirty = false;
+        }
+        const line = scroll.clientHeight * 0.42;
+        let name = page;
+        for (const section of sections) {
+          const rect = section.getBoundingClientRect();
+          if (rect.height > 0 && rect.top <= line && rect.bottom > line) {
+            name = sectionName(section, page);
+          }
+        }
+        if (value === 1 && document.querySelector(".aarvana-site-footer")) name = "Footer";
+        const amount = Math.round(value * 100) + "%";
+        if (label.current.textContent !== name) label.current.textContent = name;
+        if (percent.current.textContent !== amount) percent.current.textContent = amount;
+      }
       progress.current?.style.setProperty("--aarvana-progress", String(value));
       ruler.current?.style.setProperty("--aarvana-progress", String(value));
     };
@@ -168,6 +209,9 @@ export function PublicMotion({ pathname }: { pathname: string }) {
         ? null
         : new ResizeObserver(queueProgress);
     resize?.observe(document.body);
+    const changes = typeof MutationObserver === "undefined" ? null :
+      new MutationObserver(() => { dirty = true; queueProgress(); });
+    if (main) changes?.observe(main, { childList: true, subtree: true, characterData: true });
     window.addEventListener("scroll", queueProgress, { passive: true });
     window.addEventListener("resize", queueProgress, { passive: true });
     window.addEventListener("pointermove", move, { passive: true });
@@ -184,6 +228,7 @@ export function PublicMotion({ pathname }: { pathname: string }) {
       html.removeAttribute("data-aarvana-motion");
       hideCursor();
       if (progressFrame) window.cancelAnimationFrame(progressFrame);
+      changes?.disconnect();
       resize?.disconnect();
       window.removeEventListener("scroll", queueProgress);
       window.removeEventListener("resize", queueProgress);
@@ -206,6 +251,10 @@ export function PublicMotion({ pathname }: { pathname: string }) {
       />
       <div ref={ruler} className="aarvana-scroll-ruler">
         <span />
+        <div className="aarvana-scroll-readout">
+          <span ref={label} />
+          <span ref={percent} />
+        </div>
       </div>
       <div ref={cursor} className="aarvana-cursor" data-testid="motion-cursor">
         <span />

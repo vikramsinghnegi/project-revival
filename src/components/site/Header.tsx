@@ -27,6 +27,27 @@ import { btn } from "./styles";
 import { ProgressiveImage } from "./ProgressiveImage";
 import { BrandLogo, logoHeight } from "./BrandLogo";
 
+export function contactLast<T extends { url: string }>(items: T[]) {
+  const isContact = (item: T) => /^\/contact\/?(?:[?#]|$)/i.test(item.url);
+  return [...items.filter(item => !isContact(item)), ...items.filter(isContact)];
+}
+
+export function TalkLabel({ label }: { label: string }) {
+  const text = !label?.trim() || /^enquir(?:e|y)(?: now)?$/i.test(label.trim()) ? "Let’s talk" : label;
+  return (
+    <>
+      <span className="aarvana-talk-window">
+        <span>{text}</span>
+        <span aria-hidden="true">{text}</span>
+      </span>
+      {/* Remix Icon · arrow-right-up-line, Remix Design */}
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M16.0037 9.41421L7.39712 18.0208L5.98291 16.6066L14.5895 8H7.00373V6H18.0037V17H16.0037V9.41421Z" />
+      </svg>
+    </>
+  );
+}
+
 const navLink =
   "eyebrow relative py-2 text-foreground/80 transition-colors hover:text-primary after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 data-[status=active]:text-primary data-[status=active]:after:scale-x-100";
 
@@ -80,7 +101,7 @@ export function Header() {
   const picture = usePhoto()(IMAGES.villasSunrise);
   const upcoming = useProjects().filter((p) => cms.projects[p.slug]?.menu !== false);
   const regional = getRegionalSettings(cms.homeBlocks);
-  const links = [
+  const links = contactLast([
     ...cms.navigation,
     ...(regional.navigation &&
     visibleDevelopments(regional).length &&
@@ -96,7 +117,7 @@ export function Header() {
     ...cms.pages
       .filter((p) => !isJournal(p) && p.published && p.navigation)
       .map((p) => ({ label: p.title, url: "/pages/" + p.slug, enabled: true })),
-  ].filter((l) => l.enabled);
+  ].filter((l) => l.enabled));
   const [dropdown, setDropdown] = useState(false);
   const desktopFits = links.length <= 6 && links.reduce((sum, l) => sum + l.label.length, 0) <= 72;
 
@@ -174,9 +195,9 @@ export function Header() {
         <div className="flex shrink-0 items-center gap-3">
           <a
             href={safeLink(cms.header.url) || "/contact"}
-            className={`${btn.primary} px-5 py-3 max-lg:hidden`}
+            className={`${btn.primary} aarvana-talk px-5 py-3 max-lg:hidden`}
           >
-            {cms.header.button}
+            <TalkLabel label={cms.header.button} />
           </a>
 
           <Sheet open={open} onOpenChange={setOpen}>
@@ -288,9 +309,9 @@ export function Header() {
                   <a
                     href={safeLink(cms.header.url) || "/contact"}
                     onClick={close}
-                    className={`${btn.primary} mt-7 w-full`}
+                    className={`${btn.primary} aarvana-talk mt-7 w-full`}
                   >
-                    {cms.header.button || "Schedule a Site Visit"}
+                    <TalkLabel label={cms.header.button} />
                   </a>
                   <div className="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-xs text-muted-foreground">
                     {cms.social

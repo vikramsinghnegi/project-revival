@@ -7,7 +7,7 @@
   height: 100dvh;
   grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
-  font-family: Manrope, Arial, sans-serif;
+  font-family: "Inter Tight", Manrope, Arial, sans-serif;
 }
 .aa-shell.aa-collapsed {
   grid-template-columns: 72px minmax(0, 1fr);
