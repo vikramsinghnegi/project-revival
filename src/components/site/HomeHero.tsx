@@ -37,7 +37,7 @@ export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
   const badge =
     "absolute right-3 top-3 max-w-[85%] text-right bg-forest-deep/70 sm:right-4 sm:top-4 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground backdrop-blur-sm";
   return (
-    <section className="aarvana-home-hero relative isolate flex min-h-[max(32rem,calc(100svh-5rem))] items-end overflow-hidden bg-forest-deep lg:min-h-[max(36rem,calc(100svh-5rem))]">
+    <section className="aarvana-home-hero relative isolate flex items-center overflow-hidden bg-forest-deep">
       <picture className="absolute inset-0 -z-30 block h-full w-full">
         {mobileImage && <source media="(max-width: 767px)" srcSet={mobileImage} />}
         <img
@@ -79,7 +79,7 @@ export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
           style={{ opacity: Math.min(1, c.overlay) }}
         />
       )}
-      <div className="container-site min-w-0 pt-20 pb-10 sm:pb-16 lg:pb-[clamp(6rem,14vh,9rem)]">
+      <div className="container-site min-w-0">
         <div className="fade-up aarvana-hero-copy min-w-0 max-w-4xl">
           <p className="eyebrow flex items-center gap-4 text-gold">
             <span className="gold-rule w-10" aria-hidden="true" />

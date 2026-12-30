@@ -66,6 +66,7 @@ export function PublicMotion({ pathname }: { pathname: string }) {
     const main = document.querySelector(".aarvana-public-page");
     let sections: HTMLElement[] = [];
     let dirty = true;
+    let last = "";
     const updateProgress = () => {
       progressFrame = 0;
       const scroll = document.scrollingElement ?? html;
@@ -83,6 +84,7 @@ export function PublicMotion({ pathname }: { pathname: string }) {
         }
         const line = scroll.clientHeight * 0.42;
         let name = page;
+        // Read geometry before changing the label or writing progress styles.
         for (const section of sections) {
           const rect = section.getBoundingClientRect();
           if (rect.height > 0 && rect.top <= line && rect.bottom > line) {
@@ -94,6 +96,9 @@ export function PublicMotion({ pathname }: { pathname: string }) {
         if (label.current.textContent !== name) label.current.textContent = name;
         if (percent.current.textContent !== amount) percent.current.textContent = amount;
       }
+      const current = String(value);
+      if (current === last) return;
+      last = current;
       progress.current?.style.setProperty("--aarvana-progress", String(value));
       ruler.current?.style.setProperty("--aarvana-progress", String(value));
     };
@@ -169,7 +174,7 @@ export function PublicMotion({ pathname }: { pathname: string }) {
         autoRaf: true,
         anchors: true,
         allowNestedScroll: true,
-        lerp: 0.09,
+        lerp: 0.13,
         wheelMultiplier: 1,
         prevent: (node) => Boolean(node.closest(nativeScroll)),
         virtualScroll: ({ event }) =>
@@ -198,7 +203,7 @@ export function PublicMotion({ pathname }: { pathname: string }) {
       if (reduced.matches || !desktop.matches) {
         hideCursor();
         stopSmooth();
-      } else void startSmooth();
+      } else void startSmooth().catch(() => { /* Native scrolling remains available. */ });
       queueProgress();
     };
 

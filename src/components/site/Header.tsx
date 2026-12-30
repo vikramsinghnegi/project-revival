@@ -1,3 +1,4 @@
+import { SiteNavLink } from "./SiteNavLink";
 import { isJournal } from "@/lib/journal";
 import { getRegionalSettings, regionalPageSlug, visibleDevelopments } from "@/lib/home-growth";
 import { useCms, usePhoto } from "@/hooks/use-cms";
@@ -33,14 +34,14 @@ export function contactLast<T extends { url: string }>(items: T[]) {
 }
 
 export function TalkLabel({ label }: { label: string }) {
-  const text = !label?.trim() || /^enquir(?:e|y)(?: now)?$/i.test(label.trim()) ? "Let’s talk" : label;
+  const text = !label?.trim() || /^(?:let[’'‘]?s talk|enquir(?:e|y)(?: now)?)$/i.test(label.trim()) ? "Enquire Now" : label;
   return (
     <>
       <span className="aarvana-talk-window">
         <span>{text}</span>
         <span aria-hidden="true">{text}</span>
       </span>
-      {/* Remix Icon · arrow-right-up-line, Remix Design */}
+      {/* Compact header action */}
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
         <path d="M16.0037 9.41421L7.39712 18.0208L5.98291 16.6066L14.5895 8H7.00373V6H18.0037V17H16.0037V9.41421Z" />
       </svg>
@@ -101,15 +102,17 @@ export function Header() {
   const picture = usePhoto()(IMAGES.villasSunrise);
   const upcoming = useProjects().filter((p) => cms.projects[p.slug]?.menu !== false);
   const regional = getRegionalSettings(cms.homeBlocks);
+  const regionalPath = "/pages/" + regionalPageSlug(cms.pages);
+  const hasRegional = visibleDevelopments(regional).length > 0;
   const links = contactLast([
-    ...cms.navigation,
+    ...cms.navigation.filter(l => l.url !== regionalPath || hasRegional),
     ...(regional.navigation &&
-    visibleDevelopments(regional).length &&
-    !cms.navigation.some((l) => l.url === "/pages/" + regionalPageSlug(cms.pages))
+    hasRegional &&
+    !cms.navigation.some((l) => l.enabled && l.url === regionalPath)
       ? [
           {
             label: "Growth & Connectivity",
-            url: "/pages/" + regionalPageSlug(cms.pages),
+            url: regionalPath,
             enabled: true,
           },
         ]
@@ -180,25 +183,25 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : safeLink(l.url) ? (
-              <a
+              <SiteNavLink
                 key={i}
                 href={safeLink(l.url)}
                 className={navLink}
                 aria-current={safeLink(l.url) === pathname ? "page" : undefined}
               >
                 {l.label}
-              </a>
+              </SiteNavLink>
             ) : null,
           )}
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
-          <a
+          <SiteNavLink
             href={safeLink(cms.header.url) || "/contact"}
             className={`${btn.primary} aarvana-talk px-5 py-3 max-lg:hidden`}
           >
             <TalkLabel label={cms.header.button} />
-          </a>
+          </SiteNavLink>
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
@@ -293,7 +296,7 @@ export function Header() {
                           </div>
                         </details>
                       ) : safeLink(l.url) ? (
-                        <a
+                        <SiteNavLink
                           key={i}
                           href={safeLink(l.url)}
                           onClick={close}
@@ -302,17 +305,17 @@ export function Header() {
                         >
                           {l.label}
                           {mobileArrow}
-                        </a>
+                        </SiteNavLink>
                       ) : null,
                     )}
                   </nav>
-                  <a
+                  <SiteNavLink
                     href={safeLink(cms.header.url) || "/contact"}
                     onClick={close}
                     className={`${btn.primary} aarvana-talk mt-7 w-full`}
                   >
                     <TalkLabel label={cms.header.button} />
-                  </a>
+                  </SiteNavLink>
                   <div className="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-xs text-muted-foreground">
                     {cms.social
                       .filter((l) => l.enabled && safeLink(l.url))

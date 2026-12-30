@@ -19,10 +19,10 @@ it("places Contact after CMS pages without changing the stored menu", () => {
 it("rolls one accessible CTA and preserves custom titles", () => {
   const { rerender } = render(
     <a href="/contact">
-      <TalkLabel label="Enquire Now" />
+      <TalkLabel label="Let’s talk" />
     </a>,
   );
-  expect(screen.getByRole("link", { name: "Let’s talk" })).toHaveAttribute("href", "/contact");
+  expect(screen.getByRole("link", { name: "Enquire Now" })).toHaveAttribute("href", "/contact");
   rerender(
     <a href="/contact">
       <TalkLabel label="Book a tour" />

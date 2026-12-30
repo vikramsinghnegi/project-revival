@@ -33,7 +33,7 @@ export function legalParagraphs(text: string) {
 export function LegalDocument({ page }: { page: Page }) {
   return (
     <>
-      <section className="bg-primary px-5 py-14 text-center text-primary-foreground sm:py-20">
+      <section className="aarvana-cover bg-primary px-5 text-center text-primary-foreground">
         <div className="mx-auto w-full max-w-4xl">
           <h1 className="break-words text-4xl text-primary-foreground sm:text-5xl lg:text-6xl">
             {page.title}

@@ -96,6 +96,8 @@ import { BrandLogo, logoHeight } from "@/components/site/BrandLogo";
 import { db, ensure, readAdminCms, saveCms, uploadMedia, registerMedia } from "@/lib/cms-admin";
 import { cmsQuery } from "@/lib/cms.functions";
 import { socialUrl, socialPlatforms } from "@/lib/footer-contact";
+import { galleryCover, coverKeys, positions, resetCover } from "@/lib/gallery-cover";
+import { GalleryBackground } from "@/components/site/GalleryBackground";
 import { MediaImageField, usePendingMediaUpload } from "./MediaImageField";
 import "./cms-admin.css";
 
@@ -1800,9 +1802,51 @@ function HeroEditor({ source, refresh }: { source: Cms; refresh: () => Promise<u
     </Panel>
   );
 }
-function PhotosEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
+export function PhotosEditor({ source, refresh, gallery = false }: { source: Cms; refresh: () => Promise<unknown>; gallery?: boolean }) {
   const e = useEditor("photos", source, refresh);
-  return (
+  const [preview, setPreview] = useState<"desktop" | "mobile">("desktop");
+  const cover = galleryCover(e.value);
+  const update = (key: string, val: string) => e.setValue(old => ({...old, [key]:val}));
+  return (<>
+    {gallery && <Panel title="Hero Background"
+      desc="Gallery cover only. Save and publish together with Website photos, including any pending photo drafts.">
+      <div className="aa-grid">
+        {(["desktop","mobile"] as const).map(device => (
+          <MediaImageField key={device} label={device === "desktop" ? "Desktop background image" : "Mobile background image"}
+            value={e.value[coverKeys[device]] || ""} media={source.media} folder="Gallery cover"
+            onChange={url => update(coverKeys[device],url)} />
+        ))}
+        <label className="aa-field">Image position
+          <select value={cover.position} onChange={event => update(coverKeys.position,event.target.value)}>
+            {positions.map(p => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </label>
+        <label className="aa-field">Background darkness ({cover.shade}%)
+          <input type="range" min="0" max="90" step="5" value={cover.shade}
+            onChange={event => update(coverKeys.shade,event.target.value)} />
+        </label>
+      </div>
+      <p className="aa-muted">One image works on both screens. Clear both for the original green cover.</p>
+      <div className="aa-actions">
+        <Button onClick={() => setPreview(preview === "desktop" ? "mobile" : "desktop")}>
+          {preview === "desktop" ? "Preview mobile" : "Preview desktop"}
+        </Button>
+        <Button onClick={() => e.setValue(resetCover)}>Restore green background</Button>
+      </div>
+      <div className="relative isolate overflow-hidden rounded-xl bg-primary" style={{
+        maxWidth:preview === "mobile" ? 320 : "100%", margin:"1rem auto", minHeight:180,
+        aspectRatio:preview === "mobile" ? "4/3" : "4/1", display:"grid", alignItems:"center"
+      }}>
+        <GalleryBackground photos={e.value} preview={preview}/>
+        <div className="relative px-6 text-white">
+          <span className="eyebrow text-gold">{source.copy["gallery.0"] || "Gallery"}</span>
+          <div className="mt-3 font-serif text-3xl">{source.copy["gallery.1"] || "A closer look at"}{" "}
+            <em className="text-gold">{source.copy["gallery.2"] || "Dharkot Ridge."}</em>
+          </div>
+        </div>
+      </div>
+      <Actions {...e}/>
+    </Panel>}
     <Panel
       title="Existing website photographs"
       desc="Replace an existing concept visual wherever it is used, while preserving the layout."
@@ -1846,6 +1890,7 @@ function PhotosEditor({ source, refresh }: { source: Cms; refresh: () => Promise
       </div>
       <Actions {...e} />
     </Panel>
+    </>
   );
 }
 function GalleryEditor({ source, refresh }: { source: Cms; refresh: () => Promise<unknown> }) {
@@ -2900,7 +2945,7 @@ export function CmsDashboard({
               )}
               {tab === "Gallery" && (
                 <>
-                  <PhotosEditor source={source} refresh={refresh} />
+                  <PhotosEditor gallery source={source} refresh={refresh} />
                   <GalleryEditor source={source} refresh={refresh} />
                   <CopyEditor source={source} refresh={refresh} page="gallery" />
                 </>

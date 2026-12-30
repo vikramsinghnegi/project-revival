@@ -1,3 +1,4 @@
+import { SiteNavLink } from "./SiteNavLink";
 import { isJournal, journalSettings } from "@/lib/journal";
 import { useCms } from "@/hooks/use-cms";
 import { safeImage, safeLink } from "@/lib/cms";
@@ -91,9 +92,9 @@ export function Footer() {
               .filter((l) => l.enabled && safeLink(l.url))
               .map((l, i) => (
                 <li key={i}>
-                  <a href={safeLink(l.url)} className={link}>
+                  <SiteNavLink href={safeLink(l.url)} className={link}>
                     {l.label}
-                  </a>
+                  </SiteNavLink>
                 </li>
               ))}
             {journalSettings(cms.pages).footer !== false &&
@@ -101,9 +102,9 @@ export function Footer() {
                 (l) => l.enabled && (l.url === "/blog" || l.url === "/blog/"),
               ) && (
                 <li>
-                  <a href="/blog" className={link}>
+                  <SiteNavLink href="/blog" className={link}>
                     Journal
-                  </a>
+                  </SiteNavLink>
                 </li>
               )}
           </ul>
@@ -256,9 +257,9 @@ export function Footer() {
                     ].includes(p.slug),
                 )
                 .map((p) => (
-                  <a key={p.slug} href={"/pages/" + p.slug}>
+                  <SiteNavLink key={p.slug} href={"/pages/" + p.slug}>
                     {p.title}
-                  </a>
+                  </SiteNavLink>
                 ))}
             </div>
           </div>

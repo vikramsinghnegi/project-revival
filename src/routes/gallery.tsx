@@ -1,3 +1,4 @@
+import { GalleryBackground } from "@/components/site/GalleryBackground";
 import { imageUrl } from "@/lib/image-url";
 import { useCms, usePhoto } from "@/hooks/use-cms";
 import { CmsText } from "@/components/site/CmsText";
@@ -48,8 +49,9 @@ function Gallery() {
 
   return (
     <>
-      <section className="bg-primary">
-        <div className="container-site fade-up pb-14 pt-20 md:pb-20 md:pt-28">
+      <section className="aarvana-cover relative isolate overflow-hidden bg-primary">
+        <GalleryBackground photos={cms.photos} />
+        <div className="container-site relative fade-up">
           <Eyebrow light>
             <CmsText id="gallery.0" fallback={"Gallery"} />
           </Eyebrow>

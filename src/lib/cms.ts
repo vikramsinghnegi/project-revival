@@ -1,3 +1,4 @@
+import { coverKeys } from "./gallery-cover";
 import type { JournalMetadata } from "./journal";
 import { workspaceImages, type ProjectWorkspace } from "./project-workspace";
 import type { ImageDisclosureOverride } from "./image-disclosure";
@@ -212,7 +213,7 @@ export const initialCms = {
     footerLogoHeight: 144,
     headerLogoHeight: 48,
     footerLogoIvory: false,
-    headerFullLogo: false,
+    headerFullLogo: true,
     primary: "",
     background: "",
     gold: "",
@@ -221,7 +222,7 @@ export const initialCms = {
     imageDisclosureText: "",
     imageDisclosures: {} as Record<string, ImageDisclosureOverride>,
   },
-  header: { button: "Let’s talk", url: "/contact", sticky: true },
+  header: { button: "Enquire Now", url: "/contact", sticky: true },
   footer: {
     description: SITE.tagline,
     disclaimer: DISCLAIMER,
@@ -289,7 +290,7 @@ export function invalidCmsImages<K extends keyof Cms>(key: K, data: Cms[K]): boo
       break;
     }
     case "photos":
-      urls = Object.values(value);
+      urls = Object.entries(value).filter(([key]) => key !== coverKeys.position && key !== coverKeys.shade).map(([, url]) => url);
       break;
     case "homeBlocks":
       urls = (value as Block[]).flatMap((b) => [

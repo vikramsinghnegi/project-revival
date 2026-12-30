@@ -30,8 +30,8 @@ function Privacy() {
   const cms = useCms();
   return (
     <>
-      <section className="bg-primary">
-        <div className="container-site fade-up pb-14 pt-20 md:pb-20 md:pt-28">
+      <section className="aarvana-cover bg-primary">
+        <div className="container-site fade-up">
           <Eyebrow light>
             <CmsText id="privacy.0" fallback={"Legal"} />
           </Eyebrow>

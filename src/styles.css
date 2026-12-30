@@ -665,10 +665,10 @@ html[data-aarvana-opening="exiting"] .aarvana-opening {
   outline-offset: 4px;
 }
 .aarvana-page-hero {
-  min-height: clamp(22rem, 60svh, 44rem);
+  align-items: center;
 }
 .aarvana-page-hero-content {
-  padding-block: clamp(5rem, 12svh, 8rem) clamp(2.5rem, 7svh, 5rem);
+  padding-block: 0;
 }
 .aarvana-page-hero-title {
   font-size: clamp(2.45rem, 6vw, 5rem);
@@ -1143,8 +1143,10 @@ html:has(.aa-shell), body:has(.aa-shell) {
   white-space: nowrap;
 }
 .aarvana-talk {
-  gap: .4rem;
-  font: 650 .98rem/1.35 var(--font-sans);
+  gap: .35rem;
+  padding: .75rem 1.35rem;
+  min-height: 44px;
+  font: 650 .875rem/1.35 var(--font-sans);
   text-transform: none;
   letter-spacing: -.015em;
   white-space: nowrap;
@@ -1156,7 +1158,7 @@ html:has(.aa-shell), body:has(.aa-shell) {
   overflow: hidden;
 }
 .aarvana-talk-window span:last-child { position: absolute; top: 100%; left: 0; }
-.aarvana-talk svg { flex: none; }
+.aarvana-talk svg { flex: none; width: 18px; height: 18px; }
 @media (prefers-reduced-motion: no-preference) {
   .aarvana-talk-window span, .aarvana-talk svg {
     transition: transform .46s cubic-bezier(.22,1,.36,1);
@@ -1192,3 +1194,54 @@ html:has(.aa-shell), body:has(.aa-shell) {
   text-overflow: ellipsis;
 }
 .aarvana-scroll-readout span:last-child { color: #f1d79e; font-variant-numeric: tabular-nums; }
+
+/* Shared cover baseline. Long CMS text, increased font size and stacked actions may expand it. */
+.aarvana-public-page {
+  --cover-height: 21.5rem;
+  --cover-gutter: 2.25rem;
+}
+@media (min-width: 1024px) {
+  .aarvana-public-page { --cover-height: 22.5rem; }
+}
+.aarvana-public-page :is(.aarvana-cover,.aarvana-page-hero,.aarvana-home-hero,.aa-journal-cover,.aa-journal-article-header) {
+  box-sizing: border-box;
+  min-height: var(--cover-height);
+  padding-block: var(--cover-gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.aarvana-public-page :is(.aarvana-page-hero,.aarvana-home-hero) > .container-site {
+  width: 100%;
+}
+.aarvana-public-page :is(.aarvana-page-hero-content,.aarvana-hero-copy) > h1 {
+  font-size: clamp(2.25rem,4.25vw,3.65rem);
+  line-height: 1.02;
+  margin-top: .8rem;
+  max-width: 70rem;
+}
+.aarvana-public-page :is(.aarvana-page-hero-content,.aarvana-hero-copy) > p:not(.eyebrow) {
+  margin-top: .65rem;
+  line-height: 1.45;
+  max-width: 55rem;
+}
+.aarvana-public-page :is(.aarvana-page-hero-content,.aarvana-hero-copy) > div {
+  margin-top: 1rem;
+}
+.aarvana-public-page :is(.aarvana-page-hero-content,.aarvana-hero-copy) > div > a {
+  padding-block: .8rem;
+}
+.aarvana-public-page .aarvana-region.aarvana-region-page { padding-top: 0; }
+.aarvana-public-page .aarvana-region-page-heading { margin-bottom: 0; }
+.aarvana-public-page .aarvana-region-page-heading .eyebrow { justify-content: center; }
+.aarvana-public-page .aa-journal-cover > p:last-child { margin-block: 0; }
+@media (max-width: 767px) {
+  .aarvana-public-page { --cover-gutter: 2.75rem; }
+  .aarvana-public-page :is(.aarvana-page-hero-content,.aarvana-hero-copy) > div { gap: .65rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aarvana-public-page > .aarvana-cover > .fade-up,
+  .aarvana-public-page .aarvana-page-hero-content {
+    animation-duration: .45s;
+  }
+}
