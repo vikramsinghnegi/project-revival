@@ -71,7 +71,21 @@ function About() {
     ...upcoming.map((p) => ({ key: p.slug, name: p.name, location: p.location, slug: p.slug })),
   ];
   return (
-    <>
+    <div className="aarvana-about-motion">
+      <style>{`
+        @media (prefers-reduced-motion: no-preference) {
+          .aarvana-about-motion .aarvana-page-hero-content > * {
+            animation: about-enter 900ms cubic-bezier(.2,.7,.2,1) both;
+          }
+          .aarvana-about-motion .aarvana-page-hero-content > :nth-child(2) { animation-delay: 140ms; }
+          .aarvana-about-motion .aarvana-page-hero-content > :nth-child(3) { animation-delay: 280ms; }
+          .aarvana-about-motion .about-pillar { transition: transform 350ms ease, border-color 350ms ease, background-color 350ms ease, opacity 650ms ease; }
+          .aarvana-about-motion .about-pillar:hover { transform: translateY(-5px); border-color: currentColor; background-color: rgb(255 255 255 / .04); }
+          .aarvana-about-motion .about-project-link { transition: padding-inline-start 300ms ease; }
+          .aarvana-about-motion .about-project-link:hover, .aarvana-about-motion .about-project-link:focus-visible { padding-inline-start: 8px; }
+          @keyframes about-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+        }
+      `}</style>
       <PageHero
         eyebrow="About Aarvana"
         title="Rooted in Nature. Inspired by Possibilities."
@@ -103,6 +117,12 @@ function About() {
                   "Our projects sit in the hills around Dehradun, Uttarakhand, where forest, terraced gardens and mountain light set the pace of the day."
                 }
               />
+            </p>
+            <p className="mt-5 text-muted-foreground">
+              Rooted in Dehradun and built for tomorrow, Aarvana Estates brings a nature-inspired
+              perspective to hillside living. Its proposed Dharkot Ridge community illustrates this
+              approach through terraced planning, garden spaces and pedestrian connections that
+              bring everyday life closer to the surrounding landscape.
             </p>
           </Reveal>
           <Reveal delay={120} className="aarvana-about-art">
@@ -142,7 +162,7 @@ function About() {
               <Reveal
                 key={p.title}
                 delay={i * 100}
-                className="rounded-xl border border-primary-foreground/20 p-6 md:p-8"
+                className="about-pillar rounded-xl border border-primary-foreground/20 p-6 md:p-8"
               >
                 <h3 className="text-3xl text-primary-foreground">{p.title}</h3>
                 <p className="mt-4 text-sm leading-relaxed text-primary-foreground/75">{p.text}</p>
@@ -164,6 +184,14 @@ function About() {
             <h2 className="mt-7 text-4xl sm:text-5xl">
               <CmsText id="about.9" fallback={"Addresses in the Dehradun hills."} />
             </h2>
+            {cms.dharkot.visible && (
+              <p className="mt-6 text-muted-foreground">
+                At Dharkot Ridge, the concept proposes twelve 200-gaj plots across two terraces,
+                with land-only or three-bedroom villa options. The villa concept includes private
+                plunge pools and gardens, alongside shared walking paths and a landscaped lawn.
+                Plans and specifications remain subject to confirmation, surveys and approvals.
+              </p>
+            )}
             <ul className="mt-10 border-t border-border">
               {projects.map((p) => {
                 const inner = (
@@ -179,7 +207,7 @@ function About() {
                   </>
                 );
                 const cls =
-                  "group flex items-center justify-between gap-6 border-b border-border py-6";
+                  "about-project-link group flex items-center justify-between gap-6 border-b border-border py-6";
                 return (
                   <li key={p.key}>
                     {p.slug ? (
@@ -239,6 +267,6 @@ function About() {
           </Reveal>
         </div>
       </section>
-    </>
+    </div>
   );
 }
