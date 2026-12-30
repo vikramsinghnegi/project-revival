@@ -1,4 +1,5 @@
 import { imageSrcSet } from "@/lib/image-url";
+import { dharkotMedia } from "@/lib/dharkot-media";
 import { safeImage } from "@/lib/cms";
 import { cmsQuery } from "@/lib/cms.functions";
 import { useCms, useCopy, usePhoto } from "@/hooks/use-cms";
@@ -152,8 +153,12 @@ const checklist = [
 function DharkotRidge() {
   const cms = useCms();
   const copy = useCopy();
-  const mapImage = usePhoto()(CONNECTIVITY_MAP);
+  const resolveImage = usePhoto();
   const workspace = cms.projects["dharkot-ridge"]?.workspace;
+  const media = dharkotMedia(workspace?.values);
+  const mapImage = media.map(resolveImage(CONNECTIVITY_MAP));
+  const entrance = media.entrance(resolveImage(IMAGES.entranceRoad));
+  const showImages = mapImage.visible || entrance.visible;
   const cover = safeImage(workspace?.values?.["cover"]);
   const order = [...cms.dharkotOrder];
   if (!order.includes("workspace")) {
@@ -167,6 +172,7 @@ function DharkotRidge() {
       {orderedSections(order, cms.dharkotHidden, {
         hero: (
           <PageHero
+            background={media}
             eyebrow={
               workspace?.values["heroLocation"] ||
               "Dharkot, Dehradun, Uttarakhand • By Aarvana Estates LLP"
@@ -403,7 +409,7 @@ function DharkotRidge() {
         location: (
           <section id="location" className="section-y scroll-mt-20">
             <div className="container-site">
-              <div className="grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
+              <div className={showImages ? "grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20" : "mx-auto max-w-3xl"}>
                 <Reveal>
                   <Eyebrow>
                     <CmsText
@@ -452,8 +458,8 @@ function DharkotRidge() {
                     />
                   </Disclaimer>
                 </Reveal>
-                <Reveal delay={120} className="space-y-5">
-                  <figure className="relative overflow-hidden bg-primary">
+                {showImages && <Reveal delay={120} className="space-y-5">
+                  {mapImage.visible && <figure className="relative overflow-hidden bg-primary">
                     <img
                       src={mapImage.src}
                       srcSet={imageSrcSet(mapImage.src, mapImage.srcSm, 1920)}
@@ -464,12 +470,17 @@ function DharkotRidge() {
                       loading="lazy"
                       className="h-auto w-full"
                     />
-                  </figure>
-                  <figure className="relative overflow-hidden">
-                    <Photo image={IMAGES.entranceRoad} label={false} className="aspect-[16/9]" />
                     <ArtistLabel imageSrc={mapImage.src} />
-                  </figure>
-                </Reveal>
+                  </figure>}
+                  {entrance.visible && (
+                    <figure className="relative overflow-hidden">
+                      <img src={entrance.src} srcSet={imageSrcSet(entrance.src, entrance.srcSm)}
+                        alt={entrance.alt} loading="lazy" sizes="(min-width: 1024px) 55vw, 100vw"
+                        className="aspect-video w-full object-cover" />
+                      <ArtistLabel imageSrc={entrance.src} />
+                    </figure>
+                  )}
+                </Reveal>}
               </div>
             </div>
           </section>
@@ -508,7 +519,7 @@ function DharkotRidge() {
         ),
         questions: (
           <section id="questions" className="section-y scroll-mt-20">
-            <div className="container-site grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
+            <div className="container-site grid gap-10 md:gap-14">
               <Reveal>
                 <Eyebrow>
                   <CmsText id="projects.dharkot-ridge.27" fallback={"Before you visit"} />
@@ -516,11 +527,11 @@ function DharkotRidge() {
                 <h2 className="mt-7 text-4xl sm:text-5xl lg:text-6xl">
                   <CmsText id="projects.dharkot-ridge.28" fallback={"A few things to know."} />
                 </h2>
-                <ul className="mt-10 space-y-6">
+                <ul className="mt-10 grid gap-6 md:grid-cols-3">
                   {visitNotes.map((n) => (
                     <li
                       key={copy("dharkot.note." + n.title, n.title)}
-                      className="border-l border-gold pl-5"
+                      className="border-l border-gold pl-5 md:border-l-0 md:border-t md:pl-0 md:pt-5"
                     >
                       <p className="font-serif text-2xl text-primary">
                         {copy("dharkot.note." + n.title, n.title)}

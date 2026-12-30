@@ -35,12 +35,14 @@ export function PageHero({
   intro,
   accent,
   image,
+  background,
   children,
 }: {
   eyebrow: string;
   title: string;
   intro?: string;
   accent?: string | undefined;
+  background?: { mobile: string; position: string; shade: number };
   image?: { src: string; srcSm: string; alt: string } | undefined;
   children?: ReactNode;
 }) {
@@ -54,25 +56,43 @@ export function PageHero({
     <section className="aarvana-page-hero relative isolate flex items-end overflow-hidden bg-primary">
       {image ? (
         <>
-          <ProgressiveImage
-            src={image.src}
-            srcSet={imageSrcSet(image.src, image.srcSm)}
-            sizes="100vw"
-            alt={image.alt}
-            width={1672}
-            height={941}
-            loading="eager"
-            fetchPriority="high"
-            className="slow-zoom absolute inset-0 -z-20 h-full w-full object-cover"
-          />
+          <picture className="contents">
+            {background?.mobile && <source media="(max-width: 767px)" srcSet={background.mobile} />}
+            <ProgressiveImage
+              style={background ? { objectPosition: background.position } : undefined}
+              src={image.src}
+              srcSet={imageSrcSet(image.src, image.srcSm)}
+              sizes="100vw"
+              alt={image.alt}
+              width={1672}
+              height={941}
+              loading="eager"
+              fetchPriority="high"
+              className="slow-zoom absolute inset-0 -z-20 h-full w-full object-cover"
+            />
+          </picture>
           <div
+            style={
+              background?.shade
+                ? { backgroundColor: "rgba(0,0,0," + background.shade + ")" }
+                : undefined
+            }
             className="absolute inset-0 -z-10 bg-linear-to-t from-forest-deep via-forest-deep/45 to-forest-deep/10"
             aria-hidden="true"
           />
           <ArtistLabel
             imageSrc={image.src}
-            className="bottom-auto right-4 top-4 max-w-[85%] text-right"
+            className={cn(
+              "bottom-auto right-4 top-4 max-w-[85%] text-right",
+              background?.mobile && "hidden md:block",
+            )}
           />
+          {background?.mobile && (
+            <ArtistLabel
+              imageSrc={background.mobile}
+              className="bottom-auto right-4 top-4 max-w-[85%] text-right md:hidden"
+            />
+          )}
         </>
       ) : null}
       <div className="container-site fade-up aarvana-page-hero-content">

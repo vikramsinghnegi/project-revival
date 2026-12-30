@@ -94,15 +94,15 @@ function About() {
       />
 
       <section className="section-y">
-        <div className="container-site aarvana-about-grid">
-          <Reveal>
+        <div className="container-site grid items-center gap-8 lg:grid-cols-[5fr_6fr] lg:gap-x-20 lg:gap-y-12">
+          <Reveal className="lg:col-start-2 lg:row-start-1">
             <Eyebrow>
               <CmsText id="about.0" fallback={"Who we are"} />
             </Eyebrow>
             <h2 className="mt-7 text-4xl sm:text-5xl">
               <CmsText id="about.1" fallback={"More than owning a property."} />
             </h2>
-            <p className="mt-8 text-lg text-foreground/85">
+            <p className="mt-8 border-l-2 border-gold pl-5 font-serif text-2xl leading-snug text-primary">
               <CmsText
                 id="about.2"
                 fallback={
@@ -125,12 +125,14 @@ function About() {
               bring everyday life closer to the surrounding landscape.
             </p>
           </Reveal>
-          <Reveal delay={120} className="aarvana-about-art">
-            <Photo image={cms.photos["about-who-main"] ? { ...IMAGES.balconyDawn, src: cms.photos["about-who-main"]!, srcSm: cms.photos["about-who-main"]! } : IMAGES.balconyDawn} className="aarvana-about-main shadow-soft" />
+          <Reveal delay={120} className="lg:col-start-1 lg:row-start-1">
+            <Photo image={cms.photos["about-who-main"] ? { ...IMAGES.balconyDawn, src: cms.photos["about-who-main"]!, srcSm: cms.photos["about-who-main"]! } : IMAGES.balconyDawn} className="aspect-[5/4] rounded-t-full shadow-soft lg:aspect-[4/5]" />
+          </Reveal>
+          <Reveal delay={160} className="lg:col-span-2">
             <Photo
               image={cms.photos["about-who-small"] ? { ...IMAGES.gardenPath, src: cms.photos["about-who-small"]!, srcSm: cms.photos["about-who-small"]! } : IMAGES.gardenPath}
-              className="aarvana-about-inset shadow-soft"
-              sizes="(min-width: 640px) 260px, 45vw"
+              className="aspect-[2/1] rounded-2xl md:aspect-[4/1]"
+              sizes="100vw"
             />
           </Reveal>
         </div>

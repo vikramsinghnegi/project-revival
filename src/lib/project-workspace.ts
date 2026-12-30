@@ -247,6 +247,9 @@ export function workspaceImages(workspace?: ProjectWorkspace): unknown[] {
   if (!workspace) return [];
   return [
     workspace.values?.["cover"],
+    workspace.values?.["mobileCover"],
+    workspace.values?.["mapImage"],
+    workspace.values?.["entranceImage"],
     workspace.values?.["masterImage"],
     ...Object.values(workspace.rows ?? {}).flatMap((rows) =>
       (rows ?? []).map((row) => row.fields?.["image"]),

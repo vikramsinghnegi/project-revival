@@ -1,3 +1,4 @@
+import { CONNECTIVITY_MAP, IMAGES } from "@/lib/images";
 import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -489,15 +490,58 @@ export function ProjectWorkspaceEditor({
                   <div className="aa-wide">
                     {field("heroSummary", "Dharkot hero summary (optional)", "textarea")}
                   </div>
-                  <div className="aa-wide">
-                    <MediaImageField
-                      label="Dharkot cover image (optional)"
-                      value={w.values["cover"] ?? ""}
-                      onChange={(x) => setValue("cover", x)}
-                      media={source.media}
-                      folder={folder}
-                    />
-                  </div>
+                  {([
+                    { title: "Hero background", items: [
+                      ["cover", "Desktop cover", IMAGES.villaPool.src],
+                      ["mobileCover", "Mobile cover", w.values["cover"] || IMAGES.villaPool.src],
+                    ] },
+                    { title: "Accessibility & connectivity", items: [
+                      ["mapImage", "Connectivity map", CONNECTIVITY_MAP.src],
+                      ["entranceImage", "Entrance road photo", IMAGES.entranceRoad.src],
+                    ] },
+                  ] as const).map(({title, items}, group) => (
+                    <div key={title} className="aa-wide aa-card">
+                      <h3>{title}</h3>
+                      <p className="aa-muted">{group ? "These images only appear on the Dharkot Ridge page." : "The desktop cover is used on mobile until you choose another image."}</p>
+                      <div className="aa-grid">
+                        {items.map(([key, label, fallback]) => (
+                          <div key={key}>
+                            <MediaImageField label={label} value={w.values[key] ?? ""}
+                              onChange={(x) => setValue(key, x)} media={source.media} folder={folder} />
+                            {w.values[key] ? (
+                              <button type="button" className="aa-button" onClick={() => setValue(key, "")}>Restore default</button>
+                            ) : (
+                              <img src={source.photos[fallback] || fallback} alt={label + " fallback"} loading="lazy"
+                                style={{width:"100%", height:120, objectFit:"contain"}} />
+                            )}
+                            {group === 1 && (
+                              <>
+                                {field(key + "Alt", label + " alt text")}
+                                <label className="aa-toggle">
+                                  <input type="checkbox" checked={w.values[key + "Hidden"] !== "yes"}
+                                    onChange={(e) => setValue(key + "Hidden", e.target.checked ? "" : "yes")} />
+                                  Show {label.toLowerCase()}
+                                </label>
+                              </>
+                            )}
+                          </div>
+                        ))}
+                        {group === 0 && (
+                          <>
+                            <label className="aa-field">Image position
+                              <select value={w.values["coverPosition"] || "center"} onChange={(e) => setValue("coverPosition", e.target.value)}>
+                                {["center","left","right","top","bottom"].map(p => <option key={p} value={p}>{p}</option>)}
+                              </select>
+                            </label>
+                            <label className="aa-field">Extra darkness ({w.values["coverShade"] || 0}%)
+                              <input type="range" min="0" max="75" step="5" value={w.values["coverShade"] || "0"}
+                                onChange={(e) => setValue("coverShade", e.target.value)} />
+                            </label>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </>
               )}
             </div>

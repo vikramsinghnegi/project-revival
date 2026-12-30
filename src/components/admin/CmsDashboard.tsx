@@ -1809,17 +1809,31 @@ function PhotosEditor({ source, refresh }: { source: Cms; refresh: () => Promise
     >
       <div className="aa-grid">
         {[
-          { key: "home-about-main", label: "Homepage / About Aarvana / Main image", image: IMAGES.balconyDawn },
-          { key: "home-about-small", label: "Homepage / About Aarvana / Small image", image: IMAGES.gardenPath },
-          { key: "about-who-main", label: "About Us / Who We Are / Main image", image: IMAGES.balconyDawn },
-          { key: "about-who-small", label: "About Us / Who We Are / Small image", image: IMAGES.gardenPath },
-        ].map(({key, label, image}) => (
-          <div key={key} className="aa-card">
-            <AssetField label={label} value={e.value[key] || e.value[image.src] || image.src} media={source.media}
-              onChange={(x) => e.setValue((old) => ({ ...old, [key]: x }))} />
-            <Button onClick={() => e.setValue((old) => { const next = {...old}; delete next[key]; return next; })}>Restore shared image</Button>
+          { title: "Homepage · About Aarvana", prefix: "home-about", labels: ["Main image", "Small inset"] },
+          { title: "About Us · Who We Are", prefix: "about-who", labels: ["Portrait image", "Wide landscape"] },
+        ].map(({title, prefix, labels}) => (
+          <div key={prefix} className="aa-wide">
+            <h3>{title}</h3>
+            <p className="aa-muted">Changes here apply only to this section. Clear a photo to use the shared image.</p>
+            <div className="aa-grid">
+              {[IMAGES.balconyDawn, IMAGES.gardenPath].map((image, i) => {
+                const key = prefix + (i ? "-small" : "-main");
+                return (
+                  <div key={key} className="aa-card">
+                    <AssetField label={labels[i]!} value={e.value[key] ?? e.value[image.src] ?? image.src}
+                      media={source.media} onChange={(x) => e.setValue((old) => ({ ...old, [key]: x }))} />
+                    <Button onClick={() => e.setValue((old) => {
+                      const next = {...old};
+                      delete next[key];
+                      return next;
+                    })}>Restore shared image</Button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         ))}
+        <h3 className="aa-wide">Shared website photographs</h3>
         {Object.values(IMAGES).map((p) => (
           <AssetField
             key={p.src}
