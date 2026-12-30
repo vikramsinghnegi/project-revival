@@ -188,12 +188,12 @@ function Index() {
               </Reveal>
               <Reveal delay={120} className="aarvana-about-art">
                 <Photo
-                  image={IMAGES.balconyDawn}
+                  image={cms.photos["home-about-main"] ? { ...IMAGES.balconyDawn, src: cms.photos["home-about-main"]!, srcSm: cms.photos["home-about-main"]! } : IMAGES.balconyDawn}
                   className="aarvana-about-main shadow-soft"
                   imgClassName="object-[70%_center]"
                 />
                 <Photo
-                  image={IMAGES.gardenPath}
+                  image={cms.photos["home-about-small"] ? { ...IMAGES.gardenPath, src: cms.photos["home-about-small"]!, srcSm: cms.photos["home-about-small"]! } : IMAGES.gardenPath}
                   sizes="(min-width: 640px) 280px, 45vw"
                   className="aarvana-about-inset shadow-soft"
                 />

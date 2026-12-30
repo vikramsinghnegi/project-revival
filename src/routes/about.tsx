@@ -126,9 +126,9 @@ function About() {
             </p>
           </Reveal>
           <Reveal delay={120} className="aarvana-about-art">
-            <Photo image={IMAGES.balconyDawn} className="aarvana-about-main shadow-soft" />
+            <Photo image={cms.photos["about-who-main"] ? { ...IMAGES.balconyDawn, src: cms.photos["about-who-main"]!, srcSm: cms.photos["about-who-main"]! } : IMAGES.balconyDawn} className="aarvana-about-main shadow-soft" />
             <Photo
-              image={IMAGES.gardenPath}
+              image={cms.photos["about-who-small"] ? { ...IMAGES.gardenPath, src: cms.photos["about-who-small"]!, srcSm: cms.photos["about-who-small"]! } : IMAGES.gardenPath}
               className="aarvana-about-inset shadow-soft"
               sizes="(min-width: 640px) 260px, 45vw"
             />

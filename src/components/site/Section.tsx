@@ -61,6 +61,7 @@ export function PageHero({
             alt={image.alt}
             width={1672}
             height={941}
+            loading="eager"
             fetchPriority="high"
             className="slow-zoom absolute inset-0 -z-20 h-full w-full object-cover"
           />

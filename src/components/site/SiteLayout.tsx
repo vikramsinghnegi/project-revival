@@ -23,7 +23,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <>
       {!owner && <Header />}
       {!owner && <PublicMotion pathname={pathname} />}
-      <main id="main" className={owner ? "aarvana-owner-page" : "aarvana-public-page"}>
+      <main id="main" className={owner ? "aarvana-owner-page" : "aarvana-public-page min-h-screen"}>
         {children}
       </main>
       {!owner && (

@@ -852,7 +852,7 @@ function SectionOrder({
   const hidden = useEditor(project ? "dharkotHidden" : "homeHidden", source, refresh);
   const [drag, setDrag] = useState<number | null>(null);
   const sectionOrder = project
-    ? order.value
+    ? (order.value.includes("workspace") ? order.value : [...order.value.slice(0, Math.max(0, order.value.indexOf("visit"))), "workspace", ...order.value.slice(Math.max(0, order.value.indexOf("visit")))])
     : livingOrder(withHomeGrowthOrder(withHomeFaqOrder(order.value)));
   return (
     <Panel
@@ -878,6 +878,16 @@ function SectionOrder({
           <strong>
             {(
               {
+                hero: "Hero Banner",
+                overview: "Project Overview",
+                masterplan: "Conceptual Master Plan",
+                interiors: "Villa Interiors",
+                lifestyle: "Outdoor Living & Lifestyle",
+                location: "Location & Connectivity",
+                questions: "Frequently Asked Questions",
+                disclaimer: "Project Disclaimer",
+                visit: "Schedule a Site Visit",
+                workspace: "Explore the Project - Details Workspace",
                 living: "The Art of Living",
                 faq: "FAQ",
                 upcoming: "Upcoming Projects",
@@ -1798,6 +1808,18 @@ function PhotosEditor({ source, refresh }: { source: Cms; refresh: () => Promise
       desc="Replace an existing concept visual wherever it is used, while preserving the layout."
     >
       <div className="aa-grid">
+        {[
+          { key: "home-about-main", label: "Homepage / About Aarvana / Main image", image: IMAGES.balconyDawn },
+          { key: "home-about-small", label: "Homepage / About Aarvana / Small image", image: IMAGES.gardenPath },
+          { key: "about-who-main", label: "About Us / Who We Are / Main image", image: IMAGES.balconyDawn },
+          { key: "about-who-small", label: "About Us / Who We Are / Small image", image: IMAGES.gardenPath },
+        ].map(({key, label, image}) => (
+          <div key={key} className="aa-card">
+            <AssetField label={label} value={e.value[key] || e.value[image.src] || image.src} media={source.media}
+              onChange={(x) => e.setValue((old) => ({ ...old, [key]: x }))} />
+            <Button onClick={() => e.setValue((old) => { const next = {...old}; delete next[key]; return next; })}>Restore shared image</Button>
+          </div>
+        ))}
         {Object.values(IMAGES).map((p) => (
           <AssetField
             key={p.src}
@@ -2864,6 +2886,7 @@ export function CmsDashboard({
               )}
               {tab === "Gallery" && (
                 <>
+                  <PhotosEditor source={source} refresh={refresh} />
                   <GalleryEditor source={source} refresh={refresh} />
                   <CopyEditor source={source} refresh={refresh} page="gallery" />
                 </>
