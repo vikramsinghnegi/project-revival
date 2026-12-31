@@ -125,7 +125,7 @@ export function RegionalDevelopments({
     >
       <div className="container-site">
         {full ? (
-          <div className="aarvana-region-page-heading aarvana-cover">
+          <div className="aarvana-region-page-heading aarvana-cover aarvana-inner-hero">
             <Eyebrow>Regional Developments & Connectivity</Eyebrow>
             <h1 className="mt-4 text-4xl sm:text-6xl">{settings.title}</h1>
             <p className="mt-3 mx-auto max-w-2xl text-muted-foreground">{settings.text}</p>

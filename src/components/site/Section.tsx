@@ -53,7 +53,7 @@ export function PageHero({
   eyebrow = copy("hero." + eyebrow, eyebrow);
   if (intro) intro = copy("hero." + intro, intro);
   return (
-    <section className="aarvana-page-hero relative isolate flex items-end overflow-hidden bg-primary">
+    <section className="aarvana-page-hero aarvana-inner-hero relative isolate flex items-end overflow-hidden bg-primary">
       {image ? (
         <>
           <picture className="contents">

@@ -1216,6 +1216,17 @@ html:has(.aa-shell), body:has(.aa-shell) {
   flex-direction: column;
   justify-content: center;
 }
+/* Inner-page banners (About, Gallery, Growth & Connectivity, Contact, every project page):
+   55% of the screen, growing when the text needs more room. The home hero is not included. */
+.aarvana-public-page .aarvana-inner-hero {
+  min-height: 55vh;
+}
+@media (max-width: 767px) {
+  .aarvana-public-page .aarvana-inner-hero {
+    min-height: max(55vh, 360px);
+    min-height: max(55svh, 360px);
+  }
+}
 .aarvana-public-page .aarvana-page-hero > .container-site {
   width: 100%;
 }

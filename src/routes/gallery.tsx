@@ -49,7 +49,7 @@ function Gallery() {
 
   return (
     <>
-      <section className="aarvana-cover relative isolate overflow-hidden bg-primary">
+      <section className="aarvana-cover aarvana-inner-hero relative isolate overflow-hidden bg-primary">
         <GalleryBackground photos={cms.photos} />
         <div className="container-site relative fade-up">
           <Eyebrow light>
