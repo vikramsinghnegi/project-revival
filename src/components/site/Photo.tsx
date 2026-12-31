@@ -1,4 +1,4 @@
-import { imageSrcSet } from "@/lib/image-url";
+import { imageSrcSet, imageUrl } from "@/lib/image-url";
 import { useCms, usePhoto } from "@/hooks/use-cms";
 import { ARTIST_LABEL } from "@/lib/site";
 import { imageDisclosure } from "@/lib/image-disclosure";
@@ -38,6 +38,7 @@ export function Photo({
   image,
   className,
   imgClassName,
+  override,
   sizes = "(min-width: 1024px) 50vw, 100vw",
   priority = false,
   label = true,
@@ -47,13 +48,17 @@ export function Photo({
   image: PhotoSource;
   className?: string;
   imgClassName?: string;
+  override?: { url?: string | undefined; alt?: string | undefined };
   sizes?: string;
   priority?: boolean;
   label?: boolean;
   labelText?: string;
   zoom?: boolean;
 }) {
-  image = usePhoto()(image);
+  const resolve = usePhoto();
+  const url = imageUrl(override?.url);
+  image = url ? { ...image, src: url, srcSm: url } : resolve(image);
+  if (override?.alt?.trim()) image = { ...image, alt: override.alt.trim() };
   return (
     <figure
       className={cn(

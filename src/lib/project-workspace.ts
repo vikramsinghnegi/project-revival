@@ -243,6 +243,12 @@ export function visibleRows(w: ProjectWorkspace, kind: RowKind): WorkspaceRow[] 
     return true;
   });
 }
+export const dharkotPhotoKeys = [
+  "masterplanAerial", "masterplanReverse", "villasSunrise",
+  "masterSuite", "livingDoors", "balconyDawn",
+  "poolsideMist", "hammock", "picnic", "fireside", "gardenPathVillas",
+] as const;
+
 export function workspaceImages(workspace?: ProjectWorkspace): unknown[] {
   if (!workspace) return [];
   return [
@@ -251,6 +257,7 @@ export function workspaceImages(workspace?: ProjectWorkspace): unknown[] {
     workspace.values?.["mapImage"],
     workspace.values?.["entranceImage"],
     workspace.values?.["masterImage"],
+    ...dharkotPhotoKeys.map(key => workspace.values?.["photo-" + key]),
     ...Object.values(workspace.rows ?? {}).flatMap((rows) =>
       (rows ?? []).map((row) => row.fields?.["image"]),
     ),

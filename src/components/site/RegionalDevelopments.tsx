@@ -57,7 +57,7 @@ function DevelopmentCard({
       </div>
       <div className="aarvana-development-copy">
         <p className="eyebrow text-gold-ink">{item.category}</p>
-        <h3>{item.title}</h3>
+        {full ? <h2>{item.title}</h2> : <h3>{item.title}</h3>}
         <p className="aarvana-development-location">
           <MapPin size={15} aria-hidden="true" />{" "}
           <span>
@@ -121,6 +121,7 @@ export function RegionalDevelopments({
   return (
     <>
       <section
+        data-scroll-label={full ? "Growth & Connectivity" : undefined}
         id={full ? undefined : "regional-developments"}
         className={"aarvana-region section-y scroll-mt-20" + (full ? " aarvana-region-page" : "")}
       >

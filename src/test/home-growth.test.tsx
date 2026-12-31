@@ -148,7 +148,7 @@ describe("home growth sections", () => {
       "/pages/regional-developments#development-one",
     );
     rerender(<RegionalDevelopments settings={settings} slug="regional-developments" full />);
-    expect(screen.getByText("Development two")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Development two" })).toBeInTheDocument();
     expect(screen.queryByText("Development hidden")).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Official / reference source" })).toHaveLength(2);
     expect(
@@ -212,6 +212,12 @@ describe("home growth sections", () => {
     );
     const settings = panel.getByText("Section settings").closest("details")!;
     expect(settings.open).toBe(false);
+    const banner = panel.getByLabelText("Growth desktop banner");
+    fireEvent.change(banner, { target: { value: "/reset.jpg" } });
+    fireEvent.click(panel.getByRole("button", { name: "Reset hero to default" }));
+    expect(banner).toHaveValue("");
+    fireEvent.change(banner, { target: { value: "/desktop.jpg" } });
+    fireEvent.change(panel.getByLabelText("Growth mobile banner"), { target: { value: "/mobile.webp" } });
     fireEvent.click(panel.getByRole("button", { name: "Add development" }));
     expect(panel.getByLabelText("Development image").closest(".aa-growth-media")).toHaveClass(
       "aa-wide",
@@ -248,6 +254,7 @@ describe("home growth sections", () => {
     await waitFor(() => expect(saveCms).toHaveBeenCalledTimes(2));
     const saved = saveCms.mock.calls[1]![1];
     expect(saveCms.mock.calls[1]![2]).toBe(true);
+    expect(getRegionalSettings(saved).regionalHero).toEqual({ desktop: "/desktop.jpg", mobile: "/mobile.webp" });
     expect(getRegionalSettings(saved).developments).toHaveLength(1);
     expect(getRegionalSettings(saved).developments[0]?.visible).toBe(true);
     expect(regularHomeBlocks(saved)).toEqual([extra]);

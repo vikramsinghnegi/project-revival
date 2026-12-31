@@ -499,6 +499,23 @@ export function ProjectWorkspaceEditor({
                       ["mapImage", "Connectivity map", CONNECTIVITY_MAP.src],
                       ["entranceImage", "Entrance road photo", IMAGES.entranceRoad.src],
                     ] },
+                    { title: "Conceptual master plan", items: [
+                      ["photo-masterplanAerial", "01 · Top — Conceptual aerial view", IMAGES.masterplanAerial.src],
+                      ["photo-masterplanReverse", "02 · Bottom left — Reverse view", IMAGES.masterplanReverse.src],
+                      ["photo-villasSunrise", "03 · Bottom right — Villas at sunrise", IMAGES.villasSunrise.src],
+                    ] },
+                    { title: "Interiors", items: [
+                      ["photo-masterSuite", "Master suite", IMAGES.masterSuite.src],
+                      ["photo-livingDoors", "Living room", IMAGES.livingDoors.src],
+                      ["photo-balconyDawn", "Balcony at dawn", IMAGES.balconyDawn.src],
+                    ] },
+                    { title: "Outdoor living", items: [
+                      ["photo-poolsideMist", "Poolside", IMAGES.poolsideMist.src],
+                      ["photo-hammock", "Hammock", IMAGES.hammock.src],
+                      ["photo-picnic", "Picnic", IMAGES.picnic.src],
+                      ["photo-fireside", "Fireside", IMAGES.fireside.src],
+                      ["photo-gardenPathVillas", "Garden path", IMAGES.gardenPathVillas.src],
+                    ] },
                   ] as const).map(({title, items}, group) => (
                     <div key={title} className="aa-wide aa-card">
                       <h3>{title}</h3>
@@ -514,6 +531,7 @@ export function ProjectWorkspaceEditor({
                               <img src={source.photos[fallback] || fallback} alt={label + " fallback"} loading="lazy"
                                 style={{width:"100%", height:120, objectFit:"contain"}} />
                             )}
+                            {group > 1 && field(key + "Alt", label + " alt text")}
                             {group === 1 && (
                               <>
                                 {field(key + "Alt", label + " alt text")}

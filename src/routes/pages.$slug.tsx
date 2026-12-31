@@ -1,7 +1,7 @@
 import { isJournal } from "@/lib/journal";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { cmsQuery } from "@/lib/cms.functions";
-import { getRegionalSettings, regionalPageSlug, visibleDevelopments } from "@/lib/home-growth";
+import { getRegionalSettings, regionalHero, regionalPageSlug, visibleDevelopments } from "@/lib/home-growth";
 import { RegionalDevelopments } from "@/components/site/RegionalDevelopments";
 import { PageHero } from "@/components/site/Section";
 import { IMAGES } from "@/lib/images";
@@ -42,18 +42,27 @@ function PageComponent() {
   const { slug } = Route.useParams();
   // Use the same published snapshot that passed the loader and produced the SEO tags.
   const { page, regional } = Route.useLoaderData();
-  if (regional)
+  if (regional) {
+    const hero = regionalHero(regional);
     return (
       <>
         <PageHero
           eyebrow="Regional Developments & Connectivity"
           title={regional.title}
           intro={regional.text}
-          image={IMAGES.entranceRoad}
+          scrollLabel="Growth & Connectivity"
+          independentImage
+          background={hero}
+          image={{
+            src: hero.desktop || IMAGES.entranceRoad.src,
+            srcSm: hero.desktop || IMAGES.entranceRoad.srcSm,
+            alt: hero.alt || (hero.desktop ? "" : IMAGES.entranceRoad.alt),
+          }}
         />
         <RegionalDevelopments settings={regional} slug={slug} full />
       </>
     );
+  }
   if (!page) throw notFound();
   if (isLegalPage(page.slug)) return <LegalDocument page={page} />;
   return (

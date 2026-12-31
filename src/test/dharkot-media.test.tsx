@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { ProjectExtras } from "@/components/admin/CmsDashboard";
 import { initialCms } from "@/lib/cms";
 import { dharkotMedia } from "@/lib/dharkot-media";
-import { newWorkspace, workspaceImages } from "@/lib/project-workspace";
+import { dharkotPhotoKeys, newWorkspace, workspaceImages } from "@/lib/project-workspace";
 
 const { saveCms } = vi.hoisted(() => ({ saveCms: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("@/lib/cms-admin", () => ({
@@ -44,7 +44,7 @@ it("keeps visibility, alt text and mobile cover independent", () => {
   expect(media.entrance(photo)).toEqual({ ...photo, visible: false });
 });
 it("checks each new upload and ignores unsafe URLs", () => {
-  for (const key of ["mobileCover", "mapImage", "entranceImage"]) {
+  for (const key of ["mobileCover", "mapImage", "entranceImage", ...dharkotPhotoKeys.map(k => "photo-" + k)]) {
     const w = newWorkspace();
     w.values[key] = "javascript:invalid";
     expect(workspaceImages(w)).toContain("javascript:invalid");
@@ -60,12 +60,22 @@ it("saves map and road independently after restoring a mobile cover", async () =
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
   change("Mobile cover", "/mobile.jpg");
   fireEvent.click(screen.getByRole("button", { name: "Restore default" }));
+  change("01 · Top — Conceptual aerial view", "/top.webp");
+  change("02 · Bottom left — Reverse view", "/left.webp");
+  change("03 · Bottom right — Villas at sunrise", "/right.webp");
+  change("Master suite", "/suite.webp");
+  change("Garden path", "/path.webp");
   change("Connectivity map", "/new-map.webp");
   change("Entrance road photo", "/entrance.jpg");
   fireEvent.click(screen.getByLabelText("Show connectivity map"));
   fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
   await waitFor(() => expect(saveCms).toHaveBeenCalled());
   expect(saveCms.mock.calls[0]![1]["dharkot-ridge"].workspace.values).toMatchObject({
+    "photo-masterplanAerial": "/top.webp",
+    "photo-masterplanReverse": "/left.webp",
+    "photo-villasSunrise": "/right.webp",
+    "photo-masterSuite": "/suite.webp",
+    "photo-gardenPathVillas": "/path.webp",
     mobileCover: "",
     mapImage: "/new-map.webp",
     entranceImage: "/entrance.jpg",

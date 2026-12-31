@@ -168,8 +168,25 @@ export function regionalPageSlug(pages: Page[]) {
   while (used.has("aarvana-" + base + (i > 1 ? "-" + i : ""))) i++;
   return "aarvana-" + base + (i > 1 ? "-" + i : "");
 }
+export function regionalHero(settings: RegionalSettings) {
+  const hero = settings.regionalHero;
+  const desktop = imageUrl(hero?.desktop);
+  const mobile = imageUrl(hero?.mobile);
+  const position = hero?.position || "center";
+  return {
+    desktop: desktop || mobile,
+    mobile: mobile || desktop,
+    alt: typeof hero?.alt === "string" ? hero.alt.trim() : "",
+    position: ["left", "right", "top", "bottom"].includes(position) ? position : "center",
+    shade: Math.max(0, Math.min(75, Number(hero?.shade) || 0)) / 100,
+  };
+}
+
 export function validateGrowth(upcoming: UpcomingSettings, regional: RegionalSettings) {
   if (upcoming.visible && !upcoming.title.trim()) return "Enter an Upcoming Projects heading.";
+  for (const url of [regional.regionalHero?.desktop, regional.regionalHero?.mobile]) {
+    if (url && !imageUrl(url)) return "Choose a valid Growth & Connectivity hero image.";
+  }
   if (regional.visible && !regional.title.trim()) return "Enter a Regional Developments heading.";
   if (regional.developments.length > 60) return "Use no more than 60 regional developments.";
   if (new Set(regional.developments.map((d) => d.id)).size !== regional.developments.length)

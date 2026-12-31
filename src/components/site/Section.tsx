@@ -36,24 +36,28 @@ export function PageHero({
   accent,
   image,
   background,
+  scrollLabel,
+  independentImage = false,
   children,
 }: {
   eyebrow: string;
   title: string;
   intro?: string;
   accent?: string | undefined;
+  scrollLabel?: string;
+  independentImage?: boolean;
   background?: { mobile: string; position: string; shade: number };
   image?: { src: string; srcSm: string; alt: string } | undefined;
   children?: ReactNode;
 }) {
   const resolveImage = usePhoto();
   const copy = useCopy();
-  if (image) image = resolveImage(image);
+  if (image && !independentImage) image = resolveImage(image);
   title = copy("hero." + title, title);
   eyebrow = copy("hero." + eyebrow, eyebrow);
   if (intro) intro = copy("hero." + intro, intro);
   return (
-    <section className="aarvana-page-hero aarvana-inner-hero relative isolate flex items-end overflow-hidden bg-primary">
+    <section data-scroll-label={scrollLabel} className="aarvana-page-hero aarvana-inner-hero relative isolate flex items-end overflow-hidden bg-primary">
       {image ? (
         <>
           <picture className="contents">

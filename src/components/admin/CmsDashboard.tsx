@@ -1028,6 +1028,9 @@ function GrowthEditor({
     setSelected(d.id);
     setSearch("");
   };
+  const hero = regional.regionalHero ?? {};
+  const updateHero = (changes: NonNullable<RegionalSettings["regionalHero"]>) =>
+    setRegional({ ...regional, regionalHero: { ...hero, ...changes } });
   const error = validateGrowth(upcoming, regional);
   const uploading = usePendingMediaUpload();
   return (
@@ -1067,6 +1070,40 @@ function GrowthEditor({
         title="Regional Developments"
         desc="Manage independent third-party developments. Only visible records with a name, location, summary and HTTPS source appear on the live website. Draft and publish actions save these sections together with the homepage FAQ and extra sections."
       >
+        <div className="aa-card">
+          <h3>Hero Background</h3>
+          <p className="aa-muted">Growth &amp; Connectivity only. One upload covers both screen sizes until you add a second. Save or publish with the section controls below.</p>
+          <div className="aa-grid">
+            {(["desktop", "mobile"] as const).map(device => (
+              <div key={device}>
+                <MediaImageField
+                  label={device === "desktop" ? "Growth desktop banner" : "Growth mobile banner"}
+                  value={hero[device] || ""}
+                  onChange={url => updateHero({ [device]: url })}
+                  media={media}
+                  folder="Regional Developments"
+                />
+                {!hero[device] && (
+                  <img src={safeImage(hero.desktop || hero.mobile || "") || IMAGES.entranceRoad.src}
+                    alt={device + " fallback"} loading="lazy" style={{ width: "100%", height: 120, objectFit: "contain" }} />
+                )}
+              </div>
+            ))}
+            <label className="aa-field">Image position
+              <select value={hero.position || "center"} onChange={e => updateHero({ position: e.target.value })}>
+                {positions.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </label>
+            <label className="aa-field">Extra darkness ({hero.shade || 0}%)
+              <input type="range" min="0" max="75" step="5" value={hero.shade || 0}
+                onChange={e => updateHero({ shade: Number(e.target.value) })} />
+            </label>
+            <Field label="Growth banner alt text" value={hero.alt || ""} onChange={alt => updateHero({ alt })} />
+          </div>
+          <button type="button" className="aa-button" onClick={() => setRegional({ ...regional, regionalHero: {} })}>
+            Reset hero to default
+          </button>
+        </div>
         <details className="aa-compact-settings">
           <summary>
             Section settings <ChevronDown size={16} aria-hidden="true" />

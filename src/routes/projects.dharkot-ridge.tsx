@@ -155,6 +155,13 @@ function DharkotRidge() {
   const copy = useCopy();
   const resolveImage = usePhoto();
   const workspace = cms.projects["dharkot-ridge"]?.workspace;
+  const photo = (key: (typeof import("@/lib/project-workspace").dharkotPhotoKeys)[number]) => ({
+    image: IMAGES[key],
+    override: {
+      url: workspace?.values?.["photo-" + key],
+      alt: workspace?.values?.["photo-" + key + "Alt"],
+    },
+  });
   const media = dharkotMedia(workspace?.values);
   const mapImage = media.map(resolveImage(CONNECTIVITY_MAP));
   const entrance = media.entrance(resolveImage(IMAGES.entranceRoad));
@@ -255,17 +262,17 @@ function DharkotRidge() {
             <div className="container-site grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
               <Reveal className="grid grid-cols-5 gap-4">
                 <Photo
-                  image={IMAGES.masterSuite}
+                  {...photo("masterSuite")}
                   className="col-span-5 aspect-[16/10] shadow-soft"
                 />
                 <Photo
-                  image={IMAGES.livingDoors}
+                  {...photo("livingDoors")}
                   sizes="(min-width: 1024px) 30vw, 60vw"
                   label={false}
                   className="col-span-3 aspect-[4/3]"
                 />
                 <Photo
-                  image={IMAGES.balconyDawn}
+                  {...photo("balconyDawn")}
                   sizes="(min-width: 1024px) 20vw, 40vw"
                   label={false}
                   className="col-span-2 aspect-auto"
@@ -325,14 +332,14 @@ function DharkotRidge() {
               <div className="mt-14 grid gap-5 md:grid-cols-12">
                 <Reveal className="md:col-span-7">
                   <Photo
-                    image={IMAGES.poolsideMist}
+                    {...photo("poolsideMist")}
                     sizes="(min-width: 768px) 58vw, 100vw"
                     className="aspect-[16/10]"
                   />
                 </Reveal>
                 <Reveal delay={100} className="md:col-span-5">
                   <Photo
-                    image={IMAGES.hammock}
+                    {...photo("hammock")}
                     sizes="(min-width: 768px) 42vw, 100vw"
                     label={false}
                     className="aspect-[16/10] md:h-full md:aspect-auto"
@@ -340,7 +347,7 @@ function DharkotRidge() {
                 </Reveal>
                 <Reveal className="md:col-span-4">
                   <Photo
-                    image={IMAGES.picnic}
+                    {...photo("picnic")}
                     sizes="(min-width: 768px) 33vw, 100vw"
                     label={false}
                     className="aspect-[4/3]"
@@ -348,7 +355,7 @@ function DharkotRidge() {
                 </Reveal>
                 <Reveal delay={100} className="md:col-span-4">
                   <Photo
-                    image={IMAGES.fireside}
+                    {...photo("fireside")}
                     sizes="(min-width: 768px) 33vw, 100vw"
                     label={false}
                     className="aspect-[4/3]"
@@ -356,7 +363,7 @@ function DharkotRidge() {
                 </Reveal>
                 <Reveal delay={200} className="md:col-span-4">
                   <Photo
-                    image={IMAGES.gardenPathVillas}
+                    {...photo("gardenPathVillas")}
                     sizes="(min-width: 768px) 33vw, 100vw"
                     label={false}
                     className="aspect-[4/3]"
@@ -389,7 +396,7 @@ function DharkotRidge() {
               </Reveal>
               <Reveal className="mt-14">
                 <Photo
-                  image={IMAGES.masterplanAerial}
+                  {...photo("masterplanAerial")}
                   sizes="100vw"
                   labelText="Conceptual aerial • Layout indicative"
                   className="aspect-[16/9]"
@@ -397,10 +404,10 @@ function DharkotRidge() {
               </Reveal>
               <div className="mt-5 grid gap-5 md:grid-cols-2">
                 <Reveal>
-                  <Photo image={IMAGES.masterplanReverse} label={false} className="aspect-[16/9]" />
+                  <Photo {...photo("masterplanReverse")} label={false} className="aspect-[16/9]" />
                 </Reveal>
                 <Reveal delay={100}>
-                  <Photo image={IMAGES.villasSunrise} label={false} className="aspect-[16/9]" />
+                  <Photo {...photo("villasSunrise")} label={false} className="aspect-[16/9]" />
                 </Reveal>
               </div>
             </div>

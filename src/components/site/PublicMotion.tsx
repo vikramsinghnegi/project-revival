@@ -26,13 +26,14 @@ export function discreteWheelDistance(mode: number, delta: number) {
 
 export function sectionName(section: HTMLElement, page: string) {
   if (section.tagName === "FOOTER") return "Footer";
+  if (section.dataset["scrollLabel"]?.trim()) return section.dataset["scrollLabel"].trim();
   if (section.matches(".aarvana-home-hero, .aarvana-page-hero")) return page;
   const names: Record<string, string> = {
     about: "About Aarvana", projects: "Projects", "upcoming-projects": "Upcoming Projects",
     "art-of-living": "Art of Living", enquire: "Enquiry", visit: "Site Visit",
     questions: "Before You Visit", connectivity: "Connectivity", location: "Connectivity",
   };
-  const title = section.dataset["scrollLabel"] || names[section.id] ||
+  const title = names[section.id] ||
     section.querySelector(".eyebrow, .living-kicker")?.textContent?.trim() ||
     section.querySelector("h2, h1, h3")?.textContent?.trim() || page;
   return title.replace(/\s+/g, " ");

@@ -24,6 +24,7 @@ const slug = "regional-developments";
 const region = {
   ...getRegionalSettings([]),
   title: "Regional test heading",
+  regionalHero: { desktop: "/d.jpg", mobile: "/m.jpg", position: "right", alt: "Road view" },
   developments: [
     {
       ...newDevelopment(),
@@ -49,6 +50,11 @@ it("renders the published snapshot even when the browser CMS hook has only defau
   const Page = Route.options.component!;
   render(<Page />);
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(region.title);
+  const image = screen.getByAltText("Road view");
+  expect(image).toHaveAttribute("src", "/d.jpg");
+  expect(image).toHaveStyle({ objectPosition: "right" });
+  expect(image.closest("picture")?.querySelector("source")).toHaveAttribute("srcset", "/m.jpg");
+  expect(image.closest("section")).toHaveAttribute("data-scroll-label", "Growth & Connectivity");
   expect(screen.getByTestId("developments")).toHaveTextContent(region.title);
   cleanup();
   vi.restoreAllMocks();
