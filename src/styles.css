@@ -1270,3 +1270,74 @@ html:has(.aa-shell), body:has(.aa-shell) {
   .aarvana-header-row nav[aria-label="Primary"] .eyebrow { letter-spacing: .1em; }
   .aarvana-header-row .aarvana-header-brand { max-width: 9rem; }
 }
+
+/* Only public pages mount this toggle. This also covers menus rendered in portals. */
+.aarvana-theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.aarvana-theme-toggle:hover { background: var(--secondary); border-color: var(--gold); }
+.aarvana-theme-toggle:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 2px; }
+.aarvana-theme-toggle svg:last-child { display:none; }
+html[data-aarvana-night] .aarvana-theme-toggle svg:first-child { display:none; }
+html[data-aarvana-night] .aarvana-theme-toggle svg:last-child { display:block; color:var(--gold); }
+@media (prefers-reduced-motion: no-preference) {
+  .aarvana-theme-toggle { transition: background-color .2s, border-color .2s; }
+  .aarvana-theme-toggle svg { animation: aarvana-theme-in .25s ease-out; }
+  @keyframes aarvana-theme-in { from { transform:rotate(-35deg) scale(.72); opacity:.4; } }
+}
+html[data-aarvana-night]:has(.aarvana-theme-toggle) {
+  color-scheme: dark;
+  --background: #0d1b17 !important;
+  --foreground: #efece2;
+  --primary: #f5f1e7 !important;
+  --primary-foreground: #fffaf0;
+  --gold: #dec28b !important;
+  --gold-ink: #e5ca94;
+  --card: #152b24;
+  --popover: #152b24;
+  --secondary: #11251f;
+  --muted: #1d332b;
+  --accent: #284339;
+  --muted-foreground: #b9c9bf;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --border: #40564e;
+  --input: #60776b;
+  --stone: #c5b79d;
+  --ring: var(--gold);
+  --forest-deep: #081510;
+  --forest-soft: #345848;
+  --night-panel: #1a382e;
+}
+html[data-aarvana-night]:has(.aarvana-theme-toggle) {
+  & :is(.bg-primary,.aarvana-development-image,.aarvana-villa-video,.aarvana-villa-tab[data-state=active],
+        .aarvana-villa-marker-list button[aria-pressed=true],.aa-journal-cover,.aa-journal-cta,
+        .aa-journal-search button,.aa-journal-filters a[aria-current=page],.aa-journal-filters a:hover,
+        .aa-journal-image-placeholder,.aarvana-villa-pin:not([aria-pressed=true])) { background-color:var(--night-panel); }
+  & :is(.aarvana-talk,button[aria-label="Open menu"],a.bg-primary.rounded-full,button.bg-primary,.aa-journal-cta) {
+    background-color:var(--gold);
+    color:var(--forest-deep);
+  }
+  & :is(a,button).bg-primary.rounded-full:is(:hover,:focus-visible) { background-color:#f5e2bd; color:#10231d; }
+  & .aarvana-not-found, & .rounded-full[data-active="true"], & .focus\:bg-primary:focus {background-color:var(--night-panel)}
+  & .aarvana-card-no-image {background:var(--night-panel)}
+  & .hover\:bg-primary-foreground:hover, & .group:hover .group-hover\:bg-primary-foreground {color:var(--forest-deep)}
+  & .hover\:bg-primary:hover {background-color:var(--forest-soft);color:var(--foreground)}
+  & :is(.bg-primary-foreground,.aarvana-villa-pin[aria-pressed=true]) {color:var(--forest-deep)}
+  & .aarvana-header-brand > img { background:#f5f1e7; border-radius:6px; }
+  & button[aria-label="Open menu"] .bg-gold { background:currentColor; }
+  & .aa-journal-landscape {background-color:var(--background)}
+  & .aa-journal-landscape::before {background:linear-gradient(#0d1b17c9,#0d1b17),var(--journal-valley) center/cover}
+  & .aa-journal-landscape :is(.aa-journal-reading,.aa-journal-empty,.aa-journal-filters a:not([aria-current]):not(:hover)) {background:var(--card)}
+}

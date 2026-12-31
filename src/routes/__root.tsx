@@ -115,6 +115,9 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html:
+          "try{if(localStorage.getItem('aarvana:theme')==='dark')document.documentElement.setAttribute('data-aarvana-night','')}catch{}"
+        }} />
         <HeadContent />
       </head>
       <body>

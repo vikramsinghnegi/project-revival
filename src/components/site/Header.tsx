@@ -1,3 +1,4 @@
+import { ThemeToggle } from "./ThemeToggle";
 import { SiteNavLink } from "./SiteNavLink";
 import { isJournal } from "@/lib/journal";
 import { getRegionalSettings, regionalPageSlug, visibleDevelopments } from "@/lib/home-growth";
@@ -257,6 +258,7 @@ export function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
+          <ThemeToggle />
           <SiteNavLink
             href={safeLink(cms.header.url) || "/contact"}
             className={`${btn.primary} aarvana-talk px-5 py-3 max-lg:hidden`}
