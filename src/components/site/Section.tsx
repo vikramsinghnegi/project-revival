@@ -80,6 +80,10 @@ export function PageHero({
             className="absolute inset-0 -z-10 bg-linear-to-t from-forest-deep via-forest-deep/45 to-forest-deep/10"
             aria-hidden="true"
           />
+          <div
+            className="absolute inset-0 -z-10 bg-linear-to-r from-forest-deep/80 via-forest-deep/45 to-forest-deep/5 max-md:via-forest-deep/55 max-md:to-forest-deep/30"
+            aria-hidden="true"
+          />
           <ArtistLabel
             imageSrc={image.src}
             className={cn(

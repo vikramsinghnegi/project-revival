@@ -51,17 +51,17 @@ function Gallery() {
     <>
       <section className="aarvana-cover aarvana-inner-hero relative isolate overflow-hidden bg-primary">
         <GalleryBackground photos={cms.photos} />
-        <div className="container-site relative fade-up">
+        <div className="container-site aarvana-page-hero-content relative fade-up">
           <Eyebrow light>
             <CmsText id="gallery.0" fallback={"Gallery"} />
           </Eyebrow>
-          <h1 className="mt-6 max-w-4xl text-5xl text-primary-foreground sm:text-6xl lg:text-7xl">
+          <h1 className="aarvana-page-hero-title mt-6 max-w-4xl text-primary-foreground">
             <CmsText id="gallery.1" fallback={"A closer look at"} />{" "}
             <span className="italic text-gold">
               <CmsText id="gallery.2" fallback={"Dharkot Ridge."} />
             </span>
           </h1>
-          <p className="mt-6 max-w-2xl text-primary-foreground/85 md:text-lg">
+          <p className="mt-6 max-w-2xl text-base text-primary-foreground/85 md:text-lg">
             <CmsText
               id="gallery.3"
               fallback={"Architectural visualisations of the proposed development."}

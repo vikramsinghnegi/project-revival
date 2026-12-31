@@ -119,56 +119,52 @@ export function RegionalDevelopments({
   const items = visibleDevelopments(settings, !full);
   if (!items.length) return null;
   return (
-    <section
-      id={full ? undefined : "regional-developments"}
-      className={"aarvana-region section-y scroll-mt-20" + (full ? " aarvana-region-page" : "")}
-    >
-      <div className="container-site">
-        {full ? (
-          <div className="aarvana-region-page-heading aarvana-cover aarvana-inner-hero">
-            <Eyebrow>Regional Developments & Connectivity</Eyebrow>
-            <h1 className="mt-4 text-4xl sm:text-6xl">{settings.title}</h1>
-            <p className="mt-3 mx-auto max-w-2xl text-muted-foreground">{settings.text}</p>
+    <>
+      <section
+        id={full ? undefined : "regional-developments"}
+        className={"aarvana-region section-y scroll-mt-20" + (full ? " aarvana-region-page" : "")}
+      >
+        <div className="container-site">
+          {full ? null : (
+            <Reveal className="aarvana-region-heading">
+              <div>
+                <Eyebrow>Regional Developments & Future Growth</Eyebrow>
+                <h2 className="mt-4 text-4xl sm:text-5xl lg:text-6xl">{settings.title}</h2>
+              </div>
+              <p className="max-w-md text-muted-foreground">{settings.text}</p>
+            </Reveal>
+          )}
+          <div
+            className={
+              full
+                ? "aarvana-development-grid aarvana-development-grid-full"
+                : "aarvana-development-grid"
+            }
+          >
+            {items.map((item) => (
+              <DevelopmentCard key={item.id} item={item} slug={slug} full={full} />
+            ))}
           </div>
-        ) : (
-          <Reveal className="aarvana-region-heading">
-            <div>
-              <Eyebrow>Regional Developments & Future Growth</Eyebrow>
-              <h2 className="mt-4 text-4xl sm:text-5xl lg:text-6xl">{settings.title}</h2>
+          {!full && (
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+              <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
+                Third-party developments are independent of Aarvana Estates and subject to their
+                respective approvals and timelines.
+              </p>
+              <Link className={btn.outline} to="/pages/$slug" params={{ slug }}>
+                Explore All Developments <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </div>
-            <p className="max-w-md text-muted-foreground">{settings.text}</p>
-          </Reveal>
-        )}
-        <div
-          className={
-            full
-              ? "aarvana-development-grid aarvana-development-grid-full"
-              : "aarvana-development-grid"
-          }
-        >
-          {items.map((item) => (
-            <DevelopmentCard key={item.id} item={item} slug={slug} full={full} />
-          ))}
-        </div>
-        {!full && (
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-            <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
-              Third-party developments are independent of Aarvana Estates and subject to their
-              respective approvals and timelines.
+          )}
+          {full && (
+            <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
+              Third-party developments are independent of Aarvana Estates LLP. Information is
+              indicative, subject to official approvals, changes and timelines. Verify details with
+              the relevant authority or developer.
             </p>
-            <Link className={btn.outline} to="/pages/$slug" params={{ slug }}>
-              Explore All Developments <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        )}
-        {full && (
-          <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
-            Third-party developments are independent of Aarvana Estates LLP. Information is
-            indicative, subject to official approvals, changes and timelines. Verify details with
-            the relevant authority or developer.
-          </p>
-        )}
-      </div>
-    </section>
+          )}
+        </div>
+      </section>
+    </>
   );
 }

@@ -8,10 +8,18 @@ import { Route } from "@/routes/pages.$slug";
 
 vi.mock("@/components/site/RegionalDevelopments", () => ({
   RegionalDevelopments: ({ settings }: { settings: { title: string } }) => (
-    <h1>{settings.title}</h1>
+    <div data-testid="developments">{settings.title}</div>
   ),
 }));
-vi.mock("@/hooks/use-cms", () => ({ useCms: () => initialCms }));
+// The banner heading is rendered by the route itself, from the loader snapshot.
+vi.mock("@/hooks/use-cms", () => ({
+  useCms: () => initialCms,
+  useCopy: () => (_key: string, original: string) => original,
+  usePhoto:
+    () =>
+    <T,>(image: T) =>
+      image,
+}));
 const slug = "regional-developments";
 const region = {
   ...getRegionalSettings([]),
@@ -40,7 +48,8 @@ it("renders the published snapshot even when the browser CMS hook has only defau
   vi.spyOn(Route, "useLoaderData").mockReturnValue(snapshot);
   const Page = Route.options.component!;
   render(<Page />);
-  expect(screen.getByRole("heading")).toHaveTextContent(region.title);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(region.title);
+  expect(screen.getByTestId("developments")).toHaveTextContent(region.title);
   cleanup();
   vi.restoreAllMocks();
   queryClient.clear();
