@@ -1,7 +1,7 @@
 import { ThemeToggle } from "./ThemeToggle";
 import { SiteNavLink } from "./SiteNavLink";
 import { isJournal } from "@/lib/journal";
-import { getRegionalSettings, regionalPageSlug, visibleDevelopments } from "@/lib/home-growth";
+import { getRegionalSettings, regionalPageSlug, hasRegionalContent } from "@/lib/home-growth";
 import { useCms, usePhoto } from "@/hooks/use-cms";
 import { safeImage, safeLink } from "@/lib/cms";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -105,7 +105,7 @@ export function Header() {
   const upcoming = useProjects().filter((p) => cms.projects[p.slug]?.menu !== false);
   const regional = getRegionalSettings(cms.homeBlocks);
   const regionalPath = "/pages/" + regionalPageSlug(cms.pages);
-  const hasRegional = visibleDevelopments(regional).length > 0;
+  const hasRegional = hasRegionalContent(regional);
   const links = contactLast(menuEntries([
     ...cms.navigation.filter(l => l.url !== regionalPath || hasRegional),
     ...(regional.navigation &&

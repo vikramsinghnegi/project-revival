@@ -261,3 +261,61 @@ describe("home growth sections", () => {
     expect(getHomeFaq(saved)).toEqual(defaultHomeFaq());
   });
 });
+
+import { InfrastructureTimeline } from "@/components/site/InfrastructureTimeline";
+import { defaultTimeline, timelineError } from "@/lib/infrastructure";
+import { hasRegionalContent, infrastructureSettings } from "@/lib/home-growth";
+
+describe("Infrastructure updates", () => {
+  it("synchronizes images, source links and expandable updates, skipping hidden entries", () => {
+    const t = defaultTimeline();
+    t.items[1]!.visible = false;
+    const { rerender } = render(<InfrastructureTimeline settings={t} />);
+    expect(screen.getByRole("img")).toHaveAttribute("src", t.items[0]!.image);
+    fireEvent.click(screen.getByRole("button", {name:"Next infrastructure update"}));
+    expect(screen.getByRole("img")).toHaveAttribute("src", t.items[2]!.image);
+    expect(screen.getByRole("link")).toHaveAttribute("href", t.items[2]!.source);
+    fireEvent.click(screen.getByRole("button",{name:/Karnaprayag/}));
+    expect(screen.queryByRole("link")).toBeNull();
+    fireEvent.click(screen.getByRole("button",{name:/Economic Corridor/}));
+    expect(screen.getByRole("link")).toHaveAttribute("href", t.items[0]!.source);
+    rerender(<InfrastructureTimeline settings={{...t, enabled:false}} />);
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+  it("checks sources, dates and independent page visibility", () => {
+    const t=defaultTimeline();
+    const r={...getRegionalSettings([]),infrastructure:t};
+    expect(hasRegionalContent(r)).toBe(true);
+    expect(hasRegionalContent({...r,visible:false})).toBe(false);
+    expect(infrastructureSettings(getRegionalSettings([])).enabled).toBe(false);
+    t.items[0]!.source="javascript:alert(1)";
+    expect(validateGrowth(getUpcomingSettings([]),r)).toContain("HTTPS");
+    t.items[0]!.visible=false;
+    t.items[1]!.date="2026-02-30";
+    expect(timelineError(t)).toContain("date");
+    t.items=[];
+    expect(hasRegionalContent(r)).toBe(false);
+  });
+  it("edits, reorders, hides, adds and deletes independently from existing cards", async () => {
+    const card={...newDevelopment(), visible:true,title:"Airport",location:"Dehradun",summary:"Existing",source:"https://example.org"};
+    const r={...getRegionalSettings([]),developments:[card]};
+    expect(infrastructureSettings(r).enabled).toBe(true);
+    render(<HomeBlocks mode="growth" source={{...initialCms,homeBlocks:[extra,r]}} refresh={vi.fn().mockResolvedValue(undefined)}/>);
+    const panel=within(screen.getByRole("heading",{name:"Infrastructure Updates"}).closest("section")!);
+    fireEvent.click(panel.getByRole("button",{name:/Edit 1/}));
+    fireEvent.change(panel.getByLabelText("Infrastructure project name"),{target:{value:"Updated corridor"}});
+    fireEvent.click(panel.getByLabelText("Show this update"));
+    fireEvent.click(panel.getAllByText("Move down")[0]!);
+    fireEvent.click(panel.getByText("Add infrastructure update"));
+    vi.spyOn(window,"confirm").mockReturnValue(true);
+    fireEvent.click(panel.getAllByText("Delete")[3]!);
+    fireEvent.click(panel.getByRole("button",{name:"Publish changes"}));
+    await waitFor(()=>expect(saveCms).toHaveBeenCalled());
+    const saved=saveCms.mock.calls.at(-1)![1] as Block[];
+    const regional=getRegionalSettings(saved);
+    expect(regional.infrastructure?.items).toHaveLength(3);
+    expect(regional.infrastructure?.items[1]).toMatchObject({title:"Updated corridor",visible:false});
+    expect(visibleDevelopments(regional)).toEqual([card]);
+    expect(saved).toContainEqual(extra);
+  });
+});

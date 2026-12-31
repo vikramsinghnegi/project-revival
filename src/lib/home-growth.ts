@@ -1,3 +1,4 @@
+import { activeUpdates, defaultTimeline, timelineError } from "./infrastructure";
 import type { Block, Page, ProjectExtra } from "./cms";
 import type { UpcomingProject } from "./projects";
 import { imageUrl } from "./image-url";
@@ -183,6 +184,8 @@ export function regionalHero(settings: RegionalSettings) {
 }
 
 export function validateGrowth(upcoming: UpcomingSettings, regional: RegionalSettings) {
+  const error = timelineError(regional.infrastructure);
+  if (error) return error;
   if (upcoming.visible && !upcoming.title.trim()) return "Enter an Upcoming Projects heading.";
   for (const url of [regional.regionalHero?.desktop, regional.regionalHero?.mobile]) {
     if (url && !imageUrl(url)) return "Choose a valid Growth & Connectivity hero image.";
@@ -214,4 +217,13 @@ export function validateGrowth(upcoming: UpcomingSettings, regional: RegionalSet
     if (d.source.trim() && !officialSource(d.source)) return "Use a valid HTTPS source URL.";
   }
   return "";
+}
+
+
+export function infrastructureSettings(settings: RegionalSettings) {
+  return settings.infrastructure ?? defaultTimeline(visibleDevelopments(settings).length > 0);
+}
+export function hasRegionalContent(settings: RegionalSettings) {
+  return settings.visible && (visibleDevelopments(settings).length > 0 ||
+    (!!settings.infrastructure && activeUpdates(settings.infrastructure).length > 0));
 }

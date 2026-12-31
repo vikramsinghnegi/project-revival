@@ -29,6 +29,7 @@ export type Block = {
   kind?: "art-living" | "home-faq" | "home-upcoming" | "regional-developments";
   rows?: { image: string }[];
   developments?: RegionalDevelopment[];
+  infrastructure?: import("./infrastructure").Timeline;
   homeLimit?: number;
   regionalHero?: { desktop?: string; mobile?: string; position?: string; shade?: number; alt?: string };
   navigation?: boolean;

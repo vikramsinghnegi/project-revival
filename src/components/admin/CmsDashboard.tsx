@@ -1,3 +1,6 @@
+import { InfrastructureTimeline } from "@/components/site/InfrastructureTimeline";
+import { infrastructureSettings } from "@/lib/home-growth";
+import { activeUpdates, newUpdate, phases, timelineError, type Timeline, type Update } from "@/lib/infrastructure";
 import {
   getLiving,
   editLiving,
@@ -1165,6 +1168,197 @@ function BlockEditor({
     </div>
   );
 }
+function InfrastructureEditor({
+  regional,
+  setRegional,
+  media,
+  save,
+  busy,
+}: Pick<
+  Parameters<typeof GrowthEditor>[0],
+  "regional" | "setRegional" | "media" | "save" | "busy"
+>) {
+  const t = infrastructureSettings(regional);
+  const change = (patch: Partial<Timeline>) =>
+    setRegional({ ...regional, infrastructure: { ...t, ...patch } });
+  const [expanded, setExpanded] = useState("");
+  const [preview, setPreview] = useState(false);
+  const error = timelineError(t);
+  function add() {
+    const item = newUpdate();
+    change({ items: [...t.items, item] });
+    setExpanded(item.id);
+  }
+  return (
+    <Panel
+      title="Infrastructure Updates"
+      desc="Growth & Connectivity only, between the banner and development cards. Saving or publishing includes the other Growth, homepage FAQ and extra section changes."
+    >
+      <Toggle
+        label="Show infrastructure timeline"
+        value={t.enabled}
+        onChange={(enabled) => change({ enabled })}
+      />
+      {!regional.visible && (
+        <p className="aa-muted">
+          The regional page is hidden. Enable it in Regional Developments → Section settings.
+        </p>
+      )}
+      <details className="aa-compact-settings">
+        <summary>
+          Timeline heading and behaviour <ChevronDown size={16} />
+        </summary>
+        <div className="aa-grid">
+          <Field
+            label="Section label"
+            value={t.eyebrow}
+            onChange={(eyebrow) => change({ eyebrow })}
+          />
+          <Field label="Heading" value={t.heading} onChange={(heading) => change({ heading })} />
+          <Field
+            label="Italic heading"
+            value={t.accent}
+            onChange={(accent) => change({ accent })}
+          />
+          <Field
+            label="Introduction"
+            type="textarea"
+            value={t.intro}
+            onChange={(intro) => change({ intro })}
+          />
+          <Field
+            label="Dates and image disclaimer"
+            type="textarea"
+            value={t.note}
+            onChange={(note) => change({ note })}
+          />
+          <Toggle
+            label="Follow scroll on desktop"
+            value={t.followScroll}
+            onChange={(followScroll) => change({ followScroll })}
+          />
+        </div>
+      </details>
+      <div className="aa-actions">
+        <Button primary disabled={busy} onClick={add}>
+          <Plus size={16} /> Add infrastructure update
+        </Button>
+        <Button onClick={() => setPreview(!preview)}>
+          {preview ? "Close preview" : "Preview timeline"}
+        </Button>
+      </div>
+      {preview &&
+        (activeUpdates(t).length ? (
+          <InfrastructureTimeline settings={{ ...t, followScroll: false }} />
+        ) : (
+          <p>Enable the timeline and complete a visible update to preview it.</p>
+        ))}
+      <p className="aa-muted">
+        New updates start hidden. Use an official report link and its publication or opening date.
+        Replace illustrations with licensed project photos as needed.
+      </p>
+      {t.items.map((item, i) => {
+        const edit = (patch: Partial<Update>) =>
+          change({ items: t.items.map((r) => (r.id === item.id ? { ...r, ...patch } : r)) });
+        const name = item.title || "Untitled update";
+        return (
+          <div key={item.id} className="aa-card">
+            <div className="aa-actions" style={{ flexWrap: "wrap" }}>
+              <Button onClick={() => setExpanded(expanded === item.id ? "" : item.id)}>
+                {expanded === item.id ? "Close" : "Edit"} {i + 1} · {name}
+              </Button>
+              <span className="aa-muted">{item.visible ? item.status : "Hidden"}</span>
+              <Button disabled={!i} onClick={() => change({ items: move(t.items, i, -1) })}>
+                Move up
+              </Button>
+              <Button
+                disabled={i === t.items.length - 1}
+                onClick={() => change({ items: move(t.items, i, 1) })}
+              >
+                Move down
+              </Button>
+              <Button
+                onClick={() => {
+                  if (window.confirm("Remove " + name + " from the infrastructure timeline?"))
+                    change({ items: t.items.filter((r) => r.id !== item.id) });
+                }}
+              >
+                Delete
+              </Button>
+            </div>
+            {expanded === item.id && (
+              <div className="aa-grid">
+                <Toggle
+                  label="Show this update"
+                  value={item.visible}
+                  onChange={(visible) => edit({ visible })}
+                />
+                <Field
+                  label="Infrastructure project name"
+                  value={item.title}
+                  onChange={(title) => edit({ title })}
+                />
+                <Field
+                  label="Short image caption"
+                  value={item.caption}
+                  onChange={(caption) => edit({ caption })}
+                />
+                <label className="aa-field">
+                  Project status
+                  <select
+                    value={item.status}
+                    onChange={(e) => edit({ status: e.target.value as Update["status"] })}
+                  >
+                    {phases.map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </select>
+                </label>
+                <Field
+                  label="Report or opening date"
+                  type="date"
+                  value={item.date}
+                  onChange={(date) => edit({ date })}
+                />
+                <Field
+                  label="Update description"
+                  type="textarea"
+                  value={item.description}
+                  onChange={(description) => edit({ description })}
+                />
+                <MediaImageField
+                  label="Infrastructure image"
+                  value={item.image}
+                  onChange={(image) => edit({ image })}
+                  media={media}
+                  folder="Regional infrastructure"
+                />
+                <Field
+                  label="Infrastructure image alt text"
+                  value={item.alt}
+                  onChange={(alt) => edit({ alt })}
+                />
+                <Field
+                  label="Official source URL (HTTPS)"
+                  value={item.source}
+                  onChange={(source) => edit({ source })}
+                />
+                <Field
+                  label="Source button text"
+                  value={item.linkText}
+                  onChange={(linkText) => edit({ linkText })}
+                />
+              </div>
+            )}
+          </div>
+        );
+      })}
+      {error && <p role="alert">{error}</p>}
+      <Actions busy={busy} save={save} />
+    </Panel>
+  );
+}
+
 function GrowthEditor({
   upcoming,
   regional,
@@ -1236,6 +1430,7 @@ function GrowthEditor({
         </details>
         <Actions save={save} busy={busy} />
       </Panel>
+      <InfrastructureEditor regional={regional} setRegional={setRegional} media={media} save={save} busy={busy} />
       <Panel
         title="Regional Developments"
         desc="Manage independent third-party developments. Only visible records with a name, location, summary and HTTPS source appear on the live website. Draft and publish actions save these sections together with the homepage FAQ and extra sections."

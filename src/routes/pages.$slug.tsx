@@ -1,7 +1,9 @@
+import { InfrastructureTimeline } from "@/components/site/InfrastructureTimeline";
+import { infrastructureSettings } from "@/lib/home-growth";
 import { isJournal } from "@/lib/journal";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { cmsQuery } from "@/lib/cms.functions";
-import { getRegionalSettings, regionalHero, regionalPageSlug, visibleDevelopments } from "@/lib/home-growth";
+import { getRegionalSettings, regionalHero, regionalPageSlug, hasRegionalContent } from "@/lib/home-growth";
 import { RegionalDevelopments } from "@/components/site/RegionalDevelopments";
 import { PageHero } from "@/components/site/Section";
 import { IMAGES } from "@/lib/images";
@@ -12,7 +14,7 @@ export const Route = createFileRoute("/pages/$slug")({
     const c = await context.queryClient.fetchQuery(cmsQuery);
     const page = c.pages.find((p) => !isJournal(p) && p.published && p.slug === params.slug);
     const regional = getRegionalSettings(c.homeBlocks);
-    if (!page && params.slug === regionalPageSlug(c.pages) && visibleDevelopments(regional).length)
+    if (!page && params.slug === regionalPageSlug(c.pages) && hasRegionalContent(regional))
       return { regional, page: null };
     if (!page) throw notFound();
     return { page, regional: null };
@@ -59,6 +61,7 @@ function PageComponent() {
             alt: hero.alt || (hero.desktop ? "" : IMAGES.entranceRoad.alt),
           }}
         />
+        <InfrastructureTimeline settings={infrastructureSettings(regional)} />
         <RegionalDevelopments settings={regional} slug={slug} full />
       </>
     );

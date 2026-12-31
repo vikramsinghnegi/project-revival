@@ -59,7 +59,7 @@ export default {
         const [cms, projects] = await Promise.all([readCms(), readProjects()]);
         const { isJournal, publishedJournal, journalUrl } = await import("./lib/journal");
         const journal = publishedJournal(cms.pages);
-        const { getRegionalSettings, regionalPageSlug, visibleDevelopments } =
+        const { getRegionalSettings, regionalPageSlug, hasRegionalContent } =
           await import("./lib/home-growth");
         // Match the public /pages/$slug route, independently of menu and homepage placement.
         const regional = getRegionalSettings(cms.homeBlocks);
@@ -74,7 +74,7 @@ export default {
           ...projects
             .filter((p) => p.slug !== "dharkot-ridge")
             .map((p) => "/projects/" + encodeURIComponent(p.slug)),
-          ...(visibleDevelopments(regional).length
+          ...(hasRegionalContent(regional)
             ? ["/pages/" + regionalPageSlug(cms.pages)]
             : []),
           ...cms.pages

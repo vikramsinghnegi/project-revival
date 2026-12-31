@@ -1385,3 +1385,48 @@ html[data-aarvana-night]:has(.aarvana-theme-toggle) {
 @keyframes aarvana-tip-timeout {
   to { opacity: 0; visibility: hidden; }
 }
+
+/* Growth & Connectivity — only the infrastructure timeline. */
+.av-infra {max-width:84rem;margin:auto;padding:clamp(3rem,6vw,6rem) 5% 2rem;color:var(--primary);overflow-wrap:anywhere}
+.av-infra-heading {text-align:center;margin:0 auto clamp(2rem,4vw,3.5rem)}
+.av-infra-heading h2 {font-size:clamp(2.25rem,4.25vw,4.4rem);line-height:1.08;margin:1rem 0}
+.av-infra-heading em {color:var(--gold-ink)}
+.av-infra-heading p:last-child:not(.eyebrow),.av-infra article p,.av-infra-note {color:var(--muted-foreground);line-height:1.7}
+.av-infra-grid {display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);gap:5%;align-items:start}
+.av-infra figure {position:sticky;top:6rem;isolation:isolate;overflow:hidden;border-radius:1rem;background:linear-gradient(135deg,#405648,#10251e);height:clamp(21rem,36vw,min(33rem,72vh));display:flex;align-items:end}
+.av-infra figure img,.av-infra figure:after {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.av-infra figure:after {content:"";background:linear-gradient(transparent 25%,#061c1670 62%,#051510f2);z-index:-1}
+.av-infra figcaption,.av-infra-controls {display:flex;align-items:center;gap:.55rem}
+.av-infra figcaption {width:100%;justify-content:space-between;color:white;padding:6%;font-size:clamp(1.5rem,2.2vw,2.2rem);line-height:1.1}
+.av-infra small {display:block;font:600 .72rem/1.6 var(--font-sans);letter-spacing:.13em;text-transform:uppercase;margin-bottom:.55rem}
+.av-infra button {cursor:pointer}
+.av-infra-controls button {display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:44px;height:44px}
+.av-infra-controls button:hover {color:#10251e;background:#faf7ec}
+.av-infra-list {position:relative;border-left:1px solid var(--border)}
+.av-infra-line {position:absolute;inset:0 auto 0 -1px;width:2px;background:var(--gold);transform-origin:top}
+.av-infra article {position:relative;padding:0 0 1.5rem 2rem}
+.av-infra article+article {padding-top:1.5rem}
+.av-infra article:after {content:"";position:absolute;bottom:0;left:2rem;right:0;border-bottom:1px solid var(--border)}
+.av-infra h3 {font-size:clamp(1.55rem,2vw,2.15rem);line-height:1.16;margin:0}
+.av-infra h3 button {display:block;width:100%;padding-right:1.65rem;text-align:left;position:relative;font:inherit}
+.av-infra h3 svg {position:absolute;right:0;top:.1rem}
+.av-infra article small {color:var(--gold-ink)}
+.av-infra article small:before {content:"";position:absolute;top:.28rem;left:calc(-2rem - 6px);width:11px;height:11px;background:var(--gold-ink);border-radius:50%}
+.av-infra article[data-complete=true] small:before {background:#398256}
+.av-infra article[data-active=true] small:before {box-shadow:0 0 0 5px var(--background),0 0 0 6px var(--gold)}
+.av-infra article p {margin:.85rem 0;white-space:pre-line}
+.av-infra article a {display:inline-flex;align-items:center;gap:.35rem;border-bottom:1px solid var(--gold);font-weight:600;font-size:.92rem}
+.av-infra-note {margin:1.3rem 0 0 2rem;font-size:.83rem;font-style:italic}
+@media(prefers-reduced-motion:no-preference){
+ .av-infra figure img,.av-infra article div:not([hidden]) {animation:av-infra-in .48s ease-out}
+ .av-infra-line {transition:transform .2s}
+ @keyframes av-infra-in {from{opacity:.15;transform:translateY(3px) scale(1.012)}to{opacity:1;transform:none}}
+}
+@media(max-width:959px){
+ .av-infra-grid {grid-template-columns:minmax(0,1fr);gap:2rem}
+ .av-infra figure {position:relative;top:auto;height:auto;aspect-ratio:1.55}
+ .av-infra-list {margin-left:.85rem}
+ .av-infra figcaption {flex-wrap:wrap;padding:5%}
+ .av-infra figcaption>div:first-child {flex:1;min-width:8rem}
+ .av-infra small {font-size:.64rem;letter-spacing:.07em}
+}
