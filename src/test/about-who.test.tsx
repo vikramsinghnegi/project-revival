@@ -30,6 +30,10 @@ it("keeps separate About photos and removes the project promotion when hidden", 
   expect(container.querySelector('a[href="/projects/dharkot-ridge"] img[src="/garden.jpg"]')).toBeInTheDocument();
   expect(screen.getByText("Explore Our Projects")).toHaveAttribute("href", "#about-projects");
   expect(container.querySelector("#about-projects")).toBeInTheDocument();
+  expect(screen.getByText(/Aarvana Estates is a Dehradun-based real estate practice/)).toBeInTheDocument();
+  cms.copy["about.17"] = "Edited principle";
+  rerender(<About />);
+  expect(screen.getByText("Edited principle")).toBeInTheDocument();
   cms.dharkot.visible = false;
   rerender(<About />);
   expect(screen.queryByText("Featured Project")).not.toBeInTheDocument();

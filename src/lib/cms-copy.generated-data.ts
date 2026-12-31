@@ -1,3 +1,4 @@
+import { aboutCopy } from "./about-copy";
 // Original static website copy, retained for editable defaults.
 export const COPY_FIELDS = [
   {
@@ -325,81 +326,7 @@ export const COPY_FIELDS = [
     page: "projects.dharkot-ridge",
     text: "A few things to know.",
   },
-  {
-    key: "about.0",
-    page: "about",
-    text: "Who we are",
-  },
-  {
-    key: "about.1",
-    page: "about",
-    text: "More than owning a property.",
-  },
-  {
-    key: "about.2",
-    page: "about",
-    text: "At Aarvana Estates, we believe real estate is about more than owning a property. It is about discovering a place that reflects your aspirations and brings you closer to the lifestyle you envision.",
-  },
-  {
-    key: "about.3",
-    page: "about",
-    text: "Our projects sit in the hills around Dehradun, Uttarakhand, where forest, terraced gardens and mountain light set the pace of the day.",
-  },
-  {
-    key: "about.4",
-    page: "about",
-    text: "The Aarvana Philosophy",
-  },
-  {
-    key: "about.5",
-    page: "about",
-    text: "A Different Perspective",
-  },
-  {
-    key: "about.6",
-    page: "about",
-    text: "on Living.",
-  },
-  {
-    key: "about.7",
-    page: "about",
-    text: "We believe meaningful spaces connect people with their surroundings, offering a sense of belonging, tranquillity and possibility.",
-  },
-  {
-    key: "about.8",
-    page: "about",
-    text: "Our projects",
-  },
-  {
-    key: "about.9",
-    page: "about",
-    text: "Addresses in the Dehradun hills.",
-  },
-  {
-    key: "about.10",
-    page: "about",
-    text: "Schedule a Site Visit",
-  },
-  {
-    key: "about.11",
-    page: "about",
-    text: "The company",
-  },
-  {
-    key: "about.12",
-    page: "about",
-    text: "Aarvana Estates LLP",
-  },
-  {
-    key: "about.13",
-    page: "about",
-    text: "A limited liability partnership based in Dehradun, Uttarakhand.",
-  },
-  {
-    key: "about.14",
-    page: "about",
-    text: "Company particulars as listed in public company records.",
-  },
+  ...aboutCopy,
   {
     key: "contact.0",
     page: "contact",
@@ -524,21 +451,6 @@ export const COPY_FIELDS = [
     key: "gallery.5",
     page: "gallery",
     text: "All images are artist impressions of a proposed development and do not depict completed properties.",
-  },
-  {
-    key: "hero.About Aarvana",
-    page: "about",
-    text: "About Aarvana",
-  },
-  {
-    key: "hero.Rooted in Nature. Inspired by Possibilities.",
-    page: "about",
-    text: "Rooted in Nature. Inspired by Possibilities.",
-  },
-  {
-    key: "hero.A Dehradun-based real estate practice built around a simple idea: nature meets luxury.",
-    page: "about",
-    text: "A Dehradun-based real estate practice built around a simple idea: nature meets luxury.",
   },
   {
     key: "hero.Contact Us",

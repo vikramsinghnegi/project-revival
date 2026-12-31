@@ -197,3 +197,26 @@ describe("CMS image source and publication", () => {
     );
   });
 });
+
+it("shows the configured WhatsApp label, supports dismissal and hides blank labels", () => {
+  publicCms = {
+    ...initialCms,
+    whatsapp: {
+      ...initialCms.whatsapp, enabled: true,
+      position: "left", alwaysShowTooltip: true, tooltip: "Ask us",
+    },
+  };
+  const { rerender } = render(<PublicCmsExtras />);
+  const link = screen.getByRole("link", { name: "Ask us" });
+  expect(link).toHaveTextContent("Ask us");
+  expect(link).toHaveAttribute("data-side", "left");
+  expect(link).toHaveAttribute("data-pinned", "true");
+  fireEvent.keyDown(link, { key: "Escape" });
+  expect(link).toHaveAttribute("data-dismissed", "true");
+  fireEvent.focus(link);
+  expect(link).toHaveAttribute("data-dismissed", "false");
+  publicCms.whatsapp.tooltip = " ";
+  rerender(<PublicCmsExtras />);
+  expect(screen.getByRole("link", { name: "WhatsApp" })).toHaveTextContent("");
+  expect(screen.queryByText("Ask us")).toBeNull();
+});

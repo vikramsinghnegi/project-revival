@@ -1,3 +1,4 @@
+import { aboutFields, aboutHero } from "./about-copy";
 // Presentation metadata only. The original CMS keys and generated copy stay unchanged.
 type CopyField = { key: string; page: string; text: string };
 type FieldGroup = readonly [string, number, readonly string[]];
@@ -52,16 +53,6 @@ const groups: Record<string, FieldGroup[]> = {
       "Enquiry",
       31,
       ["Section subtitle", "Main heading", "Heading accent", "Introduction", "Contact button"],
-    ],
-  ],
-  about: [
-    ["Who we are", 0, ["Section subtitle", "Main heading", "Introduction", "Second paragraph"]],
-    ["Philosophy", 4, ["Section subtitle", "Main heading", "Heading accent", "Description"]],
-    ["Our projects", 8, ["Section subtitle", "Main heading", "Site visit button"]],
-    [
-      "Company profile",
-      11,
-      ["Section subtitle", "Company name", "Company description", "Company records notice"],
     ],
   ],
   contact: [
@@ -119,11 +110,7 @@ const groups: Record<string, FieldGroup[]> = {
 };
 const heroLabels = ["Hero subtitle", "Hero heading", "Hero introduction"];
 const heroKeys: Record<string, string[]> = {
-  about: [
-    "About Aarvana",
-    "Rooted in Nature. Inspired by Possibilities.",
-    "A Dehradun-based real estate practice built around a simple idea: nature meets luxury.",
-  ],
+  about: [...aboutHero],
   contact: [
     "Contact Us",
     "Your Next Chapter Begins Here.",
@@ -136,6 +123,10 @@ const heroKeys: Record<string, string[]> = {
   ],
 };
 export function copyFieldPresentation(field: CopyField) {
+  if (field.page === "about" && Object.hasOwn(aboutFields, field.key)) {
+    const { group, label } = aboutFields[field.key as keyof typeof aboutFields];
+    return { group, label, long: field.text.length > 70 || /description|paragraph|notice/i.test(label) };
+  }
   if (field.key.startsWith("hero.")) {
     const index = heroKeys[field.page]?.indexOf(field.key.slice(5)) ?? -1;
     return {

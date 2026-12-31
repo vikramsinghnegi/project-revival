@@ -1341,3 +1341,47 @@ html[data-aarvana-night]:has(.aarvana-theme-toggle) {
   & .aa-journal-landscape::before {background:linear-gradient(#0d1b17c9,#0d1b17),var(--journal-valley) center/cover}
   & .aa-journal-landscape :is(.aa-journal-reading,.aa-journal-empty,.aa-journal-filters a:not([aria-current]):not(:hover)) {background:var(--card)}
 }
+
+/* Floating chat label stays inside the viewport on either side. */
+.aarvana-whatsapp-tip {
+  position: absolute;
+  right: calc(100% + 10px);
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 8rem));
+  overflow-wrap: anywhere;
+  padding: .65rem .95rem;
+  border: 1px solid #d6bd85;
+  border-radius: .85rem;
+  background: #112b21;
+  color: #fffaf1;
+  font: 600 .875rem/1.4 var(--font-sans);
+  box-shadow: 0 5px 18px #0002;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.aarvana-whatsapp[data-side="left"] .aarvana-whatsapp-tip {
+  right: auto;
+  left: calc(100% + 10px);
+}
+.aarvana-whatsapp[data-dismissed="false"]:is(:hover,:focus-visible,[data-pinned="true"]) .aarvana-whatsapp-tip {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: none) {
+  .aarvana-whatsapp[data-dismissed="false"] .aarvana-whatsapp-tip {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aarvana-whatsapp-tip {transition: opacity .18s ease, visibility .18s ease;}
+}
+@media (hover: none) {
+  .aarvana-whatsapp[data-pinned="false"]:not(:focus-visible) .aarvana-whatsapp-tip {
+    animation: aarvana-tip-timeout 0s 5s forwards;
+  }
+}
+@keyframes aarvana-tip-timeout {
+  to { opacity: 0; visibility: hidden; }
+}

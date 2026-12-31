@@ -258,7 +258,7 @@ export function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
-          <ThemeToggle />
+          {!cms.header.hideThemeToggle && <ThemeToggle />}
           <SiteNavLink
             href={safeLink(cms.header.url) || "/contact"}
             className={`${btn.primary} aarvana-talk px-5 py-3 max-lg:hidden`}

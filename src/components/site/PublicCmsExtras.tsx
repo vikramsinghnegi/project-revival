@@ -77,6 +77,9 @@ export function PublicCmsExtras() {
     return undefined;
   }, [cms.seo.noindex]);
   const w = cms.whatsapp;
+  const tip = w.tooltip?.trim() || "";
+  const [dismissed, setDismissed] = useState(false);
+  useEffect(() => setDismissed(false), [path, tip, w.alwaysShowTooltip]);
   const number = w.number.replace(/\D/g, "");
   const visible = w.enabled && number.length >= 10 && (!w.page || w.page === path);
   return (
@@ -86,15 +89,21 @@ export function PublicCmsExtras() {
           href={"https://wa.me/" + number + "?text=" + encodeURIComponent(w.message)}
           target="_blank"
           rel="noreferrer"
-          aria-label={w.tooltip || "WhatsApp"}
-          title={w.tooltip}
-          className="fixed z-40 bottom-6 flex size-14 items-center justify-center rounded-full shadow-xl text-white transition-transform hover:scale-105"
+          aria-label={tip || "WhatsApp"}
+          data-side={w.position === "left" ? "left" : "right"}
+          data-pinned={!!w.alwaysShowTooltip}
+          data-dismissed={dismissed}
+          onKeyDown={event => { if (event.key === "Escape") setDismissed(true); }}
+          onPointerEnter={() => setDismissed(false)}
+          onFocus={() => setDismissed(false)}
+          className="aarvana-whatsapp fixed z-40 bottom-6 flex size-14 items-center justify-center rounded-full shadow-xl text-white transition-transform hover:scale-105"
           style={{
             background: /^#[0-9a-f]{6}$/i.test(w.color) ? w.color : "#128c7e",
             ...(w.position === "left" ? { left: "1.5rem" } : { right: "1.5rem" }),
           }}
         >
-          <MessageCircle size={28} />
+          <MessageCircle size={28} aria-hidden="true" />
+          {tip && <span key={path} className="aarvana-whatsapp-tip" aria-hidden="true">{tip}</span>}
         </a>
       )}
       {current && (

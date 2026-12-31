@@ -67,6 +67,7 @@ import {
 import { copyFieldPresentation } from "@/lib/copy-editor-fields";
 import { imageDisclosure, type ImageDisclosureOverride } from "@/lib/image-disclosure";
 import { ARTIST_LABEL } from "@/lib/site";
+import { company, aboutDefault } from "@/lib/about-copy";
 import { COPY_FIELDS } from "@/lib/cms-copy.generated-data";
 import {
   getHomeFaq,
@@ -775,7 +776,10 @@ export function CopyEditor({
     string,
     { field: (typeof COPY_FIELDS)[number]; label: string; long: boolean }[]
   >();
-  for (const field of COPY_FIELDS) {
+  for (const entry of COPY_FIELDS) {
+    const field = entry.key === "about.3"
+      ? { ...entry, text: aboutDefault("about.3", source.dharkot.visible) }
+      : entry;
     if (field.page !== selected) continue;
     const presentation = copyFieldPresentation(field);
     const value = searchSnapshot[field.key] ?? e.value[field.key] ?? field.text;
@@ -797,7 +801,7 @@ export function CopyEditor({
       {page === "built-in" && (
         <label className="aa-field">
           Existing page
-          <select value={selectedPage} onChange={(e) => setSelectedPage(e.target.value)}>
+          <select value={selectedPage} onChange={(e) => { setSelectedPage(e.target.value); setSearch(""); setSearchSnapshot({}); }}>
             <option value="about">About us</option>
             <option value="contact">Contact us</option>
           </select>
@@ -811,6 +815,12 @@ export function CopyEditor({
           setSearch(value);
         }}
       />
+      {selected === "about" && (
+        <p className="aa-muted">
+          Sections follow the website order. Project names and visibility come from Projects.
+          Company registration details are shown as recorded on the website.
+        </p>
+      )}
       {groups.size === 0 && <p className="aa-muted">No matching content.</p>}
       <div className="aa-copy-groups">
         {[...groups].map(([group, items]) => (
@@ -833,6 +843,16 @@ export function CopyEditor({
                   />
                 </div>
               ))}
+              {selected === "about" && group === "Company profile" && !query && (
+                <dl className="aa-wide">
+                  {company.map(({ label, value }) => (
+                    <div key={label}>
+                      <dt className="font-semibold">{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
             </div>
           </details>
         ))}
@@ -3004,6 +3024,7 @@ export function CmsDashboard({
                   {editor("header", "Header settings", [
                     ...fields("button", "url"),
                     boolean("sticky", "Sticky header"),
+                    boolean("hideThemeToggle", "Hide light/dark theme toggle on desktop and mobile"),
                   ])}
                 </>
               )}
@@ -3032,7 +3053,10 @@ export function CmsDashboard({
               {tab === "WhatsApp" &&
                 editor("whatsapp", "Floating WhatsApp", [
                   boolean("enabled", "Enable widget"),
-                  ...fields("number", "message", "position", "color", "tooltip", "page"),
+                  ...fields("number", "message", "position", "color"),
+                  { key: "tooltip", label: "Tooltip text (leave blank to hide)" },
+                  boolean("alwaysShowTooltip", "Always show tooltip beside the WhatsApp button"),
+                  ...fields("page"),
                 ])}
               {tab === "Social Media" && (
                 <LinksEditor k="social" source={source} refresh={refresh} title="Social links" />

@@ -223,7 +223,7 @@ export const initialCms = {
     imageDisclosureText: "",
     imageDisclosures: {} as Record<string, ImageDisclosureOverride>,
   },
-  header: { button: "Enquire Now", url: "/contact", sticky: true },
+  header: { button: "Enquire Now", url: "/contact", sticky: true, hideThemeToggle: false },
   footer: {
     description: SITE.tagline,
     disclaimer: DISCLAIMER,
@@ -238,6 +238,7 @@ export const initialCms = {
     position: "right",
     color: "#128c7e",
     tooltip: "Chat with Aarvana",
+    alwaysShowTooltip: false,
     page: "",
   },
   popups: [] as Popup[],
