@@ -67,7 +67,7 @@ import {
 import { copyFieldPresentation } from "@/lib/copy-editor-fields";
 import { imageDisclosure, type ImageDisclosureOverride } from "@/lib/image-disclosure";
 import { ARTIST_LABEL } from "@/lib/site";
-import { company, aboutDefault } from "@/lib/about-copy";
+import { company, aboutDefault, aboutProjects, aboutHero, aboutCopy } from "@/lib/about-copy";
 import { COPY_FIELDS } from "@/lib/cms-copy.generated-data";
 import {
   getHomeFaq,
@@ -95,6 +95,7 @@ import {
 import { IMAGES, GALLERY_THEMES, LOGO_URL, EMBLEM_URL } from "@/lib/images";
 import { BrandLogo, logoHeight } from "@/components/site/BrandLogo";
 import { db, ensure, readAdminCms, saveCms, uploadMedia, registerMedia } from "@/lib/cms-admin";
+import { projectsQuery } from "@/lib/projects.functions";
 import { cmsQuery } from "@/lib/cms.functions";
 import { socialUrl, socialPlatforms } from "@/lib/footer-contact";
 import { galleryCover, coverKeys, positions, resetCover } from "@/lib/gallery-cover";
@@ -761,32 +762,95 @@ export function CopyEditor({
   source,
   refresh,
   page,
+  published,
+  upcoming = [],
 }: {
   source: Cms;
   refresh: () => Promise<unknown>;
   page: string;
+  published?: Cms;
+  upcoming?: ReadonlyArray<{ slug: string; name: string; location: string }>;
 }) {
   const e = useEditor("copy", source, refresh);
   const [search, setSearch] = useState("");
-  const [searchSnapshot, setSearchSnapshot] = useState<Record<string, string>>({});
+  const [searchSnapshot, setSearchSnapshot] = useState<Record<string, string>>(
+    {},
+  );
   const [selectedPage, setSelectedPage] = useState("about");
   const selected = page === "built-in" ? selectedPage : page;
   const query = search.trim().toLowerCase();
+  const [editing, setEditing] = useState(false);
+  const about = selected === "about";
+  const live = about ? published : undefined;
+  const site = live ?? source;
+  const projectRows = aboutProjects(site, upcoming);
+  const publishedValues = Object.fromEntries(
+    aboutCopy.map(({ key, text }) => [
+      key,
+      site.copy[key] ??
+        (key === "about.3" ? aboutDefault(key, site.dharkot.visible) : text),
+    ]),
+  );
+  const visibleOnAbout = (key: string) =>
+    site.dharkot.visible || !["about.16", "about.23"].includes(key);
+  const differences = aboutCopy.filter(({ key }) => visibleOnAbout(key)).filter(
+    ({ key, text }) =>
+      publishedValues[key] !==
+      (e.value[key] ??
+        (key === "about.3" ? aboutDefault(key, site.dharkot.visible) : text)),
+  );
+  const preview = !!live && !editing && differences.length > 0;
+  const headings: Record<string, string | undefined> = {
+    "Page hero": publishedValues["hero." + aboutHero[1]],
+    "Who we are": publishedValues["about.1"],
+    "Featured project": projectRows[0]?.name ?? "",
+    Philosophy: [publishedValues["about.5"], publishedValues["about.6"]].join(
+      " ",
+    ),
+    "Our projects": publishedValues["about.9"],
+    "Company profile": publishedValues["about.12"],
+  };
+  const subtitles: Record<string, string | undefined> = {
+    "Page hero": publishedValues["hero." + aboutHero[0]],
+    "Who we are": publishedValues["about.0"],
+    "Featured project": publishedValues["about.16"],
+    Philosophy: publishedValues["about.4"],
+    "Our projects": publishedValues["about.8"],
+    "Company profile": publishedValues["about.11"],
+  };
   const groups = new Map<
     string,
     { field: (typeof COPY_FIELDS)[number]; label: string; long: boolean }[]
   >();
   for (const entry of COPY_FIELDS) {
-    const field = entry.key === "about.3"
-      ? { ...entry, text: aboutDefault("about.3", source.dharkot.visible) }
-      : entry;
+    const field =
+      entry.key === "about.3"
+        ? { ...entry, text: aboutDefault("about.3", site.dharkot.visible) }
+        : entry;
     if (field.page !== selected) continue;
+    if (about && !visibleOnAbout(field.key)) continue;
     const presentation = copyFieldPresentation(field);
+    const extra = about
+      ? [
+          publishedValues[field.key],
+          headings[presentation.group],
+          ...(presentation.group === "Our projects"
+            ? projectRows.map((p) => p.name + " " + p.location)
+            : []),
+          ...(presentation.group === "Company profile"
+            ? company.map((c) => c.label + " " + c.value)
+            : []),
+        ]
+      : [];
     const value = searchSnapshot[field.key] ?? e.value[field.key] ?? field.text;
     if (
-      ![value, field.text, presentation.label, presentation.group].some((x) =>
-        x.toLowerCase().includes(query),
-      )
+      ![
+        value,
+        field.text,
+        presentation.label,
+        presentation.group,
+        ...extra,
+      ].some((x) => x?.toLowerCase().includes(query))
     )
       continue;
     const items = groups.get(presentation.group) ?? [];
@@ -795,13 +859,25 @@ export function CopyEditor({
   }
   return (
     <Panel
-      title="Original page content"
-      desc="Edit the existing text without changing the page layout. Original values are retained until published."
+      title={live ? "About Us" : "Original page content"}
+      desc={
+        live
+          ? "Section headings show the published website. Manage project names and visibility in Projects."
+          : "Edit the existing text without changing the page layout."
+      }
     >
       {page === "built-in" && (
         <label className="aa-field">
           Existing page
-          <select value={selectedPage} onChange={(e) => { setSelectedPage(e.target.value); setSearch(""); setSearchSnapshot({}); }}>
+          <select
+            value={selectedPage}
+            onChange={(e) => {
+              setSelectedPage(e.target.value);
+              setEditing(false);
+              setSearch("");
+              setSearchSnapshot({});
+            }}
+          >
             <option value="about">About us</option>
             <option value="contact">Contact us</option>
           </select>
@@ -815,11 +891,36 @@ export function CopyEditor({
           setSearch(value);
         }}
       />
-      {selected === "about" && (
-        <p className="aa-muted">
-          Sections follow the website order. Project names and visibility come from Projects.
-          Company registration details are shown as recorded on the website.
-        </p>
+      {live && (
+        <div className="aa-actions">
+          <a
+            className="underline"
+            href="/about"
+            target="_blank"
+            rel="noreferrer"
+          >
+            View About Us ↗
+          </a>
+          {differences.length > 0 ? (
+            <>
+              <span>
+                {preview ? "Published text" : "Editing draft"} ·{" "}
+                {differences.length} different fields
+              </span>
+              <Button
+                onClick={() => {
+                  setEditing(!editing);
+                  setSearch("");
+                  setSearchSnapshot({});
+                }}
+              >
+                {preview ? "Edit draft" : "View published text"}
+              </Button>
+            </>
+          ) : (
+            <span>Text matches the published page</span>
+          )}
+        </div>
       )}
       {groups.size === 0 && <p className="aa-muted">No matching content.</p>}
       <div className="aa-copy-groups">
@@ -830,20 +931,69 @@ export function CopyEditor({
             open={query ? true : undefined}
           >
             <summary>
-              {group} <ChevronDown size={16} aria-hidden="true" />
+              {live ? (
+                <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                  {subtitles[group] || group}
+                  <small className="aa-muted block">{headings[group]}</small>
+                </span>
+              ) : (
+                group
+              )}{" "}
+              <ChevronDown size={16} aria-hidden="true" />
             </summary>
             <div className="aa-grid">
               {items.map(({ field, label, long }) => (
                 <div key={field.key} className={long ? "aa-wide" : undefined}>
-                  <Field
-                    label={label}
-                    value={e.value[field.key] ?? field.text}
-                    type={long ? "textarea" : "text"}
-                    onChange={(x) => e.setValue((old) => ({ ...old, [field.key]: x }))}
-                  />
+                  {preview ? (
+                    <div className="break-words">
+                      <strong>{label}</strong>
+                      <p>{publishedValues[field.key] || "(empty)"}</p>
+                    </div>
+                  ) : (
+                    <Field
+                      label={label}
+                      value={e.value[field.key] ?? field.text}
+                      type={long ? "textarea" : "text"}
+                      onChange={(x) => {
+                        if (live) setEditing(true);
+                        e.setValue((old) => ({ ...old, [field.key]: x }));
+                      }}
+                    />
+                  )}
+                  {live &&
+                    !preview &&
+                    differences.some((d) => d.key === field.key) && (
+                      <div className="aa-muted">
+                        <p>
+                          Published · {publishedValues[field.key] || "(empty)"}
+                        </p>
+                        <Button
+                          onClick={() =>
+                            e.setValue((old) => {
+                              const next = { ...old };
+                              if (Object.hasOwn(live.copy, field.key))
+                                next[field.key] = live.copy[field.key]!;
+                              else delete next[field.key];
+                              return next;
+                            })
+                          }
+                        >
+                          Use published text
+                        </Button>
+                      </div>
+                    )}
                 </div>
               ))}
-              {selected === "about" && group === "Company profile" && !query && (
+              {live && group === "Our projects" && (
+                <ul className="aa-wide">
+                  {projectRows.map((p) => (
+                    <li key={p.key}>
+                      {p.name} · {p.location}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {about && group === "Company profile" && (
                 <dl className="aa-wide">
                   {company.map(({ label, value }) => (
                     <div key={label}>
@@ -857,7 +1007,7 @@ export function CopyEditor({
           </details>
         ))}
       </div>
-      <Actions {...e} />
+      {!preview && <Actions {...e} />}
     </Panel>
   );
 }
@@ -2810,6 +2960,7 @@ export function CmsDashboard({
       return r.data ?? [];
     },
   });
+  const publicProjects = useQuery({ ...projectsQuery, enabled: tab === "Pages" });
   const source = cms.data?.current ?? initialCms;
   const refresh = async () => {
     await Promise.all([
@@ -2997,7 +3148,7 @@ export function CmsDashboard({
               {tab === "Pages" && (
                 <>
                   <PagesEditor source={source} refresh={refresh} />
-                  <CopyEditor source={source} refresh={refresh} page="built-in" />
+                  <CopyEditor source={source} refresh={refresh} page="built-in" published={cms.data?.published} upcoming={publicProjects.data ?? []} />
                 </>
               )}
               {tab === "Gallery" && (

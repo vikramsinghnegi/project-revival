@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Cms, Media } from "./cms";
-import { initialCms } from "./cms";
+import { initialCms, mergeCms } from "./cms";
 export const db = supabase as unknown as SupabaseClient;
 export function ensure(error: { message: string } | null) {
   if (error) throw new Error(error.message);
@@ -27,6 +27,7 @@ export async function readAdminCms() {
     }
   return {
     current: current as Cms,
+    published: mergeCms(live.data ?? []),
     liveKeys: new Set((live.data ?? []).map((r) => r.key)),
     draftKeys: new Set((draft.data ?? []).map((r) => r.key)),
   };

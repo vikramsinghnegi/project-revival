@@ -1,4 +1,4 @@
-import { company, aboutDefault, aboutFields, aboutHero } from "@/lib/about-copy";
+import { aboutProjects, company, aboutDefault, aboutFields, aboutHero } from "@/lib/about-copy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
@@ -45,19 +45,7 @@ function About() {
   const heading = text("about.1");
   const mainPhoto = cms.photos["about-who-main"];
   const widePhoto = cms.photos["about-who-small"];
-  const projects = [
-    ...(cms.dharkot.visible
-      ? [
-          {
-            key: "dharkot-ridge",
-            name: cms.dharkot.name || DHARKOT_RIDGE.name,
-            location: DHARKOT_RIDGE.location,
-            slug: null,
-          },
-        ]
-      : []),
-    ...upcoming.map((p) => ({ key: p.slug, name: p.name, location: p.location, slug: p.slug })),
-  ];
+  const projects = aboutProjects(cms, upcoming);
   return (
     <div className="aarvana-about-motion">
       <style>{`

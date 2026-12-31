@@ -174,3 +174,29 @@ describe("image disclosure and admin editing", () => {
     ).toBe(true);
   });
 });
+
+it("opens published About text before a conflicting draft and restores one field without publishing", async () => {
+  const published = { ...initialCms, copy: { "about.1": "Live hillside heading" } };
+  const source = { ...initialCms, copy: { "about.1": "Older draft", "index.5": "Keep home" } };
+  render(<CopyEditor page="built-in" source={source} published={published}
+    upcoming={[{ name: "Aurelia Villa – Thanno", location: "Thanno", slug: "aurelia" }]}
+    refresh={vi.fn().mockResolvedValue(undefined)} />);
+  expect(screen.getAllByText("Live hillside heading").length).toBeGreaterThan(0);
+  expect(screen.getByText("Aurelia Villa – Thanno · Thanno")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Publish changes" })).toBeNull();
+  fireEvent.click(screen.getByText("Edit draft"));
+  expect(screen.getByDisplayValue("Older draft")).toBeInTheDocument();
+  fireEvent.click(screen.getByText("Use published text"));
+  expect(screen.getByDisplayValue("Live hillside heading")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
+  await waitFor(() => expect(saveCms).toHaveBeenCalledWith("copy",
+    { "about.1": "Live hillside heading", "index.5": "Keep home" }, false));
+});
+
+it("uses published project visibility and the same hidden-project fallback as About", () => {
+  const published = { ...initialCms, dharkot: { ...initialCms.dharkot, visible: false } };
+  render(<CopyEditor page="built-in" source={initialCms} published={published} refresh={vi.fn()} />);
+  expect(screen.queryByText("Featured Project")).toBeNull();
+  expect(screen.getByDisplayValue(/Our projects sit in the hills/)).toBeInTheDocument();
+  expect(screen.queryByDisplayValue(/twelve 200-gaj plots/)).toBeNull();
+});

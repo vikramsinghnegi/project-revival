@@ -1,4 +1,5 @@
-import { COMPANY, SITE } from "./site";
+import type { Cms } from "./cms";
+import { COMPANY, SITE, DHARKOT_RIDGE } from "./site";
 
 export const company = [
   { label: "Legal name", value: SITE.legalName },
@@ -148,3 +149,22 @@ export const aboutCopy = [
     text: field.text,
   })),
 ];
+
+export function aboutProjects(
+  cms: Cms,
+  upcoming: ReadonlyArray<{ slug: string; name: string; location: string }>,
+) {
+  return [
+    ...(cms.dharkot.visible
+      ? [
+          {
+            key: "dharkot-ridge",
+            name: cms.dharkot.name || DHARKOT_RIDGE.name,
+            location: DHARKOT_RIDGE.location,
+            slug: null,
+          },
+        ]
+      : []),
+    ...upcoming.map((p) => ({ key: p.slug, name: p.name, location: p.location, slug: p.slug })),
+  ];
+}
