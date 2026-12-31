@@ -1,6 +1,6 @@
 import { CmsText } from "@/components/site/CmsText";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { Photo } from "@/components/site/Photo";
 import { Reveal } from "@/components/site/Reveal";
@@ -57,6 +57,9 @@ const company = [
 function About() {
   const upcoming = useProjects();
   const cms = useCms();
+  const heading = cms.copy["about.1"] ?? "More than owning a property.";
+  const mainPhoto = cms.photos["about-who-main"];
+  const widePhoto = cms.photos["about-who-small"];
   const projects = [
     ...(cms.dharkot.visible
       ? [
@@ -93,49 +96,69 @@ function About() {
         image={IMAGES.valleyView}
       />
 
-      <section className="section-y">
-        <div className="container-site grid items-center gap-8 lg:grid-cols-[5fr_6fr] lg:gap-x-20 lg:gap-y-12">
-          <Reveal className="lg:col-start-2 lg:row-start-1">
-            <Eyebrow>
-              <CmsText id="about.0" fallback={"Who we are"} />
-            </Eyebrow>
-            <h2 className="mt-7 text-4xl sm:text-5xl">
-              <CmsText id="about.1" fallback={"More than owning a property."} />
-            </h2>
-            <p className="mt-8 border-l-2 border-gold pl-5 font-serif text-2xl leading-snug text-primary">
-              <CmsText
-                id="about.2"
-                fallback={
-                  "At Aarvana Estates, we believe real estate is about more than owning a property. It is about discovering a place that reflects your aspirations and brings you closer to the lifestyle you envision."
-                }
-              />
-            </p>
-            <p className="mt-5 text-muted-foreground">
-              <CmsText
-                id="about.3"
-                fallback={
-                  "Our projects sit in the hills around Dehradun, Uttarakhand, where forest, terraced gardens and mountain light set the pace of the day."
-                }
-              />
-            </p>
-            <p className="mt-5 text-muted-foreground">
-              Rooted in Dehradun and built for tomorrow, Aarvana Estates brings a nature-inspired
-              perspective to hillside living. Its proposed Dharkot Ridge community illustrates this
-              approach through terraced planning, garden spaces and pedestrian connections that
-              bring everyday life closer to the surrounding landscape.
-            </p>
-          </Reveal>
-          <Reveal delay={120} className="lg:col-start-1 lg:row-start-1">
-            <Photo image={cms.photos["about-who-main"] ? { ...IMAGES.balconyDawn, src: cms.photos["about-who-main"]!, srcSm: cms.photos["about-who-main"]! } : IMAGES.balconyDawn} className="aspect-[5/4] rounded-t-full shadow-soft lg:aspect-[4/5]" />
-          </Reveal>
-          <Reveal delay={160} className="lg:col-span-2">
+      <section aria-labelledby="who-title">
+        <div className="mx-auto grid max-w-[100rem] items-center gap-8 px-[5%] py-10 md:py-14 lg:grid-cols-[1.2fr_1fr] lg:gap-[4vw]">
+          <Reveal className="relative aspect-[3/2] overflow-hidden rounded-xl lg:aspect-auto lg:min-h-[clamp(25rem,36vw,36rem)] lg:self-stretch">
             <Photo
-              image={cms.photos["about-who-small"] ? { ...IMAGES.gardenPath, src: cms.photos["about-who-small"]!, srcSm: cms.photos["about-who-small"]! } : IMAGES.gardenPath}
-              className="aspect-[2/1] rounded-2xl md:aspect-[4/1]"
-              sizes="100vw"
+              image={mainPhoto ? { ...IMAGES.balconyDawn, src: mainPhoto, srcSm: mainPhoto } : IMAGES.balconyDawn}
+              className="absolute inset-0"
             />
           </Reveal>
+          <Reveal delay={100} className="min-w-0 [overflow-wrap:anywhere]">
+            <Eyebrow>
+              <CmsText id="about.0" fallback="Who we are" />
+            </Eyebrow>
+            <h2 id="who-title" className="mt-5 text-[clamp(2.6rem,4.6vw,5rem)] leading-[1.02] text-primary">
+              {heading === "More than owning a property." ? (
+                <>More than owning <em className="block text-gold-ink">a property.</em></>
+              ) : heading}
+            </h2>
+            <p className="mt-6 text-base leading-relaxed sm:text-lg">
+              <CmsText
+                id="about.2"
+                fallback="Aarvana Estates is a Dehradun-based real estate practice. We design homes around the landscape, the light and the way people live."
+              />
+            </p>
+            <p className="mt-4 text-base leading-relaxed sm:text-lg">
+              <CmsText
+                id="about.3"
+                fallback={cms.dharkot.visible
+                  ? "At Dharkot Ridge, our proposed villa community brings this idea to life through terraced gardens and walking paths that follow the hillside."
+                  : "Our projects sit in the hills around Dehradun, Uttarakhand, where forest, terraced gardens and mountain light set the pace of the day."}
+              />
+            </p>
+            {projects.length > 0 && (
+              <a href="#about-projects" className={`${btn.primary} mt-7`}>
+                Explore Our Projects <ArrowUpRight className="size-5" aria-hidden="true" />
+              </a>
+            )}
+          </Reveal>
         </div>
+        {cms.dharkot.visible && (
+          <Reveal>
+            <Link
+              to={DHARKOT_RIDGE.to}
+              className="group relative isolate flex min-h-[clamp(19rem,24vw,30rem)] items-center overflow-hidden bg-primary text-primary-foreground focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-gold"
+            >
+              <Photo
+                image={widePhoto ? { ...IMAGES.gardenPath, src: widePhoto, srcSm: widePhoto } : IMAGES.gardenPath}
+                sizes="100vw"
+                className="absolute inset-0 -z-20"
+                imgClassName="motion-safe:group-hover:scale-[1.04]"
+              />
+              <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-forest-deep/95 via-forest-deep/45 to-transparent" />
+              <span className="mx-auto block w-full max-w-[100rem] px-[5%] pt-10 pb-16">
+                <span className="eyebrow text-gold">Featured Project</span>
+                <span className="mt-3 block max-w-[18ch] font-serif text-5xl leading-tight [overflow-wrap:anywhere] md:text-6xl">
+                  {cms.dharkot.name || DHARKOT_RIDGE.name}
+                </span>
+                <span className="mt-4 grid size-12 place-items-center rounded-full border border-current transition-colors group-hover:bg-primary-foreground group-hover:text-primary">
+                  <ArrowUpRight aria-hidden="true" />
+                </span>
+              </span>
+            </Link>
+          </Reveal>
+        )}
       </section>
 
       <section className="section-y bg-primary text-primary-foreground">
@@ -174,7 +197,7 @@ function About() {
         </div>
       </section>
 
-      <section className="section-y">
+      <section id="about-projects" className="section-y scroll-mt-24">
         <div className="container-site grid items-center gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20">
           <Reveal>
             <Photo image={IMAGES.stoneWalkway} className="aspect-[4/3] shadow-soft" />
