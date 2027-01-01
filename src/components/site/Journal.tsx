@@ -22,7 +22,7 @@ function ArticleCard({ p }: { p: Page }) {
           <>
             <ProgressiveImage
               src={image}
-              alt={p.journal?.imageAlt || p.title}
+              alt={p.journal?.imageAlt || p.title} width={1600} height={900} decoding="async"
               loading="lazy"
               className="h-full w-full object-cover"
             />
@@ -221,7 +221,7 @@ export function JournalArticle({
           <figure className="aa-journal-hero-image">
             <ProgressiveImage
               src={image}
-              alt={p.journal?.imageAlt || p.title}
+              alt={p.journal?.imageAlt || p.title} width={1600} height={900} decoding="async"
               className="w-full object-cover"
               fetchPriority="high"
             />
@@ -245,7 +245,8 @@ export function JournalArticle({
                   <figure>
                     <ProgressiveImage
                       src={safeImage(b.image)}
-                      alt={b.title || p.title}
+                      alt={b.imageAlt?.trim() || b.title || p.title}
+                      decoding="async" width={1200} height={800}
                       loading="lazy"
                       className="w-full rounded-xl"
                     />

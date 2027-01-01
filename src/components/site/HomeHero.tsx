@@ -27,6 +27,16 @@ export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
     observer.observe(header);
     return () => observer.disconnect();
   }, []);
+  const [videoReady,setVideoReady] = useState(false);
+  useEffect(()=>{
+    if(!videoUrl)return;
+    const network = (navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
+    if(network?.saveData||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+    const show=()=>setVideoReady(true);
+    if(document.readyState==="complete")show();
+    else window.addEventListener("load",show,{once:true});
+    return ()=>window.removeEventListener("load",show);
+  },[videoUrl]);
   const cms = useCms();
   const c = cms.hero;
   const original = usePhoto()(IMAGES.villasSunrise);
@@ -61,19 +71,20 @@ export function HomeHero({ videoUrl }: { videoUrl?: string | null }) {
           src={hero.src}
           srcSet={imageSrcSet(hero.src, hero.srcSm)}
           sizes="100vw"
-          alt={hero.alt}
+          alt={c.imageAlt?.trim() || hero.alt}
           width={1672}
           height={941}
           fetchPriority="high"
           className="slow-zoom h-full w-full object-cover object-[62%_center] md:object-center"
         />
       </picture>
-      {videoUrl ? (
+      {videoUrl && videoReady ? (
         <video
           data-testid="hero-video"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-[62%_center] md:object-center motion-reduce:hidden"
           src={videoUrl}
           poster={hero.src}
+          preload="none"
           autoPlay
           muted
           loop

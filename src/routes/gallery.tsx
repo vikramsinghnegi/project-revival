@@ -1,3 +1,5 @@
+import { cmsQuery } from "@/lib/cms.functions";
+import { metadata, seoHead, coreEntries } from "@/lib/seo";
 import { GalleryBackground } from "@/components/site/GalleryBackground";
 import { imageUrl } from "@/lib/image-url";
 import { useCms, usePhoto } from "@/hooks/use-cms";
@@ -13,23 +15,11 @@ export const Route = createFileRoute("/gallery")({
     const theme = GALLERY_THEMES.find((t) => t === search["theme"]);
     return theme ? { theme } : {};
   },
-  head: () => ({
-    meta: [
-      { title: "Gallery — Aarvana Estates" },
-      {
-        name: "description",
-        content:
-          "A curated gallery of Dharkot Ridge architectural visualisations: closer to nature, refined living and peaceful surroundings.",
-      },
-      { property: "og:title", content: "Gallery — Aarvana Estates" },
-      {
-        property: "og:description",
-        content: "Curated architectural visualisations of Dharkot Ridge, Dehradun.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: async ({context}) => {
+    const c=await context.queryClient.ensureQueryData(cmsQuery);
+    return metadata(c,coreEntries(c).find(e=>e.path==="/gallery")!);
+  },
+  head: ({loaderData}) => seoHead(loaderData),
   component: Gallery,
 });
 

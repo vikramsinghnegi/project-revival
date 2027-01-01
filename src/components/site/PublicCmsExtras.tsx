@@ -66,16 +66,6 @@ export function PublicCmsExtras() {
       el.href = prev;
     };
   }, [cms.brand.favicon]);
-  useEffect(() => {
-    if (cms.seo.noindex) {
-      const el = document.createElement("meta");
-      el.name = "robots";
-      el.content = "noindex";
-      document.head.append(el);
-      return () => el.remove();
-    }
-    return undefined;
-  }, [cms.seo.noindex]);
   const w = cms.whatsapp;
   const tip = w.tooltip?.trim() || "";
   const [dismissed, setDismissed] = useState(false);

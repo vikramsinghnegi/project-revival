@@ -1,3 +1,5 @@
+import { cmsQuery } from "@/lib/cms.functions";
+import { metadata, seoHead, coreEntries } from "@/lib/seo";
 import { aboutProjects, company, aboutDefault, aboutFields, aboutHero } from "@/lib/about-copy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -12,23 +14,11 @@ import { useProjects } from "@/hooks/use-projects";
 import { DHARKOT_RIDGE } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About Us — Aarvana Estates" },
-      {
-        name: "description",
-        content:
-          "Rooted in nature, inspired by possibilities. Learn how Aarvana Estates LLP approaches places and living in Dehradun, Uttarakhand.",
-      },
-      { property: "og:title", content: "About Us — Aarvana Estates" },
-      {
-        property: "og:description",
-        content: "Rooted in nature, inspired by possibilities — the Aarvana Estates philosophy.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: async ({context}) => {
+    const c=await context.queryClient.ensureQueryData(cmsQuery);
+    return metadata(c,coreEntries(c).find(e=>e.path==="/about")!);
+  },
+  head: ({loaderData}) => seoHead(loaderData),
   component: About,
 });
 

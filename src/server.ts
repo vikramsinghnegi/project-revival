@@ -51,42 +51,44 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const url = new URL(request.url);
-      if (url.pathname === "/sitemap.xml") {
-        const [{ readCms }, { readProjects }] = await Promise.all([
-          import("./lib/cms.server"),
-          import("./lib/projects.server"),
-        ]);
-        const [cms, projects] = await Promise.all([readCms(), readProjects()]);
-        const { isJournal, publishedJournal, journalUrl } = await import("./lib/journal");
-        const journal = publishedJournal(cms.pages);
-        const { getRegionalSettings, regionalPageSlug, hasRegionalContent } =
-          await import("./lib/home-growth");
-        // Match the public /pages/$slug route, independently of menu and homepage placement.
-        const regional = getRegionalSettings(cms.homeBlocks);
-        const paths = new Set([
-          "/",
-          "/about",
-          "/gallery",
-          "/contact",
-          "/privacy",
-          ...(journal.length ? ["/blog", ...journal.map((p) => journalUrl(p.slug))] : []),
-          ...(cms.dharkot.visible ? ["/projects/dharkot-ridge"] : []),
-          ...projects
-            .filter((p) => p.slug !== "dharkot-ridge")
-            .map((p) => "/projects/" + encodeURIComponent(p.slug)),
-          ...(hasRegionalContent(regional)
-            ? ["/pages/" + regionalPageSlug(cms.pages)]
-            : []),
-          ...cms.pages
-            .filter((p) => !isJournal(p) && p.published)
-            .map((p) => "/pages/" + encodeURIComponent(p.slug)),
-        ]);
+      if (url.pathname === "/privacy" || url.pathname === "/privacy/") {
+        return Response.redirect(url.origin + "/pages/privacy" + url.search, 301);
+      }
+      if (url.pathname === "/sitemap.xml" || url.pathname === "/robots.txt") {
+        const [{ readCms }, { catalogue, resolveSeo, originFor, sitemapImages }] =
+          await Promise.all([import("./lib/cms.server"), import("./lib/seo")]);
+        const cms = await readCms(true);
+        if (url.pathname === "/robots.txt") {
+          return new Response(
+            "User-agent: *\nAllow: /\nSitemap: " + originFor(cms.seo) + "/sitemap.xml\n",
+            {
+              headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+            },
+          );
+        }
+        const { readProjects } = await import("./lib/projects.server");
+        const paths = catalogue(cms, await readProjects(true)).flatMap((e) => {
+          const m = resolveSeo(cms.seo, e);
+          return m.included ? [{ url: m.canonical, images: sitemapImages(cms, e) }] : [];
+        });
         const escape = (v: string) =>
           v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         return new Response(
-          '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-            (cms.seo.noindex ? [] : Array.from(paths))
-              .map((p) => "<url><loc>" + escape(url.origin + p) + "</loc></url>")
+          '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' +
+            paths
+              .map(
+                (p) =>
+                  "<url><loc>" +
+                  escape(p.url) +
+                  "</loc>" +
+                  p.images
+                    .map(
+                      (src) =>
+                        "<image:image><image:loc>" + escape(src) + "</image:loc></image:image>",
+                    )
+                    .join("") +
+                  "</url>",
+              )
               .join("") +
             "</urlset>",
           {
@@ -99,6 +101,19 @@ export default {
       }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
+      if (
+        response.status === 404 &&
+        ["GET", "HEAD"].includes(request.method) &&
+        /^\/(pages|blog|projects)\/[a-z0-9-]+$/.test(url.pathname)
+      ) {
+        const { readCms } = await import("./lib/cms.server");
+        const { validPath } = await import("./lib/seo");
+        const rules = (await readCms()).seo.redirects ?? [];
+        const to = rules.find((r) => r.from === url.pathname)?.to;
+        if (to && validPath(to) && !rules.some((r) => r.from === to)) {
+          return Response.redirect(url.origin + to + url.search, 301);
+        }
+      }
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);

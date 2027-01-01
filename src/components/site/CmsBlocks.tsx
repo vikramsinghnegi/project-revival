@@ -44,8 +44,9 @@ export function CmsBlocks({ blocks }: { blocks: Block[] }) {
                     <ProgressiveImage
                       src={safeImage(b.image)}
                       loading="lazy"
-                      alt={b.title}
-                      className="w-full rounded-xl object-cover"
+                      alt={b.imageAlt?.trim() || b.title}
+                      decoding="async" width={1200} height={800}
+                      className="h-auto w-full rounded-xl object-cover"
                     />
                     <figcaption className="mt-2 text-xs text-muted-foreground">
                       Conceptual rendering / illustrative visual

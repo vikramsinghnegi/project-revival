@@ -1,3 +1,5 @@
+import { cmsQuery } from "@/lib/cms.functions";
+import { metadata, seoHead, coreEntries } from "@/lib/seo";
 import { useCms } from "@/hooks/use-cms";
 import { safeLink } from "@/lib/cms";
 import { CmsText } from "@/components/site/CmsText";
@@ -10,23 +12,11 @@ import { Eyebrow, PageHero } from "@/components/site/Section";
 import { IMAGES } from "@/lib/images";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact Us & Site Visits — Aarvana Estates" },
-      {
-        name: "description",
-        content:
-          "Connect with Aarvana Estates LLP to learn about Dharkot Ridge and Aurelia Villa – Thanno, and request a site visit over WhatsApp.",
-      },
-      { property: "og:title", content: "Contact Us & Site Visits — Aarvana Estates" },
-      {
-        property: "og:description",
-        content: "Your next chapter begins here. Request a site visit with Aarvana Estates.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: async ({context}) => {
+    const c=await context.queryClient.ensureQueryData(cmsQuery);
+    return metadata(c,coreEntries(c).find(e=>e.path==="/contact")!);
+  },
+  head: ({loaderData}) => seoHead(loaderData),
   component: Contact,
 });
 

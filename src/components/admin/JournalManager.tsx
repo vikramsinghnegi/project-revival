@@ -1,3 +1,4 @@
+import { pageSuggestion } from "@/lib/seo";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2, Pencil, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
@@ -632,6 +633,7 @@ export function JournalManager({
                     change={(text) => blockChange(i, { text })}
                     multiline
                   />
+                  {b.image&&<Field label="Section image alt text" value={b.imageAlt||""} change={imageAlt=>blockChange(i,{imageAlt})}/>}
                   <MediaImageField
                     label="Optional section image"
                     value={b.image}
@@ -647,6 +649,9 @@ export function JournalManager({
             </Btn>
             <details className="aa-compact-settings">
               <summary>Search engine optimisation</summary>
+              <p>Automatic SEO suggestion</p>
+              <p>{pageSuggestion(p).title}</p><p>{pageSuggestion(p).description}</p>
+              <Btn click={()=>{const a=pageSuggestion(p);patch({seoTitle:p.seoTitle||a.title,seoDescription:p.seoDescription||a.description})}}>Fill empty SEO fields</Btn>
               <Field
                 label="SEO title"
                 value={p.seoTitle}

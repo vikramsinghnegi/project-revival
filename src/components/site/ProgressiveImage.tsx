@@ -25,6 +25,7 @@ export function ProgressiveImage({
   }, [key]);
   return (
     <img
+      decoding="async"
       {...props}
       ref={ref}
       src={src}

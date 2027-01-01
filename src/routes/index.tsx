@@ -1,3 +1,4 @@
+import { metadata, seoHead, coreEntries } from "@/lib/seo";
 import { ArtLiving } from "@/components/site/ArtLiving";
 import { getLiving, livingOrder } from "@/lib/art-living";
 import { imageDisclosure } from "@/lib/image-disclosure";
@@ -37,37 +38,12 @@ import { ProjectCard } from "@/components/site/ProjectCard";
 import { SiteNotFound } from "@/components/site/SiteNotFound";
 import { siteSettingsQuery } from "@/lib/site-settings.functions";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(siteSettingsQuery);
-    const c = await context.queryClient.ensureQueryData(cmsQuery);
-    return c.seo;
+    const [c] = await Promise.all([context.queryClient.ensureQueryData(cmsQuery),context.queryClient.ensureQueryData(siteSettingsQuery)]);
+    return metadata(c,coreEntries(c)[0]!);
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: loaderData?.title || "Aarvana Estates — Exceptional Places. Meaningful Living." },
-      {
-        name: "description",
-        content:
-          loaderData?.description ||
-          "Aarvana Estates LLP presents Dharkot Ridge and Aurelia Villa – Thanno: thoughtfully considered places near Dehradun where natural beauty meets refined living.",
-      },
-      { property: "og:title", content: "Aarvana Estates — Exceptional Places. Meaningful Living." },
-      {
-        property: "og:description",
-        content:
-          "Thoughtfully considered places near Dehradun where natural beauty meets refined living.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      ...(imageUrl(loaderData?.image)
-        ? [{ property: "og:image", content: imageUrl(loaderData?.image) }]
-        : []),
-      ...(loaderData?.noindex ? [{ name: "robots", content: "noindex" }] : []),
-    ],
-  }),
+  head: ({loaderData}) => seoHead(loaderData),
   component: Index,
   errorComponent: ({ reset }) => (
     <div className="container-site py-32 text-center">

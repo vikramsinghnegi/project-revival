@@ -19,6 +19,7 @@ export type GalleryItem = {
 };
 export type FaqItem = { id: string; question: string; answer: string; visible: boolean };
 export type Block = {
+  imageAlt?: string;
   id: string;
   title: string;
   text: string;
@@ -72,6 +73,7 @@ export type Page = {
   seoDescription: string;
 };
 export type Hero = {
+  imageAlt?: string;
   image: string;
   mobile: string;
   headline: string;
@@ -252,7 +254,7 @@ export const initialCms = {
     menu: true,
     enquiry: true,
   },
-  seo: { title: "", description: "", image: "", canonical: "", noindex: false },
+  seo: { title: "", description: "", image: "", canonical: "", noindex: false } as import("./seo").SeoConfig,
   settings: { announcement: "", maintenance: false },
 };
 export type Cms = typeof initialCms;

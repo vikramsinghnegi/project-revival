@@ -1,3 +1,4 @@
+import { projectSuggestion } from "@/lib/seo";
 import { MediaImageField } from "./MediaImageField";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -249,6 +250,12 @@ function ProjectEditor({
           </Help>
         </div>
         <div className="sm:col-span-2">
+          {form.name.trim()&&<div className="mb-4 rounded-lg border p-3 text-sm">
+            <strong>Automatic SEO suggestion</strong>
+            <p>{projectSuggestion(form.name,form.location,form.summary||form.description).title}</p>
+            <p>{projectSuggestion(form.name,form.location,form.summary||form.description).description}</p>
+            <p>Existing manual SEO settings take priority.</p>
+          </div>}
           <Label htmlFor="p-description" className={labelCls}>
             Description
           </Label>
@@ -336,15 +343,19 @@ export function ProjectsManager() {
   const list = useQuery({
     queryKey: ADMIN_KEY,
     queryFn: async () => {
+      const rows: ProjectRow[] = [];
+      for (let start=0;;start+=100) {
       const { data, error } = await supabase
         .from("projects")
         .select("*")
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: true })
         .order("slug", { ascending: true })
-        .limit(200);
+        .range(start,start+99);
       if (error) throw error;
-      return data;
+      rows.push(...data);
+      if(data.length<100)return rows;
+      }
     },
   });
 

@@ -1,3 +1,5 @@
+import type { UpcomingProject } from "@/lib/projects";
+import { auditLinks, catalogue, checkSeo, pageSuggestion, projectEntry, resolveSeo, type Entry, type Policy, type SeoConfig } from "@/lib/seo";
 import { InfrastructureTimeline } from "@/components/site/InfrastructureTimeline";
 import { infrastructureSettings } from "@/lib/home-growth";
 import { activeUpdates, newUpdate, phases, timelineError, type Timeline, type Update } from "@/lib/infrastructure";
@@ -252,6 +254,314 @@ function useEditor<K extends keyof Cms>(key: K, source: Cms, refresh: () => Prom
   };
   return { value, setValue, save, busy };
 }
+export function SeoDashboard({
+  source,
+  published,
+  projects,
+  refresh,
+}: {
+  source: Cms;
+  published: Cms;
+  projects: UpcomingProject[];
+  refresh: () => Promise<unknown>;
+}) {
+  const e = useEditor("seo", source, refresh);
+  const s = e.value;
+  const [path, setPath] = useState("/");
+  const [term, setTerm] = useState("");
+  const [filter, setFilter] = useState("All");
+  const data = { ...published, seo: s };
+  const entries = catalogue(data, projects);
+  const rows = entries.map((row) => resolveSeo(s, row));
+  const titles = new Map<string, number>();
+  rows.forEach((r) =>
+    titles.set(r.title.toLowerCase(), (titles.get(r.title.toLowerCase()) || 0) + 1),
+  );
+  const duplicate = (r: Entry) => (titles.get(r.title.toLowerCase()) || 0) > 1;
+  const selected = entries.find((v) => v.path === path) || entries[0]!;
+  const url = selected.path;
+  const rule = s.rules?.[url] || {};
+  const result = resolveSeo(s, selected);
+  const patch = (fields: Partial<SeoConfig>) => e.setValue((prev) => ({ ...prev, ...fields }));
+  const update = (fields: Policy) =>
+    e.setValue((prev) => ({
+      ...prev,
+      rules: { ...prev.rules, [url]: { ...prev.rules?.[url], ...fields } },
+    }));
+  const errors = checkSeo(s, entries);
+  const redirects = s.redirects || [];
+  const unmatched = auditLinks(published, entries);
+  const filters: Record<string, (r: typeof result) => boolean> = {
+    All: () => true,
+    "In sitemap": (r) => r.included,
+    Noindex: (r) => r.noindex,
+    "Missing titles": (r) => !r.title.trim(),
+    "Missing descriptions": (r) => !r.description.trim(),
+    "Missing canonical": (r) => !r.canonical,
+    "Duplicate titles": duplicate,
+    "Missing alt": (r) => r.missingAlt > 0,
+  };
+  const matches = rows.filter(
+    (r) =>
+      filters[filter]!(r) &&
+      (r.path + " " + r.title).toLowerCase().includes(term.trim().toLowerCase()),
+  );
+  return (
+    <Panel
+      title="SEO & indexing"
+      desc="Published pages with your current SEO settings. Counts show the expected sitemap, not Google index coverage. Save draft keeps changes private."
+    >
+      <div className="aa-actions" style={{ flexWrap: "wrap" }}>
+        {Object.entries(filters).map(([label, fn]) => (
+          <Button
+            key={label}
+            primary={filter === label}
+            onClick={() => {
+              setFilter(label);
+              setTerm("");
+            }}
+          >
+            {label} · {rows.filter(fn).length}
+          </Button>
+        ))}
+      </div>
+      <p className="aa-muted">
+        <a className="underline" href="/sitemap.xml" target="_blank" rel="noreferrer">
+          Live sitemap ↗
+        </a>{" "}
+        ·{" "}
+        <a className="underline" href="/robots.txt" target="_blank" rel="noreferrer">
+          Crawler rules ↗
+        </a>
+      </p>
+      <details className="aa-compact-settings">
+        <summary>Global SEO and domain</summary>
+        <div className="aa-grid">
+          <Field
+            label="Primary HTTPS domain (blank uses the Lovable site)"
+            value={s.canonical}
+            onChange={(canonical) => patch({ canonical: canonical.trim() })}
+          />
+          <Toggle
+            label="Discourage indexing of the entire website"
+            value={s.noindex}
+            onChange={(noindex) => patch({ noindex })}
+          />
+          <Field
+            label="Homepage SEO title"
+            value={s.title}
+            onChange={(title) => patch({ title })}
+          />
+          <Field
+            label="Homepage meta description"
+            type="textarea"
+            value={s.description}
+            onChange={(description) => patch({ description })}
+          />
+          <MediaImageField
+            label="Default social image"
+            media={source.media}
+            value={s.image}
+            onChange={(image) => patch({ image })}
+          />
+        </div>
+        <p className="aa-muted">
+          Organization details come from Brand, Contact Information and Social Media. Only use a
+          domain that already serves this website.
+        </p>
+      </details>
+      {s.noindex && (
+        <p role="alert" className="aa-error">
+          All pages are set to noindex. Publishing will empty the sitemap.
+        </p>
+      )}
+      <Field label="Find by URL or title" value={term} onChange={setTerm} />
+      <div style={{ maxHeight: 230, overflow: "auto", border: "1px solid #ddd", borderRadius: 8 }}>
+        {matches.map((r) => (
+          <button
+            key={r.path}
+            type="button"
+            style={{
+              display: "block",
+              textAlign: "left",
+              padding: 10,
+              width: "100%",
+              overflowWrap: "anywhere",
+              background: r.path === url ? "#ece8d6" : "transparent",
+              borderBottom: "1px solid #ddd",
+            }}
+            onClick={() => setPath(r.path)}
+          >
+            <strong>{r.title}</strong>
+            <br />
+            <small>
+              {r.path} · {r.noindex ? "Noindex" : r.included ? "In sitemap" : "Excluded"}
+              {duplicate(r) ? " · Duplicate title" : ""}
+              {r.missingAlt ? " · Missing alt × " + r.missingAlt : ""}
+            </small>
+          </button>
+        ))}
+        {!matches.length && <p>No matching pages.</p>}
+      </div>
+      <div className="aa-card" key={url} style={{ overflowWrap: "anywhere" }}>
+        <p>
+          <strong>{url}</strong> ·{" "}
+          <a className="underline" target="_blank" rel="noreferrer" href={url}>
+            View published page ↗
+          </a>
+        </p>
+        <h3>Search preview</h3>
+        <small>{result.canonical}</small>
+        <p style={{ color: "#193589", fontSize: 19 }}>{result.title}</p>
+        <p>{result.description}</p>
+        <p className="aa-muted">
+          Title {result.title.length} characters · Description {result.description.length}{" "}
+          characters. Search engines can rewrite this preview.
+        </p>
+        <p className="aa-muted">
+          Empty overrides use the original editor or automatic suggestion. Overrides take priority
+          until cleared.
+        </p>
+        <div className="aa-grid">
+          <Field
+            label="SEO title override"
+            value={rule.title || ""}
+            onChange={(title) => update({ title })}
+          />
+          <Field
+            label="Meta description override"
+            type="textarea"
+            value={rule.description || ""}
+            onChange={(description) => update({ description })}
+          />
+          <MediaImageField
+            label="Social image override"
+            media={source.media}
+            value={rule.image || ""}
+            onChange={(image) => update({ image })}
+          />
+          <label className="aa-field">
+            Canonical page
+            <select
+              value={rule.canonicalPath || ""}
+              onChange={(ev) => update({ canonicalPath: ev.target.value })}
+            >
+              <option value="">Automatic · {url}</option>
+              {entries
+                .filter((x) => x.path !== url)
+                .map((x) => (
+                  <option key={x.path} value={x.path}>
+                    {x.path}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <Toggle
+            label="Noindex this page"
+            value={!!rule.noindex}
+            onChange={(noindex) => update({ noindex })}
+          />
+          <Toggle
+            label="Include in sitemap when eligible"
+            value={!rule.exclude}
+            onChange={(v) => update({ exclude: !v })}
+          />
+          {/^\/(blog|projects|pages)\//.test(url) && (
+            <Toggle
+              label="Automatic related links"
+              value={!rule.disableLinks}
+              onChange={(v) => update({ disableLinks: !v })}
+            />
+          )}
+        </div>
+        {result.missingAlt > 0 && (
+          <p>
+            Review {result.missingAlt} missing image descriptions in the original page, gallery or
+            project editor.
+          </p>
+        )}
+        <Button
+          onClick={() => update({ title: "", description: "", image: "", canonicalPath: "" })}
+        >
+          Restore automatic metadata
+        </Button>
+      </div>
+      <details className="aa-compact-settings">
+        <summary>Internal links and 301 redirects</summary>
+        <p>Permanent redirect · /privacy → /pages/privacy</p>
+        {!rows.some((r) => r.path === "/pages/privacy") && (
+          <p className="aa-error">Publish /pages/privacy under Legal Pages.</p>
+        )}
+        <p>
+          Unmatched paths in navigation, footer and CMS buttons · {unmatched.join(", ") || "None"}
+        </p>
+        <p className="aa-muted">
+          Checks known paths against published content. External links and HTTP response codes are
+          not tested. Add old /pages/, /projects/ or /blog/ addresses only after retiring them.
+          Redirects apply on direct requests that return 404.
+        </p>
+        {redirects.map((r, i) => (
+          <div key={i} className="aa-grid">
+            <Field
+              label="Old path"
+              value={r.from}
+              onChange={(from) =>
+                patch({ redirects: redirects.map((a, j) => (j === i ? { ...a, from } : a)) })
+              }
+            />
+            <label className="aa-field">
+              Destination
+              <select
+                value={r.to}
+                onChange={(ev) =>
+                  patch({
+                    redirects: redirects.map((a, j) =>
+                      j === i ? { ...a, to: ev.target.value } : a,
+                    ),
+                  })
+                }
+              >
+                {entries.map((x) => (
+                  <option key={x.path} value={x.path}>
+                    {x.path}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button onClick={() => patch({ redirects: redirects.filter((_, j) => j !== i) })}>
+              Remove redirect
+            </Button>
+          </div>
+        ))}
+        <Button onClick={() => patch({ redirects: [...redirects, { from: "", to: "/" }] })}>
+          Add redirect
+        </Button>
+      </details>
+      {errors.map((v, i) => (
+        <p key={i} role="alert" className="aa-error">
+          {v}
+        </p>
+      ))}
+      <Actions
+        busy={e.busy}
+        save={(publish) => {
+          if (publish && errors.length) {
+            toast.error(errors[0]);
+            return;
+          }
+          if (
+            publish &&
+            s.noindex &&
+            !confirm("Exclude the entire site from search and empty its sitemap?")
+          )
+            return;
+          void e.save(publish);
+        }}
+      />
+    </Panel>
+  );
+}
+
 function Actions({ save, busy }: { save: (p: boolean) => void; busy: boolean }) {
   const uploading = usePendingMediaUpload();
   return (
@@ -1140,6 +1450,7 @@ function BlockEditor({
             </Button>
           </div>
           <div className="aa-grid">
+            {b.image && <Field label="Section image alt text" value={b.imageAlt || ""} onChange={imageAlt=>patch(i,{imageAlt})}/>}
             <Field label="Heading" value={b.title} onChange={(x) => patch(i, { title: x })} />
             <Field
               label="Content"
@@ -2120,6 +2431,7 @@ function HeroEditor({ source, refresh }: { source: Cms; refresh: () => Promise<u
           onChange={(x) => patch({ image: x })}
           media={source.media}
         />
+        <Field label="Hero image alt text" value={v.imageAlt||""} onChange={imageAlt=>patch({imageAlt})}/>
         <AssetField
           label="Mobile image"
           value={v.mobile}
@@ -2577,6 +2889,11 @@ export function PagesEditor({
               value={p.description}
               onChange={(x) => update({ description: x })}
             />
+            <div className="aa-wide">
+              <strong>Automatic SEO suggestion</strong>
+              <p>{pageSuggestion(p).title}</p><p>{pageSuggestion(p).description}</p>
+              <Button onClick={()=>{const auto=pageSuggestion(p);update({seoTitle:p.seoTitle||auto.title,seoDescription:p.seoDescription||auto.description})}}>Fill empty SEO fields</Button>
+            </div>
             <Field label="SEO title" value={p.seoTitle} onChange={(x) => update({ seoTitle: x })} />
             <Field
               label="SEO description"
@@ -2802,6 +3119,11 @@ export function ProjectExtras({
           <summary>
             SEO &amp; website placement <ChevronDown size={16} aria-hidden="true" />
           </summary>
+          <p className="aa-muted">Leave fields blank for automatic metadata from the project name, location and summary. Check SEO for manual overrides.</p>
+          {slug==="dharkot-ridge"&&<Button onClick={()=>{
+            const a=projectEntry({...source,projects:{}});
+            patch({seoTitle:v.seoTitle||a.title,seoDescription:v.seoDescription||a.description});
+          }}>Fill empty SEO fields</Button>}
           <div className="aa-grid">
             {(
               [
@@ -3155,7 +3477,7 @@ export function CmsDashboard({
       return r.data ?? [];
     },
   });
-  const publicProjects = useQuery({ ...projectsQuery, enabled: tab === "Pages" });
+  const publicProjects = useQuery({ ...projectsQuery, enabled: tab === "Pages" || tab === "SEO" });
   const source = cms.data?.current ?? initialCms;
   const refresh = async () => {
     await Promise.all([
@@ -3413,16 +3735,12 @@ export function CmsDashboard({
                   "Contact details",
                   fields("phone", "whatsapp", "email", "region", "address", "hours", "map"),
                 )}
-              {tab === "SEO" &&
-                editor("seo", "Global SEO", [
-                  ...fields("title", "description"),
-                  { key: "image", label: "Social preview image", type: "image" },
-                  ...fields("canonical"),
-                  boolean("noindex", "Discourage indexing"),
-                ])}
+              {tab === "SEO" && (publicProjects.isPending ? <p>Loading published projects…</p> :
+                publicProjects.isError ? <Button onClick={()=>void publicProjects.refetch()}>Retry SEO catalogue</Button> :
+                <SeoDashboard source={source} published={cms.data?.published ?? source} refresh={refresh} projects={publicProjects.data}/>)}
               {tab === "Legal Pages" && (
                 <>
-                  <CopyEditor source={source} refresh={refresh} page="privacy" />
+                  <p>Manage the privacy policy at /pages/privacy. The old /privacy address redirects here.</p>
                   <PagesEditor source={source} refresh={refresh} legal />
                 </>
               )}

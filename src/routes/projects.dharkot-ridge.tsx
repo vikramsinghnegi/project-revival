@@ -1,3 +1,4 @@
+import { metadata, seoHead, projectEntry } from "@/lib/seo";
 import { imageSrcSet } from "@/lib/image-url";
 import { dharkotMedia } from "@/lib/dharkot-media";
 import { safeImage } from "@/lib/cms";
@@ -41,34 +42,9 @@ export const Route = createFileRoute("/projects/dharkot-ridge")({
   loader: async ({ context }) => {
     const c = await context.queryClient.ensureQueryData(cmsQuery);
     if (!c.dharkot.visible) throw notFound();
-    return c.projects["dharkot-ridge"] ?? null;
+    return metadata(c,projectEntry(c));
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title:
-          loaderData?.seoTitle ||
-          "Dharkot Ridge — Proposed 3 BHK Villas in Dharkot, Dehradun | Aarvana Estates",
-      },
-      {
-        name: "description",
-        content:
-          loaderData?.seoDescription ||
-          "Dharkot Ridge by Aarvana Estates LLP: a proposed development of independent three-bedroom villas with private pools, gardens and space to slow down in Dharkot, Dehradun.",
-      },
-      {
-        property: "og:title",
-        content: "Dharkot Ridge — A little closer to nature. A world of your own.",
-      },
-      {
-        property: "og:description",
-        content:
-          "Proposed independent 3 BHK villas with private outdoor living in Dharkot, Dehradun.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({loaderData}) => seoHead(loaderData),
   component: DharkotRidge,
 });
 

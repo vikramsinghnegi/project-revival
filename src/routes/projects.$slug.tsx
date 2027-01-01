@@ -1,3 +1,4 @@
+import { metadata, seoHead, projectEntry } from "@/lib/seo";
 import { cmsQuery } from "@/lib/cms.functions";
 import { ProjectDetailsWorkspace, ProjectContent } from "@/components/site/CmsBlocks";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -19,38 +20,9 @@ export const Route = createFileRoute("/projects/$slug")({
     const project = projects.find((p) => p.slug === params.slug);
     if (!project) throw notFound();
     const cms = await context.queryClient.ensureQueryData(cmsQuery);
-    return { project, extra: cms.projects[project.slug] };
+    return metadata(cms,projectEntry(cms,project));
   },
-  head: ({ loaderData }) => {
-    const project = loaderData?.project;
-    if (!project) {
-      return {
-        meta: [{ title: "Project | Aarvana Estates" }, { name: "robots", content: "noindex" }],
-      };
-    }
-    const title = loaderData?.extra?.seoTitle || `${project.name} | Aarvana Estates`;
-    const description = (
-      loaderData?.extra?.seoDescription ||
-      project.summary ||
-      `Discover ${project.name} by ${SITE.legalName}. Contact the team for project updates.`
-    ).slice(0, 160);
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-        ...(project.imageUrl
-          ? [
-              { property: "og:image", content: project.imageUrl },
-              { name: "twitter:image", content: project.imageUrl },
-            ]
-          : []),
-      ],
-    };
-  },
+  head: ({loaderData}) => seoHead(loaderData),
   component: ProjectPage,
   errorComponent: ProjectError,
   notFoundComponent: ProjectMissing,

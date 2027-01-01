@@ -1,3 +1,4 @@
+import { metadata, seoHead, growthEntry, pageEntry } from "@/lib/seo";
 import { InfrastructureTimeline } from "@/components/site/InfrastructureTimeline";
 import { infrastructureSettings } from "@/lib/home-growth";
 import { isJournal } from "@/lib/journal";
@@ -15,29 +16,11 @@ export const Route = createFileRoute("/pages/$slug")({
     const page = c.pages.find((p) => !isJournal(p) && p.published && p.slug === params.slug);
     const regional = getRegionalSettings(c.homeBlocks);
     if (!page && params.slug === regionalPageSlug(c.pages) && hasRegionalContent(regional))
-      return { regional, page: null };
+      return { regional, page: null, seo: metadata(c,growthEntry(c)) };
     if (!page) throw notFound();
-    return { page, regional: null };
+    return { page, regional: null, seo: metadata(c,pageEntry(page)) };
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title:
-          loaderData?.page?.seoTitle ||
-          loaderData?.page?.title ||
-          loaderData?.regional?.title ||
-          "Aarvana Estates",
-      },
-      {
-        name: "description",
-        content:
-          loaderData?.page?.seoDescription ||
-          loaderData?.page?.description ||
-          loaderData?.regional?.text ||
-          "",
-      },
-    ],
-  }),
+  head: ({loaderData}) => seoHead(loaderData?.seo),
   component: PageComponent,
 });
 function PageComponent() {
