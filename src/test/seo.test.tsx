@@ -44,10 +44,13 @@ const cms = {
 };
 const get = (path: string) =>
   server.fetch(new Request("https://preview.example.org" + path), {}, {});
-it("redirects the legacy privacy page permanently and keeps query parameters", async () => {
-  const response = await get("/privacy?a=b");
-  expect(response.status).toBe(301);
-  expect(response.headers.get("location")).toBe("https://preview.example.org/pages/privacy?a=b");
+it("lists only the published CMS privacy policy", async () => {
+  const privacy = { ...post, slug: "privacy", title: "Privacy Policy" };
+  delete privacy.journal;
+  data.cms = { ...cms, pages: [privacy] };
+  const xml = await (await get("/sitemap.xml")).text();
+  expect(xml).toContain("<loc>https://example.org/pages/privacy</loc>");
+  expect(xml).not.toContain("<loc>https://example.org/privacy</loc>");
 });
 it("uses one origin for robots, images and only published canonical sitemap locations", async () => {
   data.cms = {

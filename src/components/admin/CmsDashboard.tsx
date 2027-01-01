@@ -488,7 +488,7 @@ export function SeoDashboard({
       </div>
       <details className="aa-compact-settings">
         <summary>Internal links and 301 redirects</summary>
-        <p>Permanent redirect · /privacy → /pages/privacy</p>
+        <p>Privacy policy · /pages/privacy</p>
         {!rows.some((r) => r.path === "/pages/privacy") && (
           <p className="aa-error">Publish /pages/privacy under Legal Pages.</p>
         )}
@@ -3740,7 +3740,7 @@ export function CmsDashboard({
                 <SeoDashboard source={source} published={cms.data?.published ?? source} refresh={refresh} projects={publicProjects.data}/>)}
               {tab === "Legal Pages" && (
                 <>
-                  <p>Manage the privacy policy at /pages/privacy. The old /privacy address redirects here.</p>
+                  <p>Manage the privacy policy at /pages/privacy.</p>
                   <PagesEditor source={source} refresh={refresh} legal />
                 </>
               )}

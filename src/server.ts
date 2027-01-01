@@ -51,9 +51,6 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const url = new URL(request.url);
-      if (url.pathname === "/privacy" || url.pathname === "/privacy/") {
-        return Response.redirect(url.origin + "/pages/privacy" + url.search, 301);
-      }
       if (url.pathname === "/sitemap.xml" || url.pathname === "/robots.txt") {
         const [{ readCms }, { catalogue, resolveSeo, originFor, sitemapImages }] =
           await Promise.all([import("./lib/cms.server"), import("./lib/seo")]);
