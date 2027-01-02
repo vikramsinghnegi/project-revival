@@ -3125,6 +3125,7 @@ export function ProjectExtras({
           </div>
         )}
         <ProjectWorkspaceEditor
+          projectName={slug === "dharkot-ridge" ? source.dharkot.name || "Dharkot Ridge" : projects.find(p => p.slug === slug)?.name || slug}
           key={slug}
           source={source}
           slug={slug}

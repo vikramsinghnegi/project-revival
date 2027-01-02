@@ -1,3 +1,4 @@
+import { BrochureImport } from "./BrochureImport";
 import { AureliaImport } from "./AureliaImport";
 import { aureliaSlug } from "@/lib/aurelia";
 import { projectSuggestion } from "@/lib/seo";
@@ -169,14 +170,19 @@ function ProjectEditor({
     <form onSubmit={onSubmit} noValidate className="mt-8 border-t border-border pt-8">
       <h3 className="text-2xl">{row ? `Edit ${row.name}` : "New project"}</h3>
 
+      <BrochureImport key={row?.slug ?? "new"} slug={row?.slug ?? ""} name={form.name}
+        busy={uploading || save.isPending} setBusy={setUploading} form={form}
+        fill={(fields) => { setForm(old => ({ ...old, ...fields })); setErrors({}); }} />
       {row?.slug === aureliaSlug && (
+        <details><summary>Original Aurelia preset (8-page Forest Gold edition)</summary>
         <AureliaImport
           busy={uploading || save.isPending}
           setBusy={setUploading}
           fill={(update) => { setForm(update); setErrors({}); }}
         />
+        </details>
       )}
-      <fieldset disabled={uploading && row?.slug === aureliaSlug} className="min-w-0">
+      <fieldset disabled={uploading} className="min-w-0">
       <div className="mt-6 grid gap-x-6 gap-y-6 sm:grid-cols-2">
         <div>
           <Label htmlFor="p-name" className={labelCls}>

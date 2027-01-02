@@ -1,3 +1,4 @@
+import { BrochureImport } from "./BrochureImport";
 import { CONNECTIVITY_MAP, IMAGES } from "@/lib/images";
 import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2, Upload } from "lucide-react";
@@ -351,6 +352,7 @@ function RowEditor({
 }
 
 export function ProjectWorkspaceEditor({
+  projectName,
   source,
   slug,
   extra,
@@ -359,6 +361,7 @@ export function ProjectWorkspaceEditor({
   onFileBusy,
 }: {
   source: Cms;
+  projectName?: string;
   slug: string;
   extra: ProjectExtra;
   patch: (change: Partial<ProjectExtra>) => void;
@@ -385,6 +388,8 @@ export function ProjectWorkspaceEditor({
   const kind = kindsForTab[tab];
   return (
     <fieldset className="aa-villa-workspace" disabled={locked}>
+      <BrochureImport key={slug} slug={slug} name={projectName || slug.replaceAll("-", " ")}
+        busy={locked} setBusy={onFileBusy} extra={extra} fill={patch} />
       <details className="aa-compact-settings">
         <summary>Website tab visibility &amp; ordering</summary>
         <div className="aa-villa-order">
