@@ -1,3 +1,4 @@
+import { aureliaSlug, assets as aureliaAssets, workspace as aureliaWorkspace } from "@/lib/aurelia";
 import type { UpcomingProject } from "@/lib/projects";
 import { auditLinks, catalogue, checkSeo, pageSuggestion, projectEntry, resolveSeo, type Entry, type Policy, type SeoConfig } from "@/lib/seo";
 import { InfrastructureTimeline } from "@/components/site/InfrastructureTimeline";
@@ -3106,6 +3107,23 @@ export function ProjectExtras({
             ))}
           </select>
         </label>
+        {slug === aureliaSlug && (
+          <div className="aa-card">
+            <strong>Aurelia · Forest Gold details</strong>
+            <p className="aa-muted">
+              Import the PDF in Edit project first. This replaces the overview, matching specifications,
+              brochure, location, SEO and previously imported rows. Review before publishing.
+              Separate manual rows are kept. Check for conflicting details and SEO overrides.
+            </p>
+            <Button disabled={e.busy || fileBusy || !aureliaAssets(source.media)} onClick={() => {
+              const media = aureliaAssets(source.media);
+              if (media) {
+                patch(aureliaWorkspace(v, media));
+                toast.success("Aurelia tabs filled. Review and save a draft or publish.");
+              }
+            }}>Fill Aurelia tabs &amp; SEO</Button>
+          </div>
+        )}
         <ProjectWorkspaceEditor
           key={slug}
           source={source}

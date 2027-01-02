@@ -1,3 +1,5 @@
+import { AureliaImport } from "./AureliaImport";
+import { aureliaSlug } from "@/lib/aurelia";
 import { projectSuggestion } from "@/lib/seo";
 import { MediaImageField } from "./MediaImageField";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -167,6 +169,14 @@ function ProjectEditor({
     <form onSubmit={onSubmit} noValidate className="mt-8 border-t border-border pt-8">
       <h3 className="text-2xl">{row ? `Edit ${row.name}` : "New project"}</h3>
 
+      {row?.slug === aureliaSlug && (
+        <AureliaImport
+          busy={uploading || save.isPending}
+          setBusy={setUploading}
+          fill={(update) => { setForm(update); setErrors({}); }}
+        />
+      )}
+      <fieldset disabled={uploading && row?.slug === aureliaSlug} className="min-w-0">
       <div className="mt-6 grid gap-x-6 gap-y-6 sm:grid-cols-2">
         <div>
           <Label htmlFor="p-name" className={labelCls}>
@@ -330,6 +340,7 @@ function ProjectEditor({
           Cancel
         </button>
       </div>
+      </fieldset>
     </form>
   );
 }
